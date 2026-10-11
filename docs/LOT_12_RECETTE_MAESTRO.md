@@ -9,7 +9,8 @@ inclus. Le déploiement du lot 11 a réussi sur recette et VPS (run 38071486055)
    cinq refus au tableau de bord ; aucune capture dans l'artefact.
 2. Corriger la destination des preuves, conserver les rapports distincts et
    n'archiver que JUnit et captures, sans journaux ou commandes contenant les
-   paramètres d'authentification.
+   paramètres d'authentification. Après examen du premier rapport, protéger
+   aussi les informations visibles dans les images d'un dépôt public.
 3. Vérifier la présence des deux secrets du rôle sélectionné avant de lancer
    l'émulateur ; les transmettre par environnement, sans arguments de commande.
 4. Tester l'orchestration : lecture seule par défaut, aucun parcours d'écriture
@@ -51,7 +52,15 @@ Le [nouveau passage marchand](https://github.com/malcomx2022/beninlink/actions/r
 sur le **même APK**, sans parcours d'écriture, conserve un succès et cinq
 échecs. Cette fois l'archive contient **un JUnit et dix captures**, aucun
 fichier de commandes ni journal brut. La collecte corrigée est donc prouvée
-sur Android, indépendamment du résultat fonctionnel.
+sur Android, indépendamment du résultat fonctionnel. **L'archive de captures
+a ensuite été retirée** : le compte montrait une adresse personnelle dans ce
+dépôt public. Les preuves ont été examinées sans recopier cette adresse.
+
+La version finale ne publie que JUnit par défaut. La case manuelle `captures`
+joint une archive distincte d'images, réservée aux comptes **et données fictifs**
+(boutiques, destinataires, colis…). Sans cette case, les captures restent sur
+le runner temporaire et ne sont pas publiées. Le compte réel ne doit pas être
+rejoué avec publication des captures.
 
 La capture de connexion montre une **adresse e-mail** dans « Identifiant
 marchand » et le refus « Les informations d'identification ne correspondent

@@ -29,6 +29,10 @@ on:
         description: 'Jouer aussi les parcours qui écrivent sur le serveur de recette'
         type: boolean
         default: false
+      captures:
+        description: 'Joindre les captures publiques (comptes et données fictifs uniquement)'
+        type: boolean
+        default: false
 
 jobs:
   parcours:
@@ -79,14 +83,23 @@ jobs:
             adb install -r "$RUNNER_TEMP/app.apk"
             bash ci/maestro.sh run "$APP" "$RUNNER_TEMP/maestro" "$ECRITURE"
 
-      - name: Rapport
+      - name: Rapports JUnit
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-${{ inputs.app }}
           path: |
             ${{ runner.temp }}/maestro/*.xml
-            ${{ runner.temp }}/maestro/**/*.png
-          # Les JSON de commandes et maestro.log contiennent les valeurs saisies.
-          # Seuls JUnit et captures sont archivés, jamais le dossier complet.
+          if-no-files-found: ignore
+
+      # Ce dépôt est public : un écran peut contenir un identifiant personnel,
+      # un nom ou une adresse de livraison. Publication explicitement choisie
+      # par le porteur, après vérification de ses comptes/données fictifs.
+      - name: Captures de données fictives
+        if: always() && inputs.captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-captures-${{ inputs.app }}
+          path: ${{ runner.temp }}/maestro/**/*.png
+          # Jamais les JSON de commandes ni maestro.log (valeurs saisies).
           if-no-files-found: ignore

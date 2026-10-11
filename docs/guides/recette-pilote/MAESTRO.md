@@ -58,15 +58,19 @@ identifiants dans le terminal, jamais dans un fichier versionné ni dans un mess
 
 Workflow **« Parcours Maestro (APK de recette) »** (`.github/workflows/maestro.yml`),
 déclenchement **manuel seulement** (onglet Actions → Run workflow) : app, lien `https` de
-l'APK EAS, case « écriture ». Il demande quatre secrets du dépôt, à poser par le porteur :
+l'APK EAS, cases « écriture » et « captures » (toutes deux décochées par défaut).
+Il demande quatre secrets du dépôt, à poser par le porteur :
 `MAESTRO_MARCHAND_IDENTIFIANT`, `MAESTRO_MARCHAND_MOT_DE_PASSE`, `MAESTRO_LIVREUR_IDENTIFIANT`,
 `MAESTRO_LIVREUR_MOT_DE_PASSE`. Leur présence est vérifiée **pour l'app sélectionnée**,
 avant de démarrer Android ; un secret marchand absent ne prend jamais celui du livreur.
 Ils sont transmis par environnement, sans arguments `-e` affichés dans la commande.
-Le rapport JUnit et les captures sont joints au run, avec un rapport distinct par parcours
-d'écriture. Les fichiers JSON de commandes et `maestro.log`, qui contiennent les valeurs
-saisies, ne sont pas archivés. Utiliser des comptes et données dédiés à la recette : les
-captures montrent les informations visibles à l'écran. Compter
+Le rapport JUnit est joint au run, avec un rapport distinct par parcours d'écriture.
+Les captures ne sont jointes que si la case est cochée, dans une archive séparée :
+ce dépôt est **public**, il faut des comptes **et des données fictifs** avant de la cocher
+(identifiants, boutiques, destinataires, adresses, colis). Un compte pilote réel se rejoue
+sans publication des images ; sur un poste privé, Maestro permet d'examiner ses captures
+localement. Les fichiers JSON de commandes et `maestro.log`, qui contiennent les valeurs
+saisies, ne sont jamais archivés. Compter
 une quinzaine de minutes de runner par app (quota Actions).
 
 L'orchestration commune est `ci/maestro.sh`. Ses protections se vérifient sans Android ni
@@ -81,10 +85,12 @@ parcours de lecture arrête le run avant tout parcours `ecriture`, même si la c
   caché ignoré par GitHub. Le lot 12 remplace cette option par `--test-output-dir` et ne
   considère pas la connexion valide tant que le passage authentifié n'est pas prouvé.
 - [Second passage marchand](https://github.com/malcomx2022/beninlink/actions/runs/38134732366)
-  (lot 12) : même résultat fonctionnel, **dix captures et JUnit disponibles**.
+  (lot 12) : même résultat fonctionnel, **dix captures et JUnit collectés puis examinés**.
   L'écran montre un courriel dans « Identifiant marchand » et un refus des
   informations d'identification. Remplacer la configuration du compte par son
   `users.unique_id`, vérifier son mot de passe et son état, puis rejouer.
+  L'archive de ce passage a été retirée parce que la capture affichait une adresse
+  personnelle. La publication d'images est désormais désactivée par défaut.
   Suivi détaillé : `docs/LOT_12_RECETTE_MAESTRO.md`. Le passage livreur reste
   à exécuter ; aucun parcours d'écriture ni cas humain validé par ces runs.
 - Hors de portée de Maestro : la réception d'un SMS, le paiement USSD, une vraie photo. Ces
