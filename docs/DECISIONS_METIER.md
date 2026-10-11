@@ -2,8 +2,10 @@
 
 > Registre des décisions qui ne relèvent pas du code seul. Chaque entrée dit ce
 > qui a été **tranché** (et livré), ce qui reste **à trancher** par le métier, et
-> par qui. Mis à jour le 2026-10-09, S149 (D1-D16 ; les décisions R1-R9 du porteur du
+> par qui. Relu le 2026-10-11 pour le point de chantier ; dernière session Claude S149 (D1-D16 ; les décisions R1-R9 du porteur du
 > 2026-10-03 sont ventilées dans les lignes qu'elles tranchent).
+> Aucune décision modifiée par le lot 14 ; état de clôture dans
+> `POINT_CHANTIER_2026_10_11.md`.
 
 | # | Sujet | État | Livré dans le code | Reste à trancher |
 |---|---|---|---|---|

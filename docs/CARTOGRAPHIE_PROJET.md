@@ -2,6 +2,8 @@
 
 > Vue d'ensemble du monorepo au **2026-10-08** (`main` = fusion de la PR #187, session
 > S119 ; § 1 et § 7.4 relus en S120 : chiffres mesurés sur le dépôt, déploiements lus sur les runs d'*Actions*). Relevée sur le code et les documents du dépôt, pas sur les intentions.
+> Point du **2026-10-11** : M3 et §8 actualisés depuis la PR #233 et les lots,
+> sans réécrire les comptages historiques ; voir `POINT_CHANTIER_2026_10_11.md`.
 > Elle complète `web/CARTOGRAPHIE.md` (relevé technique du socle, blocs A-K + journal
 > S22-S68), `docs/REVUE_MODULES.md` (inventaire module par module) et
 > `docs/DECISIONS_METIER.md` (registre D1-D16). Elle ne les remplace pas : elle dit
@@ -173,7 +175,7 @@ sécurité ouvert — les 32 constats S1-S32 et les 11 constats W/F sont fermés
 |---|---|---|
 | ~~M1~~ | ~~**Alerte douanière sur le détail du colis**~~ — ✅ **livré le 2026-10-05 (S82)**, dans l'ordre `web/` → OpenAPI → app : `parcel/details/{id}` et `parcel/logs/{id}` portent `customs_alerts` (les alertes **de ce colis**, vide pour un domestique) ; la spec les documente (et corrige `parcel/logs`, qui annonçait un `parcelLogs` que personne ne servait) ; l'écran de détail les rend par la table de couleurs de S68, avec « Marquer traitée ». Pas de filtre par colis sur `customs/alerts` : le bloc s'adosse à une ressource déjà bornée. `CustomsAlertTest`, `MerchantAppCustomsContractTest`. | CARTOGRAPHIE S82 |
 | ~~M2~~ | ~~**Aucun lanceur de tests** dans les deux apps~~ — ✅ **livré le 2026-10-05 (S84)** : `jest-expo` et `@testing-library/react-native` dans les deux apps, `npm test` ; 37 tests marchand (niveaux douaniers, montants FCFA, 33 statuts → 7 étapes, types de livraison, pagination, et la **carte des alertes douanières rendue**, extraite en composant), 17 tests livreur ; job `apps` dans le workflow (typage, lint, tests, sans conditionner le déploiement). En l'écrivant : `toAmount(NaN)` rendait « NaN FCFA », corrigé dans les deux apps. Le contrat avec `web/` reste en PHPUnit. Le **contrôle visuel humain** reste dû (E1). | CARTOGRAPHIE S84 |
-| M3 | **Builds EAS non produits** : `eas init`, identifiants, deux keystores distincts, profils `recette` / `production` prêts mais aucun APK référencé. `npx expo-doctor` était retombé à 20/21 (paquets Expo en retard dans le SDK 57) ; **remis à 21/21 le 2026-10-03 (S71)**, typecheck et lint verts sur les deux apps. | recette §2 et §7 (P6), CLAUDE.md livreur |
+| M3 | **Builds produits, mise à jour et recette encore dues** (point 2026-10-11) : APK marchand identifié sur `f38e35d` (lots 7–10), dernier APK livreur identifié sur `54b1955f`. Rebuilds depuis main corrigé, versions installées et parcours réels à attester. Les liens EAS/config sont consignés au lot 12 ; la branche `eas/recette-config` reste une trace séparée. `expo-doctor` avant build : contrôles distants inaccessibles au lot 11 à rejouer sur la VM EAS. | `LOT_12_RECETTE_MAESTRO.md`, `POINT_CHANTIER_2026_10_11.md`, recette §2/§7 |
 | ~~M4~~ | ~~**Écran Tarifs à double forme**~~ — ✅ **livré le 2026-10-06 (S91)** : plus aucun serveur ne sert les colonnes depuis l'étape 6, et S86 interdit une société sans zones ; l'écran Tarifs n'a plus qu'une forme, la création n'offre plus « barème hérité » (`zoneChoices`), `MerchantAppPricingContractTest`. | CARTOGRAPHIE S91 |
 | ~~M5~~ | ~~**Les listes de colis ne sont pas rendues en test**~~ (limite notée en S84 et S101) — ✅ **livré le 2026-10-06 (S103)** : la carte d'un colis est un composant extrait dans les deux apps (`ParcelCard`), rendu en test — pastille « Douane » selon `customs_pending`, montant en FCFA entiers, statut du backend, boutons Appeler / Itinéraire du livreur inactifs sans numéro ou adresse ; les deux tests de contrat lisent le composant et exigent son test. 47 tests marchand, 30 tests livreur. | CARTOGRAPHIE S103 |
 
@@ -191,8 +193,13 @@ sécurité ouvert — les 32 constats S1-S32 et les 11 constats W/F sont fermés
 
 ## 8. Lecture en une phrase
 
-Le code est **complet par rapport au périmètre défini** (7 chantiers, 15 + 7 écrans, 0 endpoint
-manquant, 0 constat de sécurité ouvert, 8 filets à arriéré nul) ; ce qui reste est d'abord
-**métier** (le reliquat CEDEAO de la grille R1, les numéros de comptes de R2, la signature sur retour R8 après recette) et **opérationnel**
-(recette E1, l'après-mise-en-service de E3 — Supervisor, supervision, sauvegarde —, builds M3), puis un lot de dette technique consigné (T2-T9, dont cinq lignes déjà barrées)
-qui n'empêche ni la recette ni la mise en production.
+Le périmètre fonctionnel est couvert côté code ; **la recette du projet reste
+ouverte**. R1/R2/R8 ont leurs défauts réversibles livrés (S106), D15 a tranché
+T2/T3/T9, et worker, planificateur et sauvegarde sont déclarés opérationnels
+(S109). Ne pas les présenter comme du code encore à livrer. Au 2026-10-11,
+restent surtout des APK depuis main corrigé, les parcours Android/web et les
+preuves des huit cas du lot 4, le contrôle comptable/visuel, le retour des cinq
+PME et le dossier de livraison (E1/E5/E6). Le détail actualisé, les versions
+et la séquence de clôture proposée vivent dans
+`POINT_CHANTIER_2026_10_11.md`. Aucun constat de sécurité historique fermé
+n'est rouvert par ce point.
