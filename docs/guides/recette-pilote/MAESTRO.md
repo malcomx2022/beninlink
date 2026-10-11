@@ -53,13 +53,25 @@ Workflow **« Parcours Maestro (APK de recette) »** (`.github/workflows/maestro
 déclenchement **manuel seulement** (onglet Actions → Run workflow) : app, lien `https` de
 l'APK EAS, case « écriture ». Il demande quatre secrets du dépôt, à poser par le porteur :
 `MAESTRO_MARCHAND_IDENTIFIANT`, `MAESTRO_MARCHAND_MOT_DE_PASSE`, `MAESTRO_LIVREUR_IDENTIFIANT`,
-`MAESTRO_LIVREUR_MOT_DE_PASSE`. Le rapport JUnit et les captures sont joints au run. Compter
+`MAESTRO_LIVREUR_MOT_DE_PASSE`. Leur présence est vérifiée **pour l'app sélectionnée**,
+avant de démarrer Android ; un secret marchand absent ne prend jamais celui du livreur.
+Ils sont transmis par environnement, sans arguments `-e` affichés dans la commande.
+Le rapport JUnit et les captures sont joints au run, avec un rapport distinct par parcours
+d'écriture. Les fichiers JSON de commandes et `maestro.log`, qui contiennent les valeurs
+saisies, ne sont pas archivés. Utiliser des comptes et données dédiés à la recette : les
+captures montrent les informations visibles à l'écran. Compter
 une quinzaine de minutes de runner par app (quota Actions).
+
+L'orchestration commune est `ci/maestro.sh`. Ses protections se vérifient sans Android ni
+compte réel : `node --test ci/tests/maestro.test.mjs` (aussi en CI des PR). Un échec des
+parcours de lecture arrête le run avant tout parcours `ecriture`, même si la case est cochée.
 
 ## Limites connues
 
-- Les parcours n'ont **pas encore été exécutés** : écrits depuis le code des écrans, sans
-  émulateur. Le premier passage dira les ajustements (attentes, défilements selon la taille
-  d'écran).
+- Premier passage marchand sur émulateur : [run 38132500760](https://github.com/malcomx2022/beninlink/actions/runs/38132500760),
+  2026-10-11 : un succès (connexion volontairement refusée), cinq refus au passage vers
+  « Tableau de bord ». L'archive ne contenait que JUnit : `--debug-output` créait un dossier
+  caché ignoré par GitHub. Le lot 12 remplace cette option par `--test-output-dir` et ne
+  considère pas la connexion valide tant que le passage authentifié n'est pas prouvé.
 - Hors de portée de Maestro : la réception d'un SMS, le paiement USSD, une vraie photo. Ces
   cases restent humaines (`README.md`, §4).
