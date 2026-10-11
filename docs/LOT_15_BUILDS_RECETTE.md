@@ -1,0 +1,174 @@
+# Lot 15 — versions et builds de recette (2026-10-11)
+
+Base : `d0c807a5192230adf02ebfdbbba4f49a6c97f9e2` (PR #234), dernière
+session Claude S149 et lots 3–14 inclus. Déploiements SSH recette et VPS
+confirmés sur le run 38148385659. Ces déploiements ne distribuent aucun APK.
+
+## Plan avant implémentation
+
+1. Vérifier les accès réels, le dernier main et la configuration EAS tracée.
+   Ne pas assimiler présence de secrets, build annoncé et version installée.
+2. Préparer sur une VM Expo un checkout depuis un SHA source complet, sans
+   modifier le checkout de travail. Réutiliser uniquement owner et
+   extra.eas.projectId de la configuration tracée, avec environment preview.
+   Garder les plugins, permissions et locks du code source courant.
+3. Conserver une preuve des fichiers de configuration réellement utilisés et
+   de leurs différences autorisées. Refuser tout autre changement avant
+   collecte des métadonnées EAS ; lier app, projet, SHA, profil, build fini et
+   URL de l'APK dans un rapport minimal sans secrets.
+4. Tester les refus et la collecte avec données fictives et les vraies
+   opérations Git/fichiers ; intégrer ces protections au contrôle CI de recette.
+5. Ajouter une voie GitHub Actions manuelle, sur main seulement, avec contrôle
+   préalable du secret EXPO_TOKEN sans l'afficher ; arrêter avant tout build
+   s'il manque. Pas de builds sur chaque PR ni de nouvel init/keystore.
+6. Documenter les commandes VM, mettre la mémoire Claude à jour, PR/fusion
+   après CI. Essayer la voie GitHub après fusion ; produire les APK et reprendre
+   Maestro lorsque les accès Expo et les comptes de recette sont disponibles.
+
+## Accès vérifiés et limites
+
+L'environnement de cette session n'a aucun secret ni identité Expo configuré,
+et aucun EXPO_TOKEN injecté. Les domaines Expo ne figurent pas dans sa
+politique réseau. Le listing des noms de secrets GitHub est refusé à
+l'intégration (HTTP 403) : on ne peut pas en déduire leur absence ni leur valeur.
+Pas d'Android/adb/Maestro disponible ici. Aucun rebuild EAS ni passage Android
+n'est annoncé comme lancé ou réussi.
+
+La branche `eas/recette-config` reste une trace, sans fusion de ses quatre
+fichiers. Son commit 361572a part d'une ancienne base. Il ajoute aussi des
+permissions Android livreur et un projectId au niveau expo : la préparation
+ne les copie pas. Le lien EAS canonique est extra.eas.projectId ; la
+configuration native reste celle de la source choisie.
+
+Le dernier APK marchand identifié (`f38e35d`) n'inclut pas les lots 11/13/14.
+Le dernier APK livreur identifié (`54b1955f`) précède les derniers correctifs.
+Maestro attend les identifiants users.unique_id des comptes actifs, pas leur
+courriel. Aucun nouveau passage sur des identifiants non confirmés.
+
+## Procédure et validation
+
+Outillage : `ci/recette-builds.mjs`, sans dépendance npm ni accès réseau.
+Il prépare les deux apps dans un worktree détaché, exige le main récupéré
+et deux SHA complets, copie uniquement les liens EAS canoniques, garde les
+locks, écrit une preuve et un diff hors du checkout. `verify` refuse un HEAD
+différent, une modification hors configuration, une configuration/dépendance
+altérée, un `.env` ignoré ou un dossier natif local qui changerait le build.
+
+`.github/workflows/eas-recette.yml` propose la même préparation sur GitHub :
+**manuel seulement**, main et sélection d'app contrôlés, EXPO_TOKEN exigé
+avant les jobs de build, projets/keystores/variables preview déjà en place.
+Deux runners distincts peuvent compiler les deux apps sans écraser leurs
+preuves ; les rapports minimaux et le diff seuls sont archivés. Aucun
+Maestro ni parcours d'écriture lancé automatiquement.
+
+Après fusion, une tentative de ce workflow doit vérifier la disponibilité
+de l'accès GitHub réel. La présence du secret ne prouve pas sa validité ni
+ses droits Expo ; seul le CLI peut les vérifier. Un refus est consigné avec
+son étape, sans publication des journaux EAS bruts.
+
+Le format JSON a été vérifié dans **eas-cli 24.12.1** (paquet npm officiel,
+fragment Build et commandes build/build:view). `url` et `record` exigent
+FINISHED, ANDROID, INTERNAL, profil recette, projet/propriétaire/identifiant
+natif et SHA attendus, date valide et lien public APK EAS. `record` calcule
+le SHA-256 du fichier téléchargé et n'exporte ni initiatingActor, ni logFiles,
+ni environnement. Les JSON EAS bruts restent privés.
+
+Ces contrôles portent sur les fichiers et les métadonnées fournis par la VM :
+ils ne certifient pas l'authenticité d'un JSON arbitraire, la signature Android,
+le contenu interne d'un ZIP, ni l'installation sur un appareil. Télécharger
+l'APK depuis l'URL contrôlée et garder son checksum ; comparer l'APK installé
+extrait par adb lors de la recette. Un rapport cohérent n'est pas un passage
+Maestro ni un succès terrain.
+
+Validation locale : **25 nouveaux cas Git/fichiers/métadonnées** réussis,
+les **9 protections Maestro** existantes réussies, contrôle de syntaxe Node
+réussi. Préparation et verify exécutés sur le vrai main `d0c807a5` et la trace
+`361572a5`, dans un worktree distinct ; plugins/permissions/locks courants
+conservés. Aucun API/client d'app, paramètre métier ni dépendance modifié.
+CI et fusion de l'outillage consignées dans la PR associée ; elles ne ferment
+pas les étapes EAS/Android du lot.
+
+Précontrôle du workflow également exécuté localement avec données fictives :
+main+token réussit, token absent/source différente/app inconnue refusent sans
+afficher le token ; syntaxe des commandes workflow/VM validée. Le build utilise
+`--freeze-credentials` (option vérifiée dans eas-cli 24.12.1) : aucune création
+ou modification de credentials n'est autorisée par ce lancement.
+
+## Sur la VM Expo après fusion de ce lot
+
+Alternative GitHub : Actions → **Builds EAS de recette** → Run workflow sur
+main, choix `les-deux`. Si EXPO_TOKEN manque, le porteur peut le poser dans
+Settings → Secrets and variables → Actions depuis son gestionnaire de
+secrets, ou utiliser la VM ci-dessous. Ne transmettre aucun token dans le chat.
+
+Utiliser le dépôt existant. Aucun reset de ses modifications locales, aucun
+nouveau `eas init`, aucun changement de keystore, aucune régénération de lock.
+Les preuves/données brutes restent hors du checkout et privées.
+
+```bash
+set -e
+umask 077
+git fetch origin
+BL_SOURCE=$(git rev-parse origin/main)
+BL_CONFIG=361572a5c19be2a651c26de0a2a0195178787308
+BL_DIR=$(mktemp -d /tmp/beninlink-recette.XXXXXX)
+# Extraire l'outil de la source sans modifier le checkout de la VM.
+git show "$BL_SOURCE:ci/recette-builds.mjs" > "$BL_DIR/recette-builds.mjs"
+BL_TOOL="$BL_DIR/recette-builds.mjs"
+node "$BL_TOOL" prepare "$BL_SOURCE" "$BL_CONFIG" "$BL_DIR/source" "$BL_DIR/preparation.json"
+
+for BL_APP in mobile mobile-livreur; do
+  (
+    cd "$BL_DIR/source/$BL_APP"
+    npm ci
+    npm run typecheck
+    npx expo lint
+    npm test -- --runInBand
+    npx expo-doctor
+    node "$BL_TOOL" verify "$BL_DIR/source" "$BL_DIR/preparation.json"
+    # Utilise la session Expo déjà ouverte ou EXPO_TOKEN injecté sur la VM.
+    # preview doit contenir EXPO_PUBLIC_API_KEY pour chacun des deux projets.
+    npx eas-cli@24.12.1 build -p android --profile recette --non-interactive --freeze-credentials --no-wait --json > "$BL_DIR/$BL_APP-pending.json"
+  )
+done
+```
+
+Un échec de doctor ou de verify arrête avant l'envoi. Les deux contrôles
+distants inaccessibles dans cette session doivent passer sur la VM ; ne pas
+les désactiver pour annoncer un build prêt. Si EAS modifie un fichier après
+préparation, arrêter et examiner le diff au lieu d'accepter le changement
+comme du churn sans impact.
+
+Quand **les deux pages EAS indiquent FINISHED**, dans le même terminal :
+
+```bash
+for BL_APP in mobile mobile-livreur; do
+  BL_ID=$(node -e 'const fs=require("node:fs"); const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); if(!Array.isArray(j)||j.length!==1||!/^[a-f0-9-]{36}$/.test(j[0].id)) throw Error("Identifiant EAS inexploitable"); process.stdout.write(j[0].id);' "$BL_DIR/$BL_APP-pending.json")
+  (
+    cd "$BL_DIR/source/$BL_APP"
+    npx eas-cli@24.12.1 build:view "$BL_ID" --json > "$BL_DIR/$BL_APP-eas-prive.json"
+  )
+  BL_URL=$(node "$BL_TOOL" url "$BL_DIR/source" "$BL_DIR/preparation.json" "$BL_APP" "$BL_DIR/$BL_APP-eas-prive.json")
+  curl --fail --location --proto '=https' --proto-redir '=https' --output "$BL_DIR/$BL_APP.apk" "$BL_URL"
+  node "$BL_TOOL" record "$BL_DIR/source" "$BL_DIR/preparation.json" "$BL_APP" "$BL_DIR/$BL_APP-eas-prive.json" "$BL_DIR/$BL_APP.apk" "$BL_DIR/$BL_APP-rapport.json"
+done
+```
+
+Conserver le dossier hors de /tmp dans un emplacement privé durable après
+collecte. Seuls les rapports minimaux et le diff de configuration sont à
+partager pour revue ; pas de `.env`, token, JSON EAS brut ou journaux complets.
+
+Installer chaque APK contrôlé avec adb sur l'appareil choisi. `adb shell pm
+path app.beninlink.marchand` (ou `app.beninlink.livreur`) donne le chemin de
+l'APK installé ; `adb pull CHEMIN_BASE_APK FICHIER_PRIVE` puis `sha256sum`
+permettent la comparaison avec le rapport. Avec plusieurs appareils, utiliser
+`adb -s SERIAL` pour sélectionner le bon. Une comparaison non exécutée ou
+refusée reste à faire, jamais une installation présumée.
+
+Puis reprendre `MAESTRO.md` : comptes users.unique_id actifs, deux rôles
+séparés, parcours lecture d'abord, écritures seulement sur demande, captures
+désactivées par défaut. Consigner le SHA du workflow, le rapport de build et
+les résultats pour chaque app ; ils ne sont pas interchangeables.
+
+Le lot 15 reste ouvert jusqu'aux deux builds FINISHED identifiés et aux
+passages Maestro authentifiés. Les huit cas terrain du lot 4 restent ouverts.

@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: '20'
       - name: Protections des parcours de recette
-        run: node --test ci/tests/maestro.test.mjs
+        run: node --test ci/tests/*.test.mjs
 
   tests:
     name: Suite de tests

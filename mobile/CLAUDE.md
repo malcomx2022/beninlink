@@ -103,6 +103,7 @@ Rien de tout ceci ne peut être versionné — ce sont des secrets et des liens 
    porte aucune.
 
 ## Conventions
+- Lot 15 : préparer depuis main identifié, conserver locks/plugins/permissions courants et importer uniquement le lien EAS canonique ; rapport de build distinct de l'installation et de la recette. Voir `../docs/LOT_15_BUILDS_RECETTE.md`.
 - Lot 14 : liste boutique vide après succès seulement ; données conservées pendant actualisation, reprise GET explicite, réponses dépassées ou terminées après perte de focus ignorées. Voir `../docs/LOT_14_LISTE_BOUTIQUES.md` et le point chantier du 2026-10-11.
 - Lot 13 : boutique modifiable après lecture réussie seulement ; reprise = GET, état remis à zéro par route, confirmation de suppression exclusive et envoi unique. Voir `../docs/LOT_13_FORMULAIRE_BOUTIQUE.md`.
 - Lot 11 : comptes de retrait inconnus ≠ liste vide ; formulaires après lecture réussie, erreur et nouvelle tentative visibles ; ajout confirmé conservé si relecture échoue, GET seul à la reprise. Voir `../docs/LOT_11_COMPTES_RETRAIT.md`.

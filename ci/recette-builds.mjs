@@ -1,0 +1,172 @@
+#!/usr/bin/env node
+// Préparation Git et collecte EAS hors ligne. Aucun secret lu, aucun build lancé.
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const APPS = {
+  mobile: { slug: 'beninlink-marchand', identifier: 'app.beninlink.marchand' },
+  'mobile-livreur': { slug: 'beninlink-livreur', identifier: 'app.beninlink.livreur' },
+};
+const API_URL = 'https://recette.beninlink.app/api/v10';
+const SHA = /^[a-f0-9]{40}$/;
+const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+function requireThat(condition, message) { if (!condition) throw new Error(message); }
+function git(repo, ...args) {
+  return execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trimEnd();
+}
+function json(file) { return JSON.parse(readFileSync(file, 'utf8')); }
+function bytesHash(bytes) { return createHash('sha256').update(bytes).digest('hex'); }
+function fileHash(file) { return bytesHash(readFileSync(file)); }
+function outside(file, directory) {
+  const relative = path.relative(path.resolve(directory), path.resolve(file));
+  requireThat(relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative), 'Les preuves doivent être hors du checkout de build.');
+}
+function writeJson(file, value) {
+  writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
+}
+function readAt(repo, sha, file) { return JSON.parse(git(repo, 'show', `${sha}:${file}`)); }
+
+function expected(repo, sourceSha, configSha) {
+  requireThat(SHA.test(sourceSha) && SHA.test(configSha), 'Deux SHA Git complets attendus.');
+  requireThat(git(repo, 'rev-parse', `${sourceSha}^{commit}`) === sourceSha, 'Source Git indisponible.');
+  requireThat(git(repo, 'rev-parse', `${configSha}^{commit}`) === configSha, 'Configuration Git indisponible.');
+  const apps = {};
+  for (const [app, identity] of Object.entries(APPS)) {
+    const current = readAt(repo, sourceSha, `${app}/app.json`);
+    const traced = readAt(repo, configSha, `${app}/app.json`);
+    const eas = readAt(repo, sourceSha, `${app}/eas.json`);
+    requireThat(current.expo?.slug === identity.slug && current.expo?.android?.package === identity.identifier, 'Identité native inattendue.');
+    requireThat(traced.expo?.slug === identity.slug, 'Configuration EAS associée à une autre app.');
+    const owner = traced.expo?.owner;
+    const projectId = traced.expo?.extra?.eas?.projectId;
+    requireThat(typeof owner === 'string' && /^[a-zA-Z0-9_-]+$/.test(owner) && UUID.test(projectId ?? ''), 'Lien EAS incomplet ou invalide.');
+    requireThat(!current.expo.owner || current.expo.owner === owner, 'Le propriétaire EAS courant diffère de la trace.');
+    requireThat(!current.expo.extra?.eas?.projectId || current.expo.extra.eas.projectId === projectId, 'Le projet EAS courant diffère de la trace.');
+    const profile = eas.build?.recette;
+    requireThat(profile?.distribution === 'internal' && profile?.android?.buildType === 'apk' && profile?.env?.EXPO_PUBLIC_API_URL === API_URL, 'Profil recette APK/API inattendu.');
+    requireThat(!Object.hasOwn(profile.env, 'EXPO_PUBLIC_API_KEY'), 'La clé API doit rester dans les variables EAS.');
+    current.expo.owner = owner;
+    current.expo.extra = { ...current.expo.extra, eas: { ...current.expo.extra?.eas, projectId } };
+    profile.environment = 'preview';
+    apps[app] = { owner, projectId, ...identity, files: {
+      'app.json': `${JSON.stringify(current, null, 2)}\n`,
+      'eas.json': `${JSON.stringify(eas, null, 2)}\n`,
+    } };
+  }
+  requireThat(apps.mobile.projectId !== apps['mobile-livreur'].projectId, 'Les deux apps doivent avoir des projets EAS distincts.');
+  return apps;
+}
+
+export function prepare(repo, sourceSha, configSha, target, proofFile) {
+  // Tout valider avant de créer/modifier un checkout.
+  const apps = expected(repo, sourceSha, configSha);
+  requireThat(git(repo, 'rev-parse', 'refs/remotes/origin/main') === sourceSha, 'La source doit être le main récupéré : git fetch origin avant préparation.');
+  requireThat(!existsSync(target), 'Le checkout de destination existe déjà.');
+  outside(target, repo); outside(proofFile, target);
+  requireThat(!existsSync(proofFile) && !existsSync(`${proofFile}.patch`), 'Les fichiers de preuve existent déjà.');
+  git(repo, 'worktree', 'add', '--detach', path.resolve(target), sourceSha);
+  const manifest = { schemaVersion: 1, sourceSha, configSha, apps: {} };
+  for (const [app, info] of Object.entries(apps)) {
+    const files = {};
+    for (const [name, contents] of Object.entries(info.files)) {
+      writeFileSync(path.join(target, app, name), contents);
+      files[name] = bytesHash(contents);
+    }
+    for (const name of ['package.json', 'package-lock.json']) files[name] = fileHash(path.join(target, app, name));
+    manifest.apps[app] = { owner: info.owner, projectId: info.projectId, slug: info.slug, appIdentifier: info.identifier, files };
+  }
+  writeJson(proofFile, manifest);
+  const patch = git(target, 'diff', '--', ...Object.keys(APPS).flatMap(app => [`${app}/app.json`, `${app}/eas.json`]));
+  writeFileSync(`${proofFile}.patch`, `${patch}\n`, { flag: 'wx', mode: 0o600 });
+  verify(target, proofFile);
+  return manifest;
+}
+
+export function verify(target, proofFile) {
+  outside(proofFile, target);
+  const manifest = json(proofFile);
+  requireThat(manifest.schemaVersion === 1, 'Format de preuve inconnu.');
+  const apps = expected(target, manifest.sourceSha, manifest.configSha);
+  requireThat(git(target, 'rev-parse', 'HEAD') === manifest.sourceSha, 'Le checkout ne correspond plus à la source préparée.');
+  const allowed = new Set(Object.keys(APPS).flatMap(app => [`${app}/app.json`, `${app}/eas.json`]));
+  for (const entry of git(target, 'status', '--porcelain=v1', '--untracked-files=all').split('\n').filter(Boolean)) {
+    const file = entry.slice(3);
+    requireThat(allowed.has(file), 'Le checkout contient une modification hors configuration EAS autorisée.');
+  }
+  for (const [app, info] of Object.entries(apps)) {
+    const proof = manifest.apps?.[app];
+    requireThat(proof?.owner === info.owner && proof?.projectId === info.projectId && proof?.slug === info.slug && proof?.appIdentifier === info.identifier, 'Identité de la preuve incohérente.');
+    for (const [name, contents] of Object.entries(info.files)) {
+      const hash = bytesHash(contents);
+      requireThat(proof.files?.[name] === hash && fileHash(path.join(target, app, name)) === hash, 'Configuration préparée modifiée depuis sa preuve.');
+    }
+    for (const name of ['package.json', 'package-lock.json']) {
+      const original = execFileSync('git', ['-C', target, 'show', `${manifest.sourceSha}:${app}/${name}`], { stdio: ['ignore', 'pipe', 'pipe'] });
+      const hash = bytesHash(original);
+      requireThat(proof.files?.[name] === hash && fileHash(path.join(target, app, name)) === hash, 'Dépendances différentes de la source Git.');
+    }
+    const ignored = git(target, 'ls-files', '--others', '--ignored', '--exclude-standard', '--', `${app}/.env`, `${app}/.env.*`, `${app}/android`, `${app}/ios`);
+    requireThat(!ignored, 'Environnement local ou dossier natif ignoré présent dans le checkout de build.');
+  }
+  return manifest;
+}
+
+function validatedBuild(target, proofFile, app, easFile) {
+  requireThat(Object.hasOwn(APPS, app), 'App inconnue.');
+  outside(easFile, target);
+  const manifest = verify(target, proofFile);
+  const raw = json(easFile);
+  const build = Array.isArray(raw) ? (requireThat(raw.length === 1, 'Un seul build EAS attendu.'), raw[0]) : raw;
+  const identity = manifest.apps[app];
+  requireThat(build?.status === 'FINISHED' && build?.platform === 'ANDROID' && build?.distribution === 'INTERNAL' && build?.buildProfile === 'recette', 'Build Android recette FINISHED attendu.');
+  requireThat(build.gitCommitHash === manifest.sourceSha, 'SHA source EAS différent du checkout préparé.');
+  requireThat(UUID.test(build.id ?? '') && build.app?.id === identity.projectId && build.app?.slug === identity.slug && build.app?.ownerAccount?.name === identity.owner && build.appIdentifier === identity.appIdentifier, 'Build EAS associé à une autre app ou un autre projet.');
+  const url = new URL(build.artifacts?.buildUrl);
+  requireThat(url.origin === 'https://expo.dev' && url.pathname.startsWith('/artifacts/eas/') && url.pathname.endsWith('.apk') && !url.username && !url.password && !url.search && !url.hash, 'Lien public APK EAS attendu, sans paramètre sensible.');
+  requireThat(typeof build.completedAt === 'string' && Number.isFinite(Date.parse(build.completedAt)), 'Date de fin EAS absente ou invalide.');
+  return { manifest, build, identity, url };
+}
+
+export function artifactUrl(target, proofFile, app, easFile) {
+  return validatedBuild(target, proofFile, app, easFile).url.href;
+}
+
+export function record(target, proofFile, app, easFile, apkFile, outputFile) {
+  outside(apkFile, target); outside(outputFile, target);
+  requireThat(!existsSync(outputFile), 'Le rapport de build existe déjà.');
+  const { manifest, build, identity, url } = validatedBuild(target, proofFile, app, easFile);
+  const bytes = readFileSync(apkFile);
+  requireThat(bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04, 'Archive APK locale attendue.');
+  // Liste explicite : ni initiatingActor, ni logFiles, ni environnements exportés.
+  const report = {
+    schemaVersion: 1, app, sourceSha: manifest.sourceSha, configSha: manifest.configSha,
+    projectId: identity.projectId, owner: identity.owner, appIdentifier: identity.appIdentifier,
+    buildId: build.id, status: build.status, completedAt: build.completedAt,
+    buildPage: `https://expo.dev/accounts/${identity.owner}/projects/${identity.slug}/builds/${build.id}`,
+    apkUrl: url.href, apkSha256: bytesHash(bytes), apkBytes: bytes.length, files: identity.files,
+  };
+  writeJson(outputFile, report);
+  return report;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  try {
+    const [command, ...args] = process.argv.slice(2);
+    if (command === 'prepare' && args.length === 4) {
+      const [sourceSha, configSha, target, proof] = args;
+      prepare(git(process.cwd(), 'rev-parse', '--show-toplevel'), sourceSha, configSha, target, proof);
+    } else if (command === 'verify' && args.length === 2) verify(...args);
+    else if (command === 'url' && args.length === 4) console.log(artifactUrl(...args));
+    else if (command === 'record' && args.length === 6) record(...args);
+    else throw new Error('Usage : recette-builds.mjs prepare SOURCE CONFIG CHECKOUT PREUVE | verify CHECKOUT PREUVE | url CHECKOUT PREUVE APP EAS_JSON | record CHECKOUT PREUVE APP EAS_JSON APK RAPPORT');
+    if (command !== 'url') console.log('Contrôle de recette réussi.');
+  } catch (error) {
+    // Ne pas rendre le contenu brut d'un JSON/CLI externe dans un journal public.
+    const message = error instanceof SyntaxError || error instanceof TypeError || error.status !== undefined ? 'Données ou objets Git indisponibles/inexploitables.' : error.message;
+    console.error(`Échec du contrôle de recette : ${message}`);
+    process.exitCode = 1;
+  }
+}

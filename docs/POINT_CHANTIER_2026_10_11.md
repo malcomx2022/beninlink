@@ -5,6 +5,10 @@ fichiers Claude (dernière session S149), les décisions D1–D16 et les preuves
 des lots. Ce point complète les bilans historiques sans les transformer en
 preuves de recette. Aucune nouvelle session S150 n'est attribuée à Claude.
 
+Actualisation au lancement du lot 15 : main `d0c807a5192230adf02ebfdbbba4f49a6c97f9e2`
+(PR #234), sans nouvelle session Claude. Le lot 14 est fusionné et ses
+déploiements SSH recette/VPS ont réussi (run 38148385659).
+
 ## Lots réalisés et validation encore ouverte
 
 | Lots | État du code / des livrables | Ce qui reste à valider |
@@ -17,7 +21,8 @@ preuves de recette. Aucune nouvelle session S150 n'est attribuée à Claude.
 | 11 | Comptes de retrait : lecture confirmée, erreurs et reprise GET (PR #230). | APK marchand récent et test de retrait avec compte propriétaire. |
 | 12 | Orchestration Maestro S149, prérequis et collecte corrigés (PR #231) ; identification APK consignée (PR #232). | Authentification des parcours non validée : compte mal identifié lors du dernier passage. |
 | 13 | Formulaire boutique : lecture confirmée, routes, confirmation exclusive et écritures protégées (PR #233). | Nouveau build et recette boutique. |
-| 14 | Liste des boutiques : chargement/vide, reprise GET, retour du formulaire et réponses anciennes corrigés ; 12 cas d'intégration, 240/242 tests mobiles locaux réussis. | CI et fusion consignées dans la PR associée à ce document ; rebuild et recette boutique ouverts. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
+| 14 | Liste des boutiques corrigée ; PR #234 fusionnée, 240/242 tests mobiles et 1 457 tests Laravel réussis, déploiements SSH réussis. | Rebuild et recette boutique ouverts. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
+| 15 | Préparation/collecte des builds : outil Git/EAS et procédure VM, sans recopie de la configuration native ancienne. | **Ouvert** : aucun nouvel APK ni parcours Android réalisé ici ; accès Expo et comptes Maestro requis. Voir `LOT_15_BUILDS_RECETTE.md`. |
 
 ## Séquence restante proposée
 
@@ -33,6 +38,11 @@ terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
 | 18 — Clôture pilote et dossier de livraison | Recette avec les cinq PME et un colis réel de bout en bout, critères de sortie du guide remplis ; APK identifiés, preuves, anomalies résolues et document maître DAT resynchronisé (E6). | Décision de clôture fondée sur preuves ; cohérence du dossier avec Claude, exploitation et versions livrées. |
 
 ## Ce qui bloque actuellement la validation
+
+- Au lot 15 : aucun accès Expo/EXPO_TOKEN configuré dans cette session,
+  domaines Expo hors politique réseau, aucun adb/Maestro. Le listing des
+  noms des secrets GitHub est refusé à l'intégration (HTTP 403), ce qui ne
+  prouve pas leur absence. Rebuilds et passages réels nécessitent la VM équipée.
 
 - APK marchand identifié : build `ae2bdd72-eb76-45c8-a487-48ada4171ac4`,
   artifact `tf8WLCEg…`, source déclarée `f38e35d` (PR #229, lots 7–10).

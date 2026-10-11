@@ -42,17 +42,28 @@
 
 ## En local (un poste avec Android et `adb`)
 
+Lot 15 : avant installation, identifier la source/configuration et collecter
+le rapport EAS/sha256 avec `docs/LOT_15_BUILDS_RECETTE.md`. Les vieux APK
+identifiés ne contiennent pas tous les correctifs de main.
+
 ```bash
 curl -fsSL https://get.maestro.mobile.dev | bash          # une fois
-adb install -r beninlink-marchand.apk                     # l'APK de recette EAS
-cd mobile
-maestro test -e MAESTRO_IDENTIFIANT=... -e MAESTRO_MOT_DE_PASSE=... .maestro
-# un parcours d'écriture, explicitement :
-maestro test -e MAESTRO_IDENTIFIANT=... -e MAESTRO_MOT_DE_PASSE=... .maestro/flows/10-creer-un-colis.yaml
+# Depuis la racine du dépôt, avec l'APK contrôlé de recette :
+(
+  set -e
+  read -r -p 'Identifiant marchand de recette : ' MAESTRO_IDENTIFIANT
+  read -r -s -p 'Mot de passe de recette : ' MAESTRO_MOT_DE_PASSE
+  export MAESTRO_IDENTIFIANT MAESTRO_MOT_DE_PASSE
+  adb install -r beninlink-marchand.apk
+  bash ci/maestro.sh run mobile /tmp/beninlink-maestro-marchand false
+)
 ```
 
-Même chose dans `mobile-livreur/` avec l'APK livreur et le compte livreur. Taper les
-identifiants dans le terminal, jamais dans un fichier versionné ni dans un message.
+Pour le livreur, utiliser son APK, son compte et `run mobile-livreur` avec un
+dossier de rapports distinct. Les variables vivent dans le sous-shell ; ni
+identifiant ni mot de passe dans les arguments de Maestro, un fichier versionné
+ou un message. Le dernier argument `true` n'est utilisé que si les écritures
+sont explicitement demandées ; elles suivent une lecture réussie.
 
 ## Sur GitHub (émulateur)
 
