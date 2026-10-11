@@ -94,6 +94,26 @@ afficher le token ; syntaxe des commandes workflow/VM validée. Le build utilise
 `--freeze-credentials` (option vérifiée dans eas-cli 24.12.1) : aucune création
 ou modification de credentials n'est autorisée par ce lancement.
 
+## Résultat réel de la voie GitHub
+
+Outillage fusionné en **PR #235**, main
+`ddaa6ee114ac18b2ea0e83e70ade96859069b625`. CI de PR 38155014670 réussie :
+34 tests d'outillage, deux apps, 1 457 tests Laravel / 52 038 assertions,
+répétition de déploiement. Les déploiements SSH ne tournent pas dans une PR.
+
+Tentative manuelle des deux builds le **2026-10-11 à 17 h 30 (Africa/Lagos)** :
+[run 38155757639](https://github.com/malcomx2022/beninlink/actions/runs/38155757639),
+sur ce main exact. Job « Accès Expo » refusé à « Source et compte Expo » :
+**EXPO_TOKEN n'est pas fourni au job**. Le job de builds est sauté : ni doctor
+sur runner de build, ni compilation EAS, ni APK, ni artefact de version produit.
+Ce résultat prouve l'indisponibilité de ce secret dans le contexte du workflow,
+pas un token invalide ni l'absence de toute session Expo sur la VM du porteur.
+
+Le lot 15 reste **ouvert**. Remède : rendre EXPO_TOKEN disponible aux Actions
+de ce dépôt, puis relancer manuellement ce workflow sur main ; ou suivre la
+procédure VM ci-dessous. Les identifiants Maestro et les versions installées
+restent à attester. Aucun passage ancien ni test simulé ne clôt ce lot.
+
 ## Sur la VM Expo après fusion de ce lot
 
 Alternative GitHub : Actions → **Builds EAS de recette** → Run workflow sur

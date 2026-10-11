@@ -22,7 +22,7 @@ déploiements SSH recette/VPS ont réussi (run 38148385659).
 | 12 | Orchestration Maestro S149, prérequis et collecte corrigés (PR #231) ; identification APK consignée (PR #232). | Authentification des parcours non validée : compte mal identifié lors du dernier passage. |
 | 13 | Formulaire boutique : lecture confirmée, routes, confirmation exclusive et écritures protégées (PR #233). | Nouveau build et recette boutique. |
 | 14 | Liste des boutiques corrigée ; PR #234 fusionnée, 240/242 tests mobiles et 1 457 tests Laravel réussis, déploiements SSH réussis. | Rebuild et recette boutique ouverts. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
-| 15 | Préparation/collecte des builds : outil Git/EAS et procédure VM, sans recopie de la configuration native ancienne. | **Ouvert** : aucun nouvel APK ni parcours Android réalisé ici ; accès Expo et comptes Maestro requis. Voir `LOT_15_BUILDS_RECETTE.md`. |
+| 15 | Outillage PR #235 fusionné et CI réussie ; tentative GitHub 38155757639 arrêtée au précontrôle (EXPO_TOKEN non fourni au job). | **Ouvert** : aucun build lancé, aucun nouvel APK ni parcours Android ; secret Actions disponible ou VM Expo, comptes Maestro à confirmer. Voir `LOT_15_BUILDS_RECETTE.md`. |
 
 ## Séquence restante proposée
 
@@ -43,6 +43,10 @@ terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
   domaines Expo hors politique réseau, aucun adb/Maestro. Le listing des
   noms des secrets GitHub est refusé à l'intégration (HTTP 403), ce qui ne
   prouve pas leur absence. Rebuilds et passages réels nécessitent la VM équipée.
+- La tentative GitHub après fusion a désormais vérifié le contexte réel :
+  run 38155757639 sur `ddaa6ee1`, EXPO_TOKEN non fourni au précontrôle, builds
+  sautés. Configurer l'accès Actions ou employer la VM ; aucune compilation
+  échouée ni nouveau passage Maestro ne doit être déduit de cet arrêt.
 
 - APK marchand identifié : build `ae2bdd72-eb76-45c8-a487-48ada4171ac4`,
   artifact `tf8WLCEg…`, source déclarée `f38e35d` (PR #229, lots 7–10).

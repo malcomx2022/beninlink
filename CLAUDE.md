@@ -56,7 +56,7 @@ Le module **FedaPay** vit **entièrement dans `web/`**. Les apps ouvrent seuleme
 l'`payment_url` renvoyée par le backend ; elles n'accèdent jamais aux clés.
 
 ## Travailler avec Claude Code
-- Versions de recette (lot 15, 2026-10-11) : `docs/LOT_15_BUILDS_RECETTE.md` et `ci/recette-builds.mjs` ; préparation/collecte contrôlées, builds EAS et passages Android encore à exécuter sur la VM équipée.
+- Versions de recette (lot 15, 2026-10-11) : `docs/LOT_15_BUILDS_RECETTE.md` et `ci/recette-builds.mjs` ; PR #235 fusionnée, précontrôle GitHub refusé (EXPO_TOKEN non fourni au job), aucun build lancé ; VM équipée ou secret Actions requis, Android encore à exécuter.
 - Point du chantier au 2026-10-11 : `docs/POINT_CHANTIER_2026_10_11.md` ; lots livrés, versions APK et quatre étapes de clôture proposées, recette non acquise.
 - Liste des boutiques (lot 14, 2026-10-11) : `docs/LOT_14_LISTE_BOUTIQUES.md` ; chargement distinct du vide, reprise GET et réponses anciennes ignorées après retour du formulaire.
 - Formulaire boutique marchand (lot 13, 2026-10-11) : `docs/LOT_13_FORMULAIRE_BOUTIQUE.md` ; lecture confirmée avant modification/suppression, reprise GET et formulaire propre à chaque route.

@@ -10104,3 +10104,7 @@ cette session et comptes Maestro non confirmés : **lot 15 ouvert**, aucun
 rebuild ni parcours Android annoncé comme réussi. Procédure VM et limites
 dans `docs/LOT_15_BUILDS_RECETTE.md` ; point du chantier actualisé, décisions
 D1–D16 inchangées et aucune nouvelle session S150 attribuée.
+
+Après fusion PR #235 : run EAS manuel 38155757639 sur `ddaa6ee1`, refusé au
+précontrôle faute d'EXPO_TOKEN fourni au job ; builds sautés, aucun APK produit.
+État consigné dans le lot 15 et le point du chantier ; accès Actions ou VM requis.
