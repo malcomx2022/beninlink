@@ -117,6 +117,10 @@ jobs:
         # la validation locale ; aucun délai de test n'est augmenté.
         run: npm test -- --ci --runInBand
 
+      # Lot 15 : voir les incompatibilités de build avant fusion, sans accès Expo.
+      - name: Compatibilité Expo
+        run: npx expo-doctor
+
   # S80 — la RÉPÉTITION de déploiement : ce que `deploy.sh` fait sur le serveur,
   # rejoué ici avant, sur une pull request comme sur `main`.
   #

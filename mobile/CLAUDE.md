@@ -84,6 +84,7 @@ Vert `#12503A` · Ocre `#E0A63C` · rouge = incident. Sora (titres/chiffres) + D
   `eas credentials` ; en Expo Go, seul l'appareil physique reçoit.
 
 ## Commandes
+- Lot 15, reprise Actions : cinq correctifs SDK 57 demandés par doctor (expo, constants, linking, notifications, router) ; locks actualisés ensemble. Aucun contrôle doctor exclu. Résultats et builds dans `../docs/LOT_15_BUILDS_RECETTE.md`.
 - `npm install` · `npx expo start` · `npx expo lint`
 - **`npx expo-doctor` avant tout build** : il attrape les erreurs de configuration qui,
   sinon, font échouer EAS après dix minutes de file d'attente. 21/21 au 2026-09-06.

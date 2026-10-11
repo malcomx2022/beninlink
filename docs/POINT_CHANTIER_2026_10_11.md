@@ -22,7 +22,7 @@ déploiements SSH recette/VPS ont réussi (run 38148385659).
 | 12 | Orchestration Maestro S149, prérequis et collecte corrigés (PR #231) ; identification APK consignée (PR #232). | Authentification des parcours non validée : compte mal identifié lors du dernier passage. |
 | 13 | Formulaire boutique : lecture confirmée, routes, confirmation exclusive et écritures protégées (PR #233). | Nouveau build et recette boutique. |
 | 14 | Liste des boutiques corrigée ; PR #234 fusionnée, 240/242 tests mobiles et 1 457 tests Laravel réussis, déploiements SSH réussis. | Rebuild et recette boutique ouverts. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
-| 15 | Outillage PR #235 fusionné et CI réussie ; tentative GitHub 38155757639 arrêtée au précontrôle (EXPO_TOKEN non fourni au job). | **Ouvert** : aucun build lancé, aucun nouvel APK ni parcours Android ; secret Actions disponible ou VM Expo, comptes Maestro à confirmer. Voir `LOT_15_BUILDS_RECETTE.md`. |
+| 15 | Outillage PR #235 fusionné et CI réussie ; accès Actions rétabli au run 38166856556 ; 240/242 tests réussis, doctor arrête sur cinq correctifs SDK 57. | **Ouvert** : alignement ciblé des dépendances, puis builds EAS et Maestro ; comptes Maestro à confirmer. Voir `LOT_15_BUILDS_RECETTE.md`. |
 
 ## Séquence restante proposée
 
@@ -45,8 +45,11 @@ terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
   prouve pas leur absence. Rebuilds et passages réels nécessitent la VM équipée.
 - La tentative GitHub après fusion a désormais vérifié le contexte réel :
   run 38155757639 sur `ddaa6ee1`, EXPO_TOKEN non fourni au précontrôle, builds
-  sautés. Configurer l'accès Actions ou employer la VM ; aucune compilation
-  échouée ni nouveau passage Maestro ne doit être déduit de cet arrêt.
+  sautés. Après configuration annoncée par le porteur, run 38166856556 sur
+  `30324e8` : précontrôle réussi, typage/lint/240 et 242 tests réussis ; doctor
+  20/21 arrête avant EAS sur cinq versions de paquets SDK 57. Alignement ciblé
+  en cours ; aucun APK ni passage Maestro produit. La validité du token Expo
+  reste à établir par le CLI.
 
 - APK marchand identifié : build `ae2bdd72-eb76-45c8-a487-48ada4171ac4`,
   artifact `tf8WLCEg…`, source déclarée `f38e35d` (PR #229, lots 7–10).
