@@ -22,7 +22,7 @@ déploiements SSH recette/VPS ont réussi (run 38148385659).
 | 12 | Orchestration Maestro S149, prérequis et collecte corrigés (PR #231) ; identification APK consignée (PR #232). | Authentification des parcours non validée : compte mal identifié lors du dernier passage. |
 | 13 | Formulaire boutique : lecture confirmée, routes, confirmation exclusive et écritures protégées (PR #233). | Nouveau build et recette boutique. |
 | 14 | Liste des boutiques corrigée ; PR #234 fusionnée, 240/242 tests mobiles et 1 457 tests Laravel réussis, déploiements SSH réussis. | Rebuild et recette boutique ouverts. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
-| 15 | Outillage PR #235 fusionné et CI réussie ; accès Actions rétabli au run 38166856556 ; 240/242 tests réussis, doctor arrête sur cinq correctifs SDK 57. | **Ouvert** : alignement ciblé des dépendances, puis builds EAS et Maestro ; comptes Maestro à confirmer. Voir `LOT_15_BUILDS_RECETTE.md`. |
+| 15 | PR #235/#237 fusionnées ; accès Actions rétabli, correctifs Expo validés par doctor 21/21/app et CI ; deux builds FINISHED sur c1b34ff (run 38168030936), rapports et checksums archivés. | **Ouvert** : Maestro 1/6 marchand et 1/4 livreur, attente de l'écran connecté ; users.unique_id confirmés, message à diagnostiquer ; installation/terrain à attester. Voir `LOT_15_BUILDS_RECETTE.md`. |
 
 ## Séquence restante proposée
 
@@ -42,27 +42,33 @@ terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
 - Au lot 15 : aucun accès Expo/EXPO_TOKEN configuré dans cette session,
   domaines Expo hors politique réseau, aucun adb/Maestro. Le listing des
   noms des secrets GitHub est refusé à l'intégration (HTTP 403), ce qui ne
-  prouve pas leur absence. Rebuilds et passages réels nécessitent la VM équipée.
+  prouve pas leur absence. La voie Actions est désormais configurée : les
+  builds et parcours Android peuvent tourner sur runners GitHub ; cette
+  session locale ne fournit toujours aucun Android ni accès Expo direct.
 - La tentative GitHub après fusion a désormais vérifié le contexte réel :
   run 38155757639 sur `ddaa6ee1`, EXPO_TOKEN non fourni au précontrôle, builds
   sautés. Après configuration annoncée par le porteur, run 38166856556 sur
   `30324e8` : précontrôle réussi, typage/lint/240 et 242 tests réussis ; doctor
   20/21 arrête avant EAS sur cinq versions de paquets SDK 57. Alignement ciblé
-  en cours ; aucun APK ni passage Maestro produit. La validité du token Expo
-  reste à établir par le CLI.
+  fusionné en PR #237 après CI réussie et doctor 21/21 par app. Relance
+  38168030936 sur `c1b34ff` : deux builds FINISHED et collectes réussis.
+  Rapports minimaux dans `docs/recette/lot-15/`. Maestro en cours sur les deux
+  APK : 1/6 marchand et 1/4 livreur, seuls les refus de connexion passent.
+  Aucun parcours authentifié réussi ; classification du message login-erreur
+  ajoutée pour isoler la cause, sans publier la hiérarchie ni champs saisis.
 
-- APK marchand identifié : build `ae2bdd72-eb76-45c8-a487-48ada4171ac4`,
-  artifact `tf8WLCEg…`, source déclarée `f38e35d` (PR #229, lots 7–10).
-  Il ne contient pas les lots 11, 13 et 14. Owner `ulrichseglas-team` confirmé
-  dans la branche de configuration, sans vérification indépendante du build EAS.
-- Dernier APK livreur identifié : build `699eeeeb-f37f-4077-9a9c-50958195c80d`,
-  source déclarée `54b1955f` ; version antérieure aux derniers correctifs.
-  L'installation des deux apps a été déclarée, leur version actuellement
-  installée n'est pas attestée.
-- Dernier Maestro marchand (run 38134732366) : un parcours sur six réussi,
+- Nouveaux APK identifiés depuis `c1b34ff` : marchand
+  `9f802477-cbf9-444e-97f6-462b17856104`, livreur
+  `b0584860-fc26-430b-ab6d-0329339633d6`, tous deux FINISHED au run
+  38168030936. Configurations/projets/SHA et checksums vérifiés et archivés ;
+  ils incluent les derniers correctifs. Les anciens `f38e35d`/`54b1955f`
+  restent des références historiques, pas les APK à rejouer. L'installation
+  sur les téléphones du porteur n'est toujours pas attestée pour ces versions.
+- Ancien Maestro marchand (run 38134732366) : un parcours sur six réussi,
   cinq arrêtés avant le tableau de bord. Les captures montrent une adresse
   e-mail à la place de l'identifiant marchand. La correction du secret GitHub
-  n'est pas confirmée. Ce résultat ne prouve pas une panne de connexion avec
+  est désormais confirmée pour les deux comptes : users.unique_id. Leur
+  authentification reste à rejouer. Ce résultat ne prouve pas une panne avec
   le bon identifiant. L'artefact contenant une donnée personnelle a été retiré.
   Les captures sont désormais désactivées par défaut ; si activées, elles
   exigent des comptes et données visibles fictifs.

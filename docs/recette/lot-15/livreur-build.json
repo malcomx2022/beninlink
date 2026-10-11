@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "app": "mobile-livreur",
+  "sourceSha": "c1b34ff85bfed39137f5d5a736cde64786729ce5",
+  "configSha": "361572a5c19be2a651c26de0a2a0195178787308",
+  "projectId": "62234009-eec4-4bdd-9a83-b3e4c30b5d98",
+  "owner": "ulrichseglas-team",
+  "appIdentifier": "app.beninlink.livreur",
+  "buildId": "b0584860-fc26-430b-ab6d-0329339633d6",
+  "status": "FINISHED",
+  "completedAt": "2026-10-11T19:49:15.052Z",
+  "buildPage": "https://expo.dev/accounts/ulrichseglas-team/projects/beninlink-livreur/builds/b0584860-fc26-430b-ab6d-0329339633d6",
+  "apkUrl": "https://expo.dev/artifacts/eas/g0g23dnSDJ5ecMCZ4geVhhpz4DYUY5wS65huiefUm6E.apk",
+  "apkSha256": "70ab2f1f2bf6ec7809b8e391b15016216cb9d192b84e1945e7bab1fcdf0af785",
+  "apkBytes": 109058353,
+  "files": {
+    "app.json": "7fe3fddcd1f6c297205ef695c59a559de1b23b80b3176d63ef7c396ccada94bf",
+    "eas.json": "25dc2fb853677878e4e00b2eb91f5fab144e008b50da87b3c8a1011d334390d3",
+    "package.json": "ef8e69355e320c32851a3e20673b4f3df53297850ae2ccc399d576635de1783f",
+    "package-lock.json": "1fe661ed5ba501d4919f7450867cd9e25608f40d5b7d9bb227c5b08c667a3c5f"
+  }
+}

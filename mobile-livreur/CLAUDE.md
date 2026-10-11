@@ -93,6 +93,7 @@ Icônes Ionicons ; visuels d'app générés depuis `assets/source/generate.py`.
   `reportOutcome()` l'envoie en multipart sous `signatureImage`, le JSON du socle sinon.
 
 ## Commandes
+- Lot 15 : deux APK FINISHED sur c1b34ff ; Maestro récent bloque avant l'écran connecté. Diagnostic login-erreur par `ci/maestro.sh` : codes seuls, jamais XML/UI/valeurs de compte publiés. Voir les rapports dans `../docs/recette/lot-15/`.
 - Lot 15, reprise Actions : cinq correctifs SDK 57 demandés par doctor (expo, constants, linking, notifications, router) ; locks actualisés ensemble. Aucun contrôle doctor exclu. Résultats et builds dans `../docs/LOT_15_BUILDS_RECETTE.md`.
 - Lot 15 : `../docs/LOT_15_BUILDS_RECETTE.md` ; préparer depuis main identifié sans recopier la configuration native ancienne, garder les locks et un projet EAS distinct du marchand. Les builds et parcours Android restent à exécuter.
 - Lot 8 : changement d'issue = signature remise à zéro ; formulaire figé pendant capture/envoi ; capture manquante réessayable sans déclaration. Signature facultative conservée. Voir `../docs/LOT_8_PREUVES_LIVRAISON.md`.
