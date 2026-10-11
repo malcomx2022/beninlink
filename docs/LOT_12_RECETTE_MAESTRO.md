@@ -43,5 +43,30 @@ arguments invalides). Les suites mobiles passent : 213 tests marchand et
 242 livreur. Les deux YAML sont valides ; aucun code d'app, contrat serveur,
 dépendance ou configuration EAS n'est modifié.
 
-Le passage sur émulateur et la CI de PR restent à consigner. Ce lot ne valide
-ni les SMS, ni USSD, ni une livraison terrain, ni les APK des deux téléphones.
+CI initiale de la [PR #231](https://github.com/malcomx2022/beninlink/pull/231) :
+orchestration, deux apps, suite Laravel et répétition de déploiement réussies
+([run 38134728315](https://github.com/malcomx2022/beninlink/actions/runs/38134728315)).
+
+Le [nouveau passage marchand](https://github.com/malcomx2022/beninlink/actions/runs/38134732366)
+sur le **même APK**, sans parcours d'écriture, conserve un succès et cinq
+échecs. Cette fois l'archive contient **un JUnit et dix captures**, aucun
+fichier de commandes ni journal brut. La collecte corrigée est donc prouvée
+sur Android, indépendamment du résultat fonctionnel.
+
+La capture de connexion montre une **adresse e-mail** dans « Identifiant
+marchand » et le refus « Les informations d'identification ne correspondent
+pas ». `POST /signin` cherche `users.unique_id` dans `merchant_id`, sans
+connexion par courriel. Configurer `MAESTRO_MARCHAND_IDENTIFIANT` avec
+l'identifiant du compte marchand de recette, à retrouver dans son tableau
+de bord ou son contrat, puis rejouer les parcours en lecture. Aucun mot de
+passe ni valeur du secret n'est recopié dans ce suivi. Le message neutre ne
+prouve pas que le mot de passe est correct : le compte reste à vérifier.
+
+APK examiné par Maestro : artefact EAS `tf8WLCEg8b5qPppeMCUhVDUNgyuOELzBjzMxAPq7ItY` ;
+SHA de compilation non identifié, demandé au porteur. Ne pas l'assimiler
+au code courant des apps ni aux versions installées sur les deux téléphones.
+
+Ce lot ne valide ni une connexion authentifiée, ni SMS, ni USSD, ni une
+livraison terrain. La configuration du compte et le nouveau passage restent
+des actions de recette ouvertes ; aucun nouvel APK requis pour ce lot
+d'outillage, qui ne modifie pas les apps.

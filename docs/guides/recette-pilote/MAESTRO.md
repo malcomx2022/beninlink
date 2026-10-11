@@ -26,6 +26,13 @@
 
 ## Pré-requis des comptes de recette
 
+- **Connexion des deux apps** : `MAESTRO_*_IDENTIFIANT` doit contenir
+  `users.unique_id`, l'identifiant marchand ou livreur prévu par son contrat,
+  et le secret de mot de passe doit correspondre à ce même compte actif.
+  Le backend cherche cet identifiant ; saisir son courriel ne lance pas une
+  connexion par courriel. Pour le marchand, son tableau de bord affiche
+  également cet identifiant. Le précontrôle CI détecte un secret absent,
+  mais seul le passage authentifié valide réellement le compte.
 - **Marchand** : au moins une boutique, une catégorie, un type de livraison actif, une première
   zone non export, et un solde de portefeuille suffisant pour le parcours 10.
 - **Livreur** : au moins une course « En cours » pour la fiche du parcours 02 (sinon la fiche est
@@ -73,5 +80,12 @@ parcours de lecture arrête le run avant tout parcours `ecriture`, même si la c
   « Tableau de bord ». L'archive ne contenait que JUnit : `--debug-output` créait un dossier
   caché ignoré par GitHub. Le lot 12 remplace cette option par `--test-output-dir` et ne
   considère pas la connexion valide tant que le passage authentifié n'est pas prouvé.
+- [Second passage marchand](https://github.com/malcomx2022/beninlink/actions/runs/38134732366)
+  (lot 12) : même résultat fonctionnel, **dix captures et JUnit disponibles**.
+  L'écran montre un courriel dans « Identifiant marchand » et un refus des
+  informations d'identification. Remplacer la configuration du compte par son
+  `users.unique_id`, vérifier son mot de passe et son état, puis rejouer.
+  Suivi détaillé : `docs/LOT_12_RECETTE_MAESTRO.md`. Le passage livreur reste
+  à exécuter ; aucun parcours d'écriture ni cas humain validé par ces runs.
 - Hors de portée de Maestro : la réception d'un SMS, le paiement USSD, une vraie photo. Ces
   cases restent humaines (`README.md`, §4).
