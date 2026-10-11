@@ -29,6 +29,10 @@ on:
         description: 'Jouer aussi les parcours qui écrivent sur le serveur de recette'
         type: boolean
         default: false
+      captures:
+        description: 'Joindre les captures publiques (comptes et données fictifs uniquement)'
+        type: boolean
+        default: false
 
 jobs:
   parcours:
@@ -37,6 +41,12 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+
+      - name: Compte de recette
+        env:
+          MAESTRO_IDENTIFIANT: ${{ secrets[format('MAESTRO_{0}_IDENTIFIANT', inputs.app == 'mobile' && 'MARCHAND' || 'LIVREUR')] }}
+          MAESTRO_MOT_DE_PASSE: ${{ secrets[format('MAESTRO_{0}_MOT_DE_PASSE', inputs.app == 'mobile' && 'MARCHAND' || 'LIVREUR')] }}
+        run: bash ci/maestro.sh check
 
       # KVM pour un émulateur x86_64 accéléré sur le runner Linux.
       - name: KVM
@@ -60,8 +70,9 @@ jobs:
       - name: Parcours
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          IDENTIFIANT: ${{ inputs.app == 'mobile' && secrets.MAESTRO_MARCHAND_IDENTIFIANT || secrets.MAESTRO_LIVREUR_IDENTIFIANT }}
-          MOT_DE_PASSE: ${{ inputs.app == 'mobile' && secrets.MAESTRO_MARCHAND_MOT_DE_PASSE || secrets.MAESTRO_LIVREUR_MOT_DE_PASSE }}
+          APP: ${{ inputs.app }}
+          MAESTRO_IDENTIFIANT: ${{ secrets[format('MAESTRO_{0}_IDENTIFIANT', inputs.app == 'mobile' && 'MARCHAND' || 'LIVREUR')] }}
+          MAESTRO_MOT_DE_PASSE: ${{ secrets[format('MAESTRO_{0}_MOT_DE_PASSE', inputs.app == 'mobile' && 'MARCHAND' || 'LIVREUR')] }}
           ECRITURE: ${{ inputs.ecriture }}
         with:
           api-level: 34
@@ -70,15 +81,25 @@ jobs:
           disable-animations: true
           script: |
             adb install -r "$RUNNER_TEMP/app.apk"
-            maestro test -e MAESTRO_IDENTIFIANT="$IDENTIFIANT" -e MAESTRO_MOT_DE_PASSE="$MOT_DE_PASSE" --format junit --output "$RUNNER_TEMP/maestro.xml" --debug-output "$RUNNER_TEMP/maestro-debug" ${{ inputs.app }}/.maestro
-            if [ "$ECRITURE" = "true" ]; then for f in $(grep -l '^  - ecriture' ${{ inputs.app }}/.maestro/flows/*.yaml); do maestro test -e MAESTRO_IDENTIFIANT="$IDENTIFIANT" -e MAESTRO_MOT_DE_PASSE="$MOT_DE_PASSE" --debug-output "$RUNNER_TEMP/maestro-debug" "$f" || exit 1; done; fi
+            bash ci/maestro.sh run "$APP" "$RUNNER_TEMP/maestro" "$ECRITURE"
 
-      - name: Rapport
+      - name: Rapports JUnit
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-${{ inputs.app }}
           path: |
-            ${{ runner.temp }}/maestro.xml
-            ${{ runner.temp }}/maestro-debug
+            ${{ runner.temp }}/maestro/*.xml
+          if-no-files-found: ignore
+
+      # Ce dépôt est public : un écran peut contenir un identifiant personnel,
+      # un nom ou une adresse de livraison. Publication explicitement choisie
+      # par le porteur, après vérification de ses comptes/données fictifs.
+      - name: Captures de données fictives
+        if: always() && inputs.captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-captures-${{ inputs.app }}
+          path: ${{ runner.temp }}/maestro/**/*.png
+          # Jamais les JSON de commandes ni maestro.log (valeurs saisies).
           if-no-files-found: ignore

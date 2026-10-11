@@ -26,6 +26,13 @@
 
 ## Pré-requis des comptes de recette
 
+- **Connexion des deux apps** : `MAESTRO_*_IDENTIFIANT` doit contenir
+  `users.unique_id`, l'identifiant marchand ou livreur prévu par son contrat,
+  et le secret de mot de passe doit correspondre à ce même compte actif.
+  Le backend cherche cet identifiant ; saisir son courriel ne lance pas une
+  connexion par courriel. Pour le marchand, son tableau de bord affiche
+  également cet identifiant. Le précontrôle CI détecte un secret absent,
+  mais seul le passage authentifié valide réellement le compte.
 - **Marchand** : au moins une boutique, une catégorie, un type de livraison actif, une première
   zone non export, et un solde de portefeuille suffisant pour le parcours 10.
 - **Livreur** : au moins une course « En cours » pour la fiche du parcours 02 (sinon la fiche est
@@ -51,15 +58,40 @@ identifiants dans le terminal, jamais dans un fichier versionné ni dans un mess
 
 Workflow **« Parcours Maestro (APK de recette) »** (`.github/workflows/maestro.yml`),
 déclenchement **manuel seulement** (onglet Actions → Run workflow) : app, lien `https` de
-l'APK EAS, case « écriture ». Il demande quatre secrets du dépôt, à poser par le porteur :
+l'APK EAS, cases « écriture » et « captures » (toutes deux décochées par défaut).
+Il demande quatre secrets du dépôt, à poser par le porteur :
 `MAESTRO_MARCHAND_IDENTIFIANT`, `MAESTRO_MARCHAND_MOT_DE_PASSE`, `MAESTRO_LIVREUR_IDENTIFIANT`,
-`MAESTRO_LIVREUR_MOT_DE_PASSE`. Le rapport JUnit et les captures sont joints au run. Compter
+`MAESTRO_LIVREUR_MOT_DE_PASSE`. Leur présence est vérifiée **pour l'app sélectionnée**,
+avant de démarrer Android ; un secret marchand absent ne prend jamais celui du livreur.
+Ils sont transmis par environnement, sans arguments `-e` affichés dans la commande.
+Le rapport JUnit est joint au run, avec un rapport distinct par parcours d'écriture.
+Les captures ne sont jointes que si la case est cochée, dans une archive séparée :
+ce dépôt est **public**, il faut des comptes **et des données fictifs** avant de la cocher
+(identifiants, boutiques, destinataires, adresses, colis). Un compte pilote réel se rejoue
+sans publication des images ; sur un poste privé, Maestro permet d'examiner ses captures
+localement. Les fichiers JSON de commandes et `maestro.log`, qui contiennent les valeurs
+saisies, ne sont jamais archivés. Compter
 une quinzaine de minutes de runner par app (quota Actions).
+
+L'orchestration commune est `ci/maestro.sh`. Ses protections se vérifient sans Android ni
+compte réel : `node --test ci/tests/maestro.test.mjs` (aussi en CI des PR). Un échec des
+parcours de lecture arrête le run avant tout parcours `ecriture`, même si la case est cochée.
 
 ## Limites connues
 
-- Les parcours n'ont **pas encore été exécutés** : écrits depuis le code des écrans, sans
-  émulateur. Le premier passage dira les ajustements (attentes, défilements selon la taille
-  d'écran).
+- Premier passage marchand sur émulateur : [run 38132500760](https://github.com/malcomx2022/beninlink/actions/runs/38132500760),
+  2026-10-11 : un succès (connexion volontairement refusée), cinq refus au passage vers
+  « Tableau de bord ». L'archive ne contenait que JUnit : `--debug-output` créait un dossier
+  caché ignoré par GitHub. Le lot 12 remplace cette option par `--test-output-dir` et ne
+  considère pas la connexion valide tant que le passage authentifié n'est pas prouvé.
+- [Second passage marchand](https://github.com/malcomx2022/beninlink/actions/runs/38134732366)
+  (lot 12) : même résultat fonctionnel, **dix captures et JUnit collectés puis examinés**.
+  L'écran montre un courriel dans « Identifiant marchand » et un refus des
+  informations d'identification. Remplacer la configuration du compte par son
+  `users.unique_id`, vérifier son mot de passe et son état, puis rejouer.
+  L'archive de ce passage a été retirée parce que la capture affichait une adresse
+  personnelle. La publication d'images est désormais désactivée par défaut.
+  Suivi détaillé : `docs/LOT_12_RECETTE_MAESTRO.md`. Le passage livreur reste
+  à exécuter ; aucun parcours d'écriture ni cas humain validé par ces runs.
 - Hors de portée de Maestro : la réception d'un SMS, le paiement USSD, une vraie photo. Ces
   cases restent humaines (`README.md`, §4).

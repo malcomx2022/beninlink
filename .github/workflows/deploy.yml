@@ -18,6 +18,17 @@ on:
 # aussi la suite de tests d'une pull request derrière le déploiement de `main`
 # en cours — huit à quinze minutes d'attente par lot, pour rien (S100).
 jobs:
+  maestro-outillage:
+    name: Orchestration Maestro
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Protections des parcours de recette
+        run: node --test ci/tests/maestro.test.mjs
+
   tests:
     name: Suite de tests
     runs-on: ubuntu-latest
