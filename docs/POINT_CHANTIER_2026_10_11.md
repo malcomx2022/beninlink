@@ -1,0 +1,80 @@
+# Point du chantier — 2026-10-11
+
+État établi depuis main `a2d9e8483ba9069937f74b18760970346f9df7b7`, les
+fichiers Claude (dernière session S149), les décisions D1–D16 et les preuves
+des lots. Ce point complète les bilans historiques sans les transformer en
+preuves de recette. Aucune nouvelle session S150 n'est attribuée à Claude.
+
+## Lots réalisés et validation encore ouverte
+
+| Lots | État du code / des livrables | Ce qui reste à valider |
+|---|---|---|
+| 0–2 | Cartographie et revue d'alignement des trois applications réalisées. | Les constats F01–F08 sont corrigés au lot 3, pas un arriéré à rouvrir. |
+| 3 | F01–F08 corrigés : relevés figés, arrondis/partiel/retrait, devis courant, recharge persistée, couleurs douanières et gains livreur. PR #214 fusionnée. | R1–R8 du lot 4, dont paiement sandbox et concordance des relevés. |
+| 4 | Préparation et corrections d'inscription/OTP livrées. | **Recette intégrée ouverte** : huit cas sans preuve terrain de réussite. |
+| 5–6 | Inscription, aide à la saisie/insets et renvoi SMS corrigés (PR #220/#221). | Réception/validation SMS et nouvelle tentative sur Android. |
+| 7–10 | Session/réseau, preuves photo/signature, profil enregistré et validation corrigés (PR #226–#229). | Parcours réels dans les deux apps. |
+| 11 | Comptes de retrait : lecture confirmée, erreurs et reprise GET (PR #230). | APK marchand récent et test de retrait avec compte propriétaire. |
+| 12 | Orchestration Maestro S149, prérequis et collecte corrigés (PR #231) ; identification APK consignée (PR #232). | Authentification des parcours non validée : compte mal identifié lors du dernier passage. |
+| 13 | Formulaire boutique : lecture confirmée, routes, confirmation exclusive et écritures protégées (PR #233). | Nouveau build et recette boutique. |
+| 14 | Liste des boutiques : chargement/vide, reprise GET, retour du formulaire et réponses anciennes corrigés ; 12 cas d'intégration, 240/242 tests mobiles locaux réussis. | CI et fusion consignées dans la PR associée à ce document ; rebuild et recette boutique ouverts. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
+
+## Séquence restante proposée
+
+Les lots 15–18 ci-dessous sont des étapes de clôture proposées, pas des
+anomalies déjà reproduites ni quatre promesses de PR de code. Un défaut
+terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
+
+| Lot proposé | Livrable attendu | Condition de clôture / dépendance |
+|---|---|---|
+| 15 — Versions et recette automatisée Android | Deux APK depuis le main corrigé ; SHA exact, pages EAS, config/diff de lock et installation identifiés. Maestro sur les deux apps, résultats consultables sans données personnelles. | Accès EAS sur la VM de build, `expo-doctor` avant build ; secrets Maestro configurés avec `users.unique_id`, jamais une adresse e-mail. Rejouer les contrôles distants inaccessibles lors du lot 11. |
+| 16 — Recette intégrée des trois applications | R1–R8 du lot 4 puis parcours M/L/A/S du guide pilote : devis/création, SMS, suivi, photo/signature, partiel/retour, paiements, retraits, factures, notifications/GPS et droits croisés. | Deux Android réellement disponibles, recette séparée de la production, FedaPay sandbox/USSD, SMS et push configurés. Résultats observés, versions et anomalies consignés. Les tests serveur ne valident pas les écrans. |
+| 17 — Contrôle métier et visuel | Relevés/PDF/journaux concordants ; contrôle du plan de comptes et opposabilité PDF par l'expert-comptable ; comptes du transporteur relus (D16) ; écran web/mobile contrôlé humainement (E5) ; retour PME sur signature facultative (L6). | Aucun écart bloquant non traité. Lecture des constats de reprise seulement ; aucune réécriture automatique des anciennes factures ou sommes (D8/D9/D15). |
+| 18 — Clôture pilote et dossier de livraison | Recette avec les cinq PME et un colis réel de bout en bout, critères de sortie du guide remplis ; APK identifiés, preuves, anomalies résolues et document maître DAT resynchronisé (E6). | Décision de clôture fondée sur preuves ; cohérence du dossier avec Claude, exploitation et versions livrées. |
+
+## Ce qui bloque actuellement la validation
+
+- APK marchand identifié : build `ae2bdd72-eb76-45c8-a487-48ada4171ac4`,
+  artifact `tf8WLCEg…`, source déclarée `f38e35d` (PR #229, lots 7–10).
+  Il ne contient pas les lots 11, 13 et 14. Owner `ulrichseglas-team` confirmé
+  dans la branche de configuration, sans vérification indépendante du build EAS.
+- Dernier APK livreur identifié : build `699eeeeb-f37f-4077-9a9c-50958195c80d`,
+  source déclarée `54b1955f` ; version antérieure aux derniers correctifs.
+  L'installation des deux apps a été déclarée, leur version actuellement
+  installée n'est pas attestée.
+- Dernier Maestro marchand (run 38134732366) : un parcours sur six réussi,
+  cinq arrêtés avant le tableau de bord. Les captures montrent une adresse
+  e-mail à la place de l'identifiant marchand. La correction du secret GitHub
+  n'est pas confirmée. Ce résultat ne prouve pas une panne de connexion avec
+  le bon identifiant. L'artefact contenant une donnée personnelle a été retiré.
+  Les captures sont désormais désactivées par défaut ; si activées, elles
+  exigent des comptes et données visibles fictifs.
+- Les huit lignes du suivi `lot-4-suivi.csv` ne portent pas de validation
+  terrain acquise. La disponibilité des appareils pour les exécuter reste
+  à confirmer au moment de la recette.
+
+## Décisions Claude à préserver
+
+L'architecture reste Option A : Laravel contrat, deux apps React Native/Expo,
+FedaPay côté serveur seulement, français et FCFA entiers. S133/S134/S144 et
+S146–S149 restent acquis ; tests d'écran avec API/client/session réels.
+
+R1/R2 du registre de cartographie sont **clos côté code** (barème ajustable et
+plan de travail SYSCOHADA), R8 signature de retour facultative est livré.
+Ces codes R1/R2/R8 ne sont pas les cas R1/R2/R8 de la recette lot 4.
+D16 utilise déjà les défauts réversibles MTN/Moov/Autre Mobile Money ; vérifier
+les anciens comptes, sans imposer une décision nouvelle. D15 écarte migration
+DECIMAL, refonte globale Bootstrap et montée We Courier. PHP 8.4 reste une
+attente de dépendances, pas un prérequis du pilote. Aucun constat de sécurité
+historique fermé n'est présenté comme encore ouvert.
+
+Le serveur de recette et la production sont déjà en service selon Claude
+S109/S110 ; le run **38146815497** de la base PR #233 a réussi, avec étapes
+SSH recette et VPS effectivement exécutées et réussies le 2026-10-11.
+Un déploiement web ne distribue aucun APK. Worker, planificateur et sauvegarde ont été déclarés opérationnels,
+pas à réimplémenter. D11 demande toujours les identifiants push propres aux
+builds distribués ; leur fonctionnement sur ces appareils reste à éprouver.
+
+Il reste **quatre étapes de clôture proposées après le lot 14**, sous réserve
+des défauts que la recette révélera. Ce point ne prétend pas que tout le
+projet est validé parce que les suites automatisées passent.

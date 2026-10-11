@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Link, useFocusEffect } from 'expo-router';
 
 import { ApiError } from '../../src/api/client';
 import { fetchShops } from '../../src/api/shops';
 import type { Shop } from '../../src/api/types';
-import { ErrorText, Muted } from '../../src/components/ui';
+import { Button, ErrorText, Muted } from '../../src/components/ui';
 import { colors } from '../../src/theme/colors';
 import { fonts, fontSizes, radii, spacing } from '../../src/theme/typography';
 import { t } from '../../src/i18n';
@@ -19,27 +19,46 @@ export default function ShopsScreen() {
   const [shops, setShops] = useState<Shop[]>([]);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [confirmed, setConfirmed] = useState(false);
+  const focused = useRef(false);
+  const request = useRef(0);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (gesture = false) => {
+    if (!focused.current) return;
+    const current = ++request.current;
+    const active = () => focused.current && current === request.current;
     setError('');
+    setLoading(true);
+    setRefreshing(gesture);
     try {
-      setShops(await fetchShops());
+      const result = await fetchShops();
+      if (active()) {
+        setShops(result);
+        setConfirmed(true);
+      }
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : t('errors.unexpected'));
+      if (active()) setError(e instanceof ApiError ? e.message : t('errors.unexpected'));
+    } finally {
+      if (active()) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, []);
 
   useFocusEffect(
     useCallback(() => {
+      focused.current = true;
       void load();
+      return () => {
+        focused.current = false;
+        ++request.current;
+      };
     }, [load]),
   );
 
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await load();
-    setRefreshing(false);
-  }, [load]);
+  const onRefresh = useCallback(() => load(true), [load]);
 
   return (
     <FlatList
@@ -53,13 +72,17 @@ export default function ShopsScreen() {
             {t('shops.newShop')}
           </Link>
           {shops.length > 0 && <Muted>{t('shops.tapToEdit')}</Muted>}
+          {loading && <Muted>{t('common.loading')}</Muted>}
           <ErrorText>{error}</ErrorText>
+          {!!error && <Button title={t('common.retry')} onPress={() => { void load(); }} />}
         </View>
       }
       ListEmptyComponent={
-        <View style={styles.empty}>
-          <Muted>{t('shops.empty')}</Muted>
-        </View>
+        confirmed && !loading && !error ? (
+          <View style={styles.empty}>
+            <Muted>{t('shops.empty')}</Muted>
+          </View>
+        ) : null
       }
       renderItem={({ item }) => (
         <Link href={{ pathname: '/(app)/shop/[id]', params: { id: String(item.id) } }} asChild>
