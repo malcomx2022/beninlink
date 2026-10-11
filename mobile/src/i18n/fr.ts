@@ -218,6 +218,7 @@ export const fr = {
     default: 'Par défaut',
     newShop: 'Nouvelle boutique',
     editShop: 'Modifier la boutique',
+    unavailable: 'Cette boutique est indisponible.',
     name: 'Nom de la boutique',
     phone: 'Téléphone de la boutique',
     phoneHint: 'Numéro à 10 chiffres, avec ou sans +229 : 01 97 00 00 00',
