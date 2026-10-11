@@ -265,6 +265,6 @@ seul `connexion-diagnostic.json` est archivé avec app/version de schéma/code.
 Aucun message inconnu, champ de saisie ou identifiant n'est exporté. L'absence
 de message ne prouve pas une connexion ; CREDENTIALS_REJECTED regroupe
 mot de passe/identifiant/rôle/statut, sans distinguer l'existence d'un compte.
-18 cas de parsing/classification et deux cas ADB/orchestration supplémentaires
-exécutés ; 54 cas d'outillage au total. Typage/lint/tests des apps inchangés,
+22 cas de parsing/classification et deux cas ADB/orchestration supplémentaires
+exécutés ; 58 cas d'outillage au total. Typage/lint/tests des apps inchangés,
 aucun nouveau rebuild requis : seuls les outils du runner évoluent.

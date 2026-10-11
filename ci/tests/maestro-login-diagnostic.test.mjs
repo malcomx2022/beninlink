@@ -27,13 +27,17 @@ function run(t, xml, app = 'mobile') {
 
 for (const [text, expected] of [
   ["Clé d'API invalide.", 'API_KEY_REJECTED'],
+  ['Invalid API key.', 'API_KEY_REJECTED'],
   ["Les informations d'identification ne correspondent pas", 'CREDENTIALS_REJECTED'],
   ["Les informations d’identification ne correspondent pas", 'CREDENTIALS_REJECTED'],
+  ['Credentials not match', 'CREDENTIALS_REJECTED'],
   ['Trop de tentatives de connexion. Veuillez réessayer dans 48 secondes.', 'RATE_LIMITED'],
+  ['Too many login attempts. Please try again in 48 seconds.', 'RATE_LIMITED'],
   ['Connexion au serveur impossible.', 'NETWORK_ERROR'],
   ['La requête a expiré. Vérifiez votre connexion.', 'NETWORK_ERROR'],
   ['Réponse inattendue du serveur (HTTP 502).', 'HTTP_ERROR'],
   ['Erreur serveur (HTTP 500).', 'HTTP_ERROR'],
+  ['Une erreur inattendue est survenue.', 'UNEXPECTED_APP_ERROR'],
   ['Une erreur inconnue : secret-factice personne@exemple clé-factice', 'OTHER_LOGIN_ERROR'],
 ]) {
   test(`classe un message sans l'exporter : ${expected}`, (t) => {

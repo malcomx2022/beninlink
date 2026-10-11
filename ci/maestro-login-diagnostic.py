@@ -32,17 +32,19 @@ def classify(app, source):
     # Le livreur pose le testID sur un View ; son texte est dans un enfant.
     text = " ".join(node.get("text", "") for node in targets[0].iter("node"))
     text = " ".join(text.replace("’", "'").split())
-    if text == "Clé d'API invalide.":
+    if text in ("Clé d'API invalide.", "Invalid API key."):
         return "API_KEY_REJECTED"
-    if text == "Les informations d'identification ne correspondent pas":
+    if text in ("Les informations d'identification ne correspondent pas", "Credentials not match"):
         # Ce refus englobe aussi rôle/statut ; il ne révèle pas un compte.
         return "CREDENTIALS_REJECTED"
-    if text.startswith("Trop de tentatives de connexion."):
+    if text.startswith(("Trop de tentatives de connexion.", "Too many login attempts.")):
         return "RATE_LIMITED"
     if text in ("Connexion au serveur impossible.", "La requête a expiré. Vérifiez votre connexion."):
         return "NETWORK_ERROR"
     if text.startswith("Réponse inattendue du serveur (HTTP ") or text.startswith("Erreur serveur (HTTP "):
         return "HTTP_ERROR"
+    if text == "Une erreur inattendue est survenue.":
+        return "UNEXPECTED_APP_ERROR"
     return "OTHER_LOGIN_ERROR"
 
 
