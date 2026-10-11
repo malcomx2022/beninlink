@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -34,7 +34,7 @@ process.exit(Number(writing ? process.env.WRITE_EXIT || 0 : process.env.READ_EXI
     try { return readFileSync(calls, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse); }
     catch (e) { if (e.code === 'ENOENT') return []; throw e; }
   };
-  return { run, invocations, output: path.join(dir, 'reports') };
+  return { run, invocations, output: path.join(dir, 'reports'), dir, bin };
 }
 
 test('refuse une configuration absente avant tout appel, sans afficher de secret', (t) => {
@@ -95,3 +95,24 @@ test('refuse un autre dossier ou une option d’écriture invalide avant Maestro
   }
   assert.deepEqual(f.invocations(), []);
 });
+
+for (const available of [true, false]) {
+  test(`diagnostic ADB ${available ? 'disponible' : 'refusé'} : garde l'échec, nettoie le XML et ne publie aucun champ`, (t) => {
+    const f = fixture(t);
+    writeFileSync(path.join(f.bin, 'adb'), `#!/usr/bin/env node
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+if (process.env.ADB_REFUSE === 'true') process.exit(1);
+if (args[0] === 'pull') fs.writeFileSync(args[2], '<hierarchy><node package="app.beninlink.marchand" resource-id="login-identifiant" text="identifiant-factice"/><node package="app.beninlink.marchand" resource-id="login-erreur" text="Clé d’API invalide."/></hierarchy>');
+`, { mode: 0o755 });
+    const result = f.run(['run', 'mobile', f.output, 'true'], {
+      READ_EXIT: '7', ADB_REFUSE: String(!available), RUNNER_TEMP: f.dir,
+    });
+    assert.equal(result.status, 7);
+    assert.equal(f.invocations().length, 1);
+    const report = readFileSync(path.join(f.output, 'connexion-diagnostic.json'), 'utf8');
+    assert.equal(JSON.parse(report).code, available ? 'API_KEY_REJECTED' : 'UI_UNREADABLE');
+    assert.doesNotMatch(report + result.stdout + result.stderr, /identifiant-factice|mot-de-passe-factice/);
+    assert.equal(readdirSync(f.dir).filter(name => name.startsWith('beninlink-login.')).length, 0);
+  });
+}

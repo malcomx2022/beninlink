@@ -83,13 +83,14 @@ jobs:
             adb install -r "$RUNNER_TEMP/app.apk"
             bash ci/maestro.sh run "$APP" "$RUNNER_TEMP/maestro" "$ECRITURE"
 
-      - name: Rapports JUnit
+      - name: Rapports JUnit et diagnostic de connexion
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-${{ inputs.app }}
           path: |
             ${{ runner.temp }}/maestro/*.xml
+            ${{ runner.temp }}/maestro/connexion-diagnostic.json
           if-no-files-found: ignore
 
       # Ce dépôt est public : un écran peut contenir un identifiant personnel,

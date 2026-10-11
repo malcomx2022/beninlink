@@ -10114,3 +10114,20 @@ sur main `30324e8` ; précontrôle réussi, typage/lint et 240/242 tests mobiles
 réussis. Doctor 20/21 arrête avant EAS sur cinq versions de paquets SDK 57.
 Alignement ciblé et revalidation prévus ; aucun APK ni parcours Maestro acquis.
 Contrat Laravel, décisions D1–D16 et dernière session Claude S149 inchangés.
+
+Correctifs SDK 57 fusionnés en PR #237 : CI 38167273595 réussie, doctor
+21/21 par app, 240/242 tests mobiles, 1 457 tests Laravel / 52 038 assertions,
+répétition de déploiement. Relance EAS 38168030936 sur `c1b34ff`, étape build
+en cours ; deux comptes Maestro users.unique_id confirmés par le porteur.
+Compilation et Android encore à observer ; aucune nouvelle session Claude.
+
+Run EAS 38168030936 réussi : marchand 9f802477 et livreur b0584860
+FINISHED sur `c1b34ff`, checksums et rapports archivés dans docs/recette/lot-15.
+Maestro lecture sans captures lancé pour les deux (38169578346/38169717385) ;
+résultats Android encore attendus, installation/terrain non présumés.
+
+Maestro récents : 1/6 marchand, 1/4 livreur ; seuls les refus de connexion
+passent, les autres attendent l'écran connecté. JUnit insuffisant pour attribuer
+la cause. Diagnostic ciblé login-erreur après échec : code fermé seulement,
+hiérarchie UI privée hors artefacts, échec initial et interdiction d'écriture
+conservés. Aucun contournement des contrôles Laravel/Claude ni API modifiée.

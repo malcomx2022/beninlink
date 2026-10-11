@@ -31,8 +31,8 @@ L'environnement de cette session n'a aucun secret ni identité Expo configuré,
 et aucun EXPO_TOKEN injecté. Les domaines Expo ne figurent pas dans sa
 politique réseau. Le listing des noms de secrets GitHub est refusé à
 l'intégration (HTTP 403) : on ne peut pas en déduire leur absence ni leur valeur.
-Pas d'Android/adb/Maestro disponible ici. Aucun rebuild EAS ni passage Android
-n'est annoncé comme lancé ou réussi.
+Pas d'Android/adb/Maestro disponible ici. Les exécutions distantes Actions
+sont consignées ci-dessous ; aucun succès Android n'est déduit des tests locaux.
 
 La branche `eas/recette-config` reste une trace, sans fusion de ses quatre
 fichiers. Son commit 361572a part d'une ancienne base. Il ajoute aussi des
@@ -43,7 +43,8 @@ configuration native reste celle de la source choisie.
 Le dernier APK marchand identifié (`f38e35d`) n'inclut pas les lots 11/13/14.
 Le dernier APK livreur identifié (`54b1955f`) précède les derniers correctifs.
 Maestro attend les identifiants users.unique_id des comptes actifs, pas leur
-courriel. Aucun nouveau passage sur des identifiants non confirmés.
+courriel. Le porteur confirme le 2026-10-11 que les secrets des deux comptes
+utilisent désormais users.unique_id ; leur authentification reste à tester.
 
 ## Procédure et validation
 
@@ -109,12 +110,9 @@ sur runner de build, ni compilation EAS, ni APK, ni artefact de version produit.
 Ce résultat prouve l'indisponibilité de ce secret dans le contexte du workflow,
 pas un token invalide ni l'absence de toute session Expo sur la VM du porteur.
 
-Le lot 15 reste **ouvert**. Remède : rendre EXPO_TOKEN disponible aux Actions
-de ce dépôt, puis relancer manuellement ce workflow sur main ; ou suivre la
-procédure VM ci-dessous. Les identifiants Maestro et les versions installées
+Ce premier arrêt ne clôt pas le lot 15. L'accès Actions a été rétabli lors
+de la reprise ci-dessous. Les versions installées et les parcours Android
 restent à attester. Aucun passage ancien ni test simulé ne clôt ce lot.
-
-## Sur la VM Expo après fusion de ce lot
 
 ### Reprise après configuration Actions — 2026-10-11
 
@@ -139,8 +137,49 @@ Installation propre, typage, lint et 240/242 tests réussis localement. Le contr
 bundlé hors ligne signale les dépendances à jour, sans prouver les contrôles
 distants. Doctor est ajouté au job apps de PR pour vérifier les 21 contrôles
 sur runner avant fusion ; aucun contrôle exclu. La configuration native, les
-signatures et les décisions Claude restent inchangées. Les identifiants
-Maestro restent à confirmer.
+signatures et les décisions Claude restent inchangées. Le porteur confirme désormais les identifiants
+Maestro users.unique_id des deux comptes ; aucun secret partagé.
+
+Correctifs fusionnés en **PR #237**, main
+`c1b34ff85bfed39137f5d5a736cde64786729ce5`. CI 38167273595 réussie : doctor
+**21/21 par app**, 240/242 tests mobiles, outillage, 1 457 tests Laravel /
+52 038 assertions et répétition de déploiement. Les jobs SSH sont sautés sur PR.
+
+Relance des deux apps à 20 h 26 (Africa/Lagos) :
+[run 38168030936](https://github.com/malcomx2022/beninlink/actions/runs/38168030936)
+sur ce main exact ; précontrôle, préparation, deux builds et collectes réussis.
+Le push de ce main a réussi CI et SSH recette/VPS (run 38168014387).
+Les deux rapports minimaux sont archivés dans `docs/recette/lot-15/` ; ils
+identifient source, configuration, projets, build et checksum des APK téléchargés.
+
+| App | Build EAS FINISHED | Fin (Africa/Lagos) | Rapport |
+|---|---|---|---|
+| Marchand | 9f802477-cbf9-444e-97f6-462b17856104 | 20 h 47 | [marchand-build.json](recette/lot-15/marchand-build.json) |
+| Livreur | b0584860-fc26-430b-ab6d-0329339633d6 | 20 h 49 | [livreur-build.json](recette/lot-15/livreur-build.json) |
+
+Source commune `c1b34ff85bfed39137f5d5a736cde64786729ce5` ; configuration
+canonique reprise de `361572a5`, avec les locks du source corrigé. Deux projets
+et deux identifiants Android distincts ; CLI --freeze-credentials, aucun
+changement de credentials demandé.
+
+Maestro lancé sur ces APK identifiés, en lecture seule et sans captures :
+[marchand 38169578346](https://github.com/malcomx2022/beninlink/actions/runs/38169578346),
+[livreur 38169717385](https://github.com/malcomx2022/beninlink/actions/runs/38169717385).
+SHA des workflows identique à celui des builds. Résultats : **1/6 marchand et 1/4 livreur**, refus de connexion seulement.
+Les autres scénarios échouent dans la connexion commune, en attendant
+« Tableau de bord » / « Mes courses ». Les JUnit ne donnent pas le message
+de l'écran : ni clé API incorrecte, ni compte refusé, ni bug de navigation
+ne sont encore prouvés. L'installation sur les téléphones n'est pas présumée.
+
+Plan de diagnostic après ces échecs : sur échec de Maestro seulement, lire
+la hiérarchie Android privée et viser uniquement le testID login-erreur.
+Classer le message dans une liste fermée de codes, sans exporter aucun texte
+ni champ de compte. Archiver uniquement ce rapport minimal ; conserver
+l'échec initial et interdire les écritures. Tester le parsing des deux formes
+d'écran, les textes inconnus, absences/erreurs et l'absence de fuite. PR/CI,
+fusion puis reprise des mêmes APK pour observer la cause.
+
+## Sur la VM Expo après fusion de ce lot
 
 Alternative GitHub : Actions → **Builds EAS de recette** → Run workflow sur
 main, choix `les-deux`. Si EXPO_TOKEN manque, le porteur peut le poser dans
@@ -218,3 +257,14 @@ les résultats pour chaque app ; ils ne sont pas interchangeables.
 
 Le lot 15 reste ouvert jusqu'aux deux builds FINISHED identifiés et aux
 passages Maestro authentifiés. Les huit cas terrain du lot 4 restent ouverts.
+
+Diagnostic ajouté : `ci/maestro-login-diagnostic.py` (bibliothèque Python
+standard, présente sur runner Ubuntu), appelé après échec par `ci/maestro.sh`.
+Le XML Android est dans un dossier privé hors des rapports, puis supprimé ;
+seul `connexion-diagnostic.json` est archivé avec app/version de schéma/code.
+Aucun message inconnu, champ de saisie ou identifiant n'est exporté. L'absence
+de message ne prouve pas une connexion ; CREDENTIALS_REJECTED regroupe
+mot de passe/identifiant/rôle/statut, sans distinguer l'existence d'un compte.
+18 cas de parsing/classification et deux cas ADB/orchestration supplémentaires
+exécutés ; 54 cas d'outillage au total. Typage/lint/tests des apps inchangés,
+aucun nouveau rebuild requis : seuls les outils du runner évoluent.
