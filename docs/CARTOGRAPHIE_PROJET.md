@@ -4,6 +4,8 @@
 > S119 ; § 1 et § 7.4 relus en S120 : chiffres mesurés sur le dépôt, déploiements lus sur les runs d'*Actions*). Relevée sur le code et les documents du dépôt, pas sur les intentions.
 > Point du **2026-10-11** : M3 et §8 actualisés depuis la PR #233 et les lots,
 > sans réécrire les comptages historiques ; voir `POINT_CHANTIER_2026_10_11.md`.
+> Lot 15 : procédure et outillage de builds dans `LOT_15_BUILDS_RECETTE.md` ;
+> les nouveaux APK et passages Android restent à produire, pas déclarés validés.
 > Elle complète `web/CARTOGRAPHIE.md` (relevé technique du socle, blocs A-K + journal
 > S22-S68), `docs/REVUE_MODULES.md` (inventaire module par module) et
 > `docs/DECISIONS_METIER.md` (registre D1-D16). Elle ne les remplace pas : elle dit

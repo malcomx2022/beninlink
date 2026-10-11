@@ -1,0 +1,95 @@
+name: Builds EAS de recette
+
+# Lot 15 : manuel seulement (quota), deux apps distinctes depuis main identifié.
+# Les comptes/keystores et variables preview doivent déjà exister dans EAS.
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'App à compiler'
+        type: choice
+        options: [les-deux, mobile, mobile-livreur]
+        default: les-deux
+
+permissions:
+  contents: read
+
+jobs:
+  acces:
+    name: Accès Expo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Source et compte Expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          APP_SELECTION: ${{ inputs.app }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo '::error::Les builds de recette partent de main uniquement.'
+            exit 1
+          fi
+          case "$APP_SELECTION" in les-deux|mobile|mobile-livreur) ;; *) echo '::error::App de recette inconnue.'; exit 1 ;; esac
+          if [[ -z "${EXPO_TOKEN:-}" ]]; then
+            echo '::error::Secret EXPO_TOKEN non configuré pour les builds GitHub. Utiliser la VM Expo ou configurer ce secret dans Actions, jamais dans le chat.'
+            exit 1
+          fi
+
+  builds:
+    name: EAS (${{ matrix.app }})
+    needs: acces
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    concurrency:
+      group: eas-recette-${{ matrix.app }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ inputs.app == 'les-deux' && fromJSON('["mobile","mobile-livreur"]') || fromJSON(format('["{0}"]', inputs.app)) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Préparer la source et les preuves
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/recette"
+          node ci/recette-builds.mjs prepare "$GITHUB_SHA" 361572a5c19be2a651c26de0a2a0195178787308 "$RUNNER_TEMP/recette/source" "$RUNNER_TEMP/recette/preparation.json"
+          cd "$RUNNER_TEMP/recette/source/$APP"
+          npm ci
+          npm run typecheck
+          npx expo lint
+          npm test -- --runInBand
+          npx expo-doctor
+          node "$GITHUB_WORKSPACE/ci/recette-builds.mjs" verify "$RUNNER_TEMP/recette/source" "$RUNNER_TEMP/recette/preparation.json"
+
+      - name: Build EAS et collecte
+        env:
+          APP: ${{ matrix.app }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          umask 077
+          cd "$RUNNER_TEMP/recette/source/$APP"
+          if ! npx eas-cli@24.12.1 build -p android --profile recette --non-interactive --freeze-credentials --wait --json > "$RUNNER_TEMP/recette/eas-prive.json" 2> "$RUNNER_TEMP/recette/eas-prive.log"; then
+            echo '::error::EAS a refusé ou échoué le build. Vérifier le compte, les variables preview et le projet dans Expo ; aucun journal privé publié.'
+            exit 1
+          fi
+          APK_URL=$(node "$GITHUB_WORKSPACE/ci/recette-builds.mjs" url "$RUNNER_TEMP/recette/source" "$RUNNER_TEMP/recette/preparation.json" "$APP" "$RUNNER_TEMP/recette/eas-prive.json")
+          curl --fail --location --proto '=https' --proto-redir '=https' --output "$RUNNER_TEMP/recette/app.apk" "$APK_URL"
+          node "$GITHUB_WORKSPACE/ci/recette-builds.mjs" record "$RUNNER_TEMP/recette/source" "$RUNNER_TEMP/recette/preparation.json" "$APP" "$RUNNER_TEMP/recette/eas-prive.json" "$RUNNER_TEMP/recette/app.apk" "$RUNNER_TEMP/recette/rapport.json"
+
+      - name: Rapports de version
+        uses: actions/upload-artifact@v4
+        with:
+          name: recette-${{ matrix.app }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/recette/rapport.json
+            ${{ runner.temp }}/recette/preparation.json
+            ${{ runner.temp }}/recette/preparation.json.patch
+          if-no-files-found: error
+          # Liste explicite : ni JSON EAS brut, ni logs, ni APK, ni captures.
