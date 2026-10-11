@@ -10108,3 +10108,9 @@ D1–D16 inchangées et aucune nouvelle session S150 attribuée.
 Après fusion PR #235 : run EAS manuel 38155757639 sur `ddaa6ee1`, refusé au
 précontrôle faute d'EXPO_TOKEN fourni au job ; builds sautés, aucun APK produit.
 État consigné dans le lot 15 et le point du chantier ; accès Actions ou VM requis.
+
+Reprise après configuration Actions annoncée par le porteur : run 38166856556
+sur main `30324e8` ; précontrôle réussi, typage/lint et 240/242 tests mobiles
+réussis. Doctor 20/21 arrête avant EAS sur cinq versions de paquets SDK 57.
+Alignement ciblé et revalidation prévus ; aucun APK ni parcours Maestro acquis.
+Contrat Laravel, décisions D1–D16 et dernière session Claude S149 inchangés.

@@ -116,6 +116,32 @@ restent à attester. Aucun passage ancien ni test simulé ne clôt ce lot.
 
 ## Sur la VM Expo après fusion de ce lot
 
+### Reprise après configuration Actions — 2026-10-11
+
+Le porteur indique que la configuration GitHub Actions est effectuée. Relance
+des deux apps sur `30324e86684cefde5a84b29883edef0b599304d6` à 20 h 10
+(Africa/Lagos) : [run 38166856556](https://github.com/malcomx2022/beninlink/actions/runs/38166856556).
+Le précontrôle EXPO_TOKEN réussit désormais. Typage, lint et tests réussissent
+pour les deux apps (240 marchand, 242 livreur). `expo-doctor` réussit 20/21
+contrôles et arrête avant EAS : cinq paquets nécessitent un correctif de version.
+La validité du token auprès d'Expo reste à établir par le CLI ; aucun APK
+n'est produit par cette tentative.
+
+Plan de correction : aligner seulement expo, expo-constants, expo-linking,
+expo-notifications et expo-router sur les correctifs SDK 57 demandés par
+doctor ; examiner les locks, rejouer typage/lint/tests, PR et fusion après CI,
+puis relancer les deux builds avec tous les contrôles doctor actifs.
+Les cinq versions demandées sont expo ~57.0.27, expo-constants ~57.0.21,
+expo-linking ~57.0.12, expo-notifications ~57.0.22 et expo-router ~57.0.25.
+Les locks gardent React/React Native et les versions des animations ; leurs
+changements indirects requis par Expo/router sont vérifiés par npm ci.
+Installation propre, typage, lint et 240/242 tests réussis localement. Le contrôle
+bundlé hors ligne signale les dépendances à jour, sans prouver les contrôles
+distants. Doctor est ajouté au job apps de PR pour vérifier les 21 contrôles
+sur runner avant fusion ; aucun contrôle exclu. La configuration native, les
+signatures et les décisions Claude restent inchangées. Les identifiants
+Maestro restent à confirmer.
+
 Alternative GitHub : Actions → **Builds EAS de recette** → Run workflow sur
 main, choix `les-deux`. Si EXPO_TOKEN manque, le porteur peut le poser dans
 Settings → Secrets and variables → Actions depuis son gestionnaire de

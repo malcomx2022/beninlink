@@ -93,6 +93,7 @@ Icônes Ionicons ; visuels d'app générés depuis `assets/source/generate.py`.
   `reportOutcome()` l'envoie en multipart sous `signatureImage`, le JSON du socle sinon.
 
 ## Commandes
+- Lot 15, reprise Actions : cinq correctifs SDK 57 demandés par doctor (expo, constants, linking, notifications, router) ; locks actualisés ensemble. Aucun contrôle doctor exclu. Résultats et builds dans `../docs/LOT_15_BUILDS_RECETTE.md`.
 - Lot 15 : `../docs/LOT_15_BUILDS_RECETTE.md` ; préparer depuis main identifié sans recopier la configuration native ancienne, garder les locks et un projet EAS distinct du marchand. Les builds et parcours Android restent à exécuter.
 - Lot 8 : changement d'issue = signature remise à zéro ; formulaire figé pendant capture/envoi ; capture manquante réessayable sans déclaration. Signature facultative conservée. Voir `../docs/LOT_8_PREUVES_LIVRAISON.md`.
 - Lot 7 : actualisation distincte de la restauration, panne réseau propagée sans effacer le compte ; 401 déconnectant et réponse tardive ignorée si le jeton a changé. Voir `../docs/LOT_7_SESSION_RESEAU.md`.
