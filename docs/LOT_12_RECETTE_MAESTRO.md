@@ -71,11 +71,35 @@ de bord ou son contrat, puis rejouer les parcours en lecture. Aucun mot de
 passe ni valeur du secret n'est recopié dans ce suivi. Le message neutre ne
 prouve pas que le mot de passe est correct : le compte reste à vérifier.
 
-APK examiné par Maestro : artefact EAS `tf8WLCEg8b5qPppeMCUhVDUNgyuOELzBjzMxAPq7ItY` ;
-SHA de compilation non identifié, demandé au porteur. Ne pas l'assimiler
-au code courant des apps ni aux versions installées sur les deux téléphones.
+### Identification de l'APK marchand (précision du porteur, 2026-10-11)
+
+| Élément | Valeur |
+|---|---|
+| Artefact des deux runs Maestro | `tf8WLCEg8b5qPppeMCUhVDUNgyuOELzBjzMxAPq7ItY.apk` |
+| Build EAS communiqué | `ae2bdd72-eb76-45c8-a487-48ada4171ac4` |
+| SHA source déclaré | `f38e35d17565ebb1e4c9020d18d18321a83271bd` (main, PR #229) |
+| Statut et date communiqués | FINISHED ; 10/10/2026 à 18h07 (Africa/Lagos), soit 17h07 UTC |
+| Owner retrouvé dans `eas/recette-config` | `ulrichseglas-team` |
+| Page de build reconstituée | [Build marchand](https://expo.dev/accounts/ulrichseglas-team/projects/beninlink-marchand/builds/ae2bdd72-eb76-45c8-a487-48ada4171ac4) |
+
+Le SHA complet et sa filiation ont été vérifiés dans GitHub ; l'owner est
+versionné dans la branche de traçabilité EAS. Les métadonnées de compilation
+sont déclarées par le porteur, sans vérification indépendante de la page EAS.
+Cette branche de configuration reste une référence, sans fusion.
+
+Ce build contient Claude S147–S149 et les lots 7–10, mais **pas le lot 11**
+(`752ace8`, comptes de retrait). Il peut servir à rejouer le diagnostic de
+connexion après correction du compte ; la recette des comptes de retrait
+exige un **nouvel APK marchand construit depuis main incluant le lot 11**.
+Le lot 12 modifie l'outillage, sans changer le code de l'app.
+
+La version réellement installée sur le téléphone reste non vérifiée. Réinstaller
+cet APK historique ne suffit pas à valider les corrections mobiles du lot 11.
 
 Ce lot ne valide ni une connexion authentifiée, ni SMS, ni USSD, ni une
 livraison terrain. La configuration du compte et le nouveau passage restent
 des actions de recette ouvertes ; aucun nouvel APK requis pour ce lot
 d'outillage, qui ne modifie pas les apps.
+
+Le lot 12 est fusionné par la PR #231 ; son déploiement main a réussi sur
+recette et VPS ([run 38136045490](https://github.com/malcomx2022/beninlink/actions/runs/38136045490)).

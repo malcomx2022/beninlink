@@ -93,5 +93,10 @@ parcours de lecture arrête le run avant tout parcours `ecriture`, même si la c
   personnelle. La publication d'images est désormais désactivée par défaut.
   Suivi détaillé : `docs/LOT_12_RECETTE_MAESTRO.md`. Le passage livreur reste
   à exécuter ; aucun parcours d'écriture ni cas humain validé par ces runs.
+- APK marchand de ces deux passages, identifié par le porteur : build EAS
+  `ae2bdd72-eb76-45c8-a487-48ada4171ac4`, SHA source déclaré `f38e35d` (PR #229,
+  lots 7–10). Le lot 11 des comptes de retrait est absent : sa recette demande
+  un nouvel APK marchand construit depuis main qui l'inclut. Le lot 12 seul
+  ne demande pas de rebuild. La version sur le téléphone reste non vérifiée.
 - Hors de portée de Maestro : la réception d'un SMS, le paiement USSD, une vraie photo. Ces
   cases restent humaines (`README.md`, §4).
