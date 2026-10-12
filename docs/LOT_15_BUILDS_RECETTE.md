@@ -370,3 +370,74 @@ Vérification des paires sur recette et actualisation éventuelle des quatre
 secrets MAESTRO demandées au porteur, sans valeurs dans le chat. Après
 confirmation, rejouer ce contrôle, puis Maestro si les deux résultats sont
 READY. Le lot 15 et les validations terrain des lots 16–18 restent ouverts.
+
+## Reprise après actualisation des comptes — 2026-10-12
+
+Le porteur confirme les deux paires vérifiées et les secrets à jour. Le run
+38224560693 a été rejoué : **tentative 2 réussie**, de 10 h 31 min 37 s à
+10 h 31 min 52 s (Africa/Lagos), deux codes READY. Artefact 11738595230
+vérifié et preuve `recette/lot-15/comptes-reprise.json` ; paire, rôle et statut
+validés par le guard Laravel. La tentative 1 INVALID_CREDENTIALS reste
+historique ; elle ne décrit plus l'état courant des paires.
+
+Deux passages Maestro verts ont également été vérifiés par leurs JUnit :
+
+| App / passage | Résultat | APK et source déclarés par le porteur |
+|---|---|---|
+| Marchand 38228312029 | 6/6 | M8MafQc… ; build 14222101-1c6c-4bcb-bef2-b083bb409ba0, source 791115e80ee2e16d4174597d23e48f1d4badedff (PR #232, lot 12). |
+| Livreur 38228338885 | 4/4 | hyF9O6AD… ; build 43cca19f-9e73-44f0-853b-05858268caef, source f38e35d17565ebb1e4c9020d18d18321a83271bd (PR #229, lot 10). |
+
+Workflow source `6336108` dans les deux ; écriture métier et captures désactivées.
+Les URL testées sont relevées dans les logs ; pages EAS et SHA déclarés par le
+porteur, avec seules différences locales de config EAS. Preuve fermée dans
+`recette/lot-15/maestro-reussites.json`. Ces réussites valident l'accès et les
+parcours de ces APK anciens ; elles ne valident pas les corrections suivantes.
+
+Reprises lancées sur les APK vérifiés c1b34ff (builds 9f802477… et b0584860…) :
+marchand 38231137847, livreur 38231141645, écriture/captures désactivées.
+Comparaison Git entre c1b34ff et main 6336108 : seules les mémoires CLAUDE
+diffèrent dans les apps, aucun code applicatif/native ou lock modifié.
+Les résultats sont à consigner avant clôture de cette validation automatisée.
+Les branches de détail conditionnelles peuvent être sautées si les listes sont
+vides ; aucun des huit cas terrain n'est coché sur cette seule base.
+
+Plan du lot 16 dans `LOT_16_RECETTE_TERRAIN.md`, préparé avant toute correction
+supplémentaire. Installation des versions retenues et disponibilité des deux
+Android encore à attester ; suivi R1–R8 inchangé, tous à exécuter.
+
+### Première reprise des APK c1b34ff
+
+Marchand 38231137847 : 6/6, JUnit vérifié. Livreur 38231141645 tentative 1 :
+0/4 ; les quatre parcours échouent en attendant `login-identifiant`, avant
+saisie des paires. Diagnostic fermé NO_LOGIN_ERROR_VISIBLE. Ce résultat ne
+constitue pas un nouveau refus Laravel ; les comptes sont READY dans le
+contrôle serveur et ont ouvert les apps anciennes. Une tentative 2 du même
+build/parcours a été lancée sur un nouvel émulateur avant toute correction.
+
+Plan si l'échec se reproduit : classer le démarrage depuis les données ADB
+privées (activité/app, erreurs natives/JS et sélecteurs attendus), n'exporter
+que des codes fermés ; couvrir la confidentialité et les états avant PR/fusion,
+puis rejouer le même APK. Une correction applicative ne partira que d'une
+cause démontrée ; elle nécessitera un nouveau build identifié pour la recette.
+
+### Résultats finaux automatisés des APK c1b34ff
+
+Marchand 38231137847 tentative 1 : **6/6**, terminé à 10 h 42 min 39 s.
+Livreur 38231141645 tentative 2 : **4/4**, terminé à 10 h 52 min 15 s
+(Africa/Lagos). Même build et mêmes parcours que la tentative 1 ; aucune correction
+de code apportée par cette session entre les deux passages. URL des APK relevées dans
+les logs, JUnit vérifiés ; écriture métier et captures désactivées dans les deux.
+Preuve `recette/lot-15/maestro-c1b34ff.json`, avec références aux rapports de
+build vérifiés, artefacts et tentative 1 conservée. Le champ `latest` identifie
+les passages actuels pour éviter de confondre l'échec ancien et la reprise.
+
+La cause du blocage initial livreur avant formulaire n'est pas établie : la
+reprise verte ne constitue pas une correction de ce démarrage. Vérifier à
+froid sur téléphone au début du lot 16 ; diagnostiquer si le défaut réapparaît.
+
+La validation automatisée sur les versions récentes est acquise pour ces
+parcours. L'installation sur les deux téléphones et la recette intégrée restent
+à attester ; les huit cas R1–R8 sont toujours à exécuter. Le lot 16 dispose de
+son plan préalable, puis restent le contrôle métier/visuel (17) et le pilote/
+dossier de livraison (18). Aucun cas métier terrain n'est déduit d'une liste
+vide ou d'une branche facultative Maestro.

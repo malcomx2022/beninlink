@@ -1,0 +1,94 @@
+# Lot 16 — plan de recette intégrée des trois applications
+
+Préparé le 2026-10-12 depuis main `63361085f8fe76e9e74227945a070c33f52b3ece`.
+Claude S149 et décisions D1–D16 conservés. Backend Laravel contrat des deux
+apps React Native ; français et FCFA entiers. Ce plan précède les corrections
+éventuelles, qui partiront d'une anomalie observée.
+
+## Point de départ vérifié
+
+- Marchand : Maestro 38228312029, 6/6 parcours réussis.
+- Livreur : Maestro 38228338885, 4/4 parcours réussis.
+- Scénarios d'écriture désactivés et captures publiques désactivées dans les deux
+  passages. JUnit vérifiés ; preuve `recette/lot-15/maestro-reussites.json`.
+- Sources déclarées de ces passages : marchand `791115e` (lot 12), livreur
+  `f38e35d` (lot 10), avec config EAS locale uniquement. Elles précèdent les
+  derniers correctifs ; pages EAS et SHA archivés dans la preuve. Le SHA du
+  workflow n'identifie pas le source de l'APK téléchargé.
+- Reprises `c1b34ff` : marchand 38231137847, 6/6 ; livreur 38231141645
+  tentative 2, 4/4. Tentative 1 livreur : 0/4 avant formulaire attendu,
+  NO_LOGIN_ERROR_VISIBLE ; cause non établie. Historique et derniers résultats
+  dans `recette/lot-15/maestro-c1b34ff.json`.
+- Secrets vérifiés et à jour selon le porteur ; les connexions authentifiées
+  passent maintenant. Les anciens refus restent des preuves historiques.
+- Les huit lignes `guides/recette-pilote/lot-4-suivi.csv` sont encore à exécuter.
+
+Un parcours vert peut comporter des branches facultatives lorsque la liste des
+colis, courses ou relevés est vide. Ces dix parcours ne prouvent pas encore les
+écritures métier, le cycle d'un colis ni le fonctionnement sur les deux téléphones.
+
+## Plan d'exécution
+
+1. **Fixer les versions et appareils.** Identifier les deux builds EAS et leurs
+   SHA, les versions effectivement installées, le SHA du serveur de recette et
+   les deux Android utilisés. Employer les comptes et colis dédiés à recette,
+   avec le processus d'exploitation existant. Aucun amorçage automatique de base.
+   Contrôler le démarrage livreur à froid puis après relance ; si le blocage
+   réapparaît, consigner heure/appareil/réseau et ne pas valider L1 avant diagnostic.
+2. **Reprendre l'inscription marchand (M9), puis M1/L1.** Sur téléphone : saisie
+   IFU/RCCM, clavier/défilement, refus de champs invalides ; inscription valide,
+   réception du SMS, renvoi après délai, validation du code et affichage du
+   `users.unique_id`. Première connexion et déconnexion. Consigner le résultat
+   de chaque étape, sans publier de mot de passe ou de code SMS.
+3. **Exécuter R8 sur un colis pilote partagé.** Devis et création marchand,
+   affectation dans le back-office, consultation livreur, photo/signature et
+   livraison ; comparer statuts, preuves, chronologie et montants dans les trois
+   applications. Vérifier le refus d'accès de l'autre société avec les comptes
+   de recette prévus par le guide.
+4. **Exécuter R1–R3.** Comparer relevé, app et PDF après modification du colis ;
+   tester les montants partiels vide/zéro/entier, les arrondis au franc et leur
+   annulation. Les montants du relevé émis restent figés.
+5. **Exécuter R4–R7.** Retraits et compte propriétaire, devis devenu ancien sous
+   réseau lent, recharge FedaPay sandbox avec reprise après fermeture, crédit
+   unique au webhook signé et actualisation du portefeuille/tableau web.
+6. **Compléter M/L/A/S du guide pilote.** Inscription/réinitialisation, export
+   CEDEAO, PDF, notifications, GPS, permissions caméra/position, appels et carte,
+   gains, retour, droits croisés et isolation entre sociétés. Vérifier SMS,
+   push et réseau mobile sur les appareils réels. Les contrôles expert-comptable
+   et le retour métier sur la signature restent inscrits au lot 17.
+7. **Traiter chaque anomalie confirmée.** Reproduction, attendu/observé et versions
+   avant correction ; relire les points de branchement Claude ; test ciblé de
+   notre logique, CI adaptée, PR/fusion puis reprise du cas sur le build corrigé.
+   Un changement d'app nécessite un APK identifié pour valider la correction.
+
+## Références et preuves
+
+Le détail des huit cas reste dans `LOT_4_RECETTE_INTEGREE.md`. Le guide
+`guides/recette-pilote/README.md` reste la référence des 34 scénarios M/L/A/S ;
+ses exemples de comptes ne remplacent pas les comptes de recette vérifiés.
+Les codes R1–R8 ci-dessous sont les cas du lot 4, distincts des décisions métier
+R1–R9 historiques du registre.
+
+| Groupe | Référence de recette | Preuve attendue |
+|---|---|---|
+| Inscription / accès | M9, M1, L1 | Étapes formulaire/SMS/session observées et versions identifiées. |
+| Cycle entre les trois apps | R8, M2/M4, L2–L5 | Même colis, statuts et preuves concordants, accès croisé refusé. |
+| Relevés / partiel / arrondis | R1–R3, M7, L7, A2 | Montants FCFA et PDF concordants avant/après opérations. |
+| Devis / portefeuille / retrait | R4–R7, M5/M6 | Validation, reprise, crédit unique et affichage actualisé. |
+| Appareil / exploitation / droits | M8/M10, L8–L11, A/S | Observations sur Android et back-office, anomalies consignées. |
+
+Remplir le suivi existant `guides/recette-pilote/lot-4-suivi.csv` et le modèle
+`guides/recette-pilote/retours-modele.csv` avec résultats observés, version serveur,
+builds, appareil, réseau et référence de preuve sans secret. Une préparation ou
+un test serveur ne vaut pas réussite terrain ; conserver `a_executer` jusque-là.
+
+## Condition de clôture
+
+Versions et installation identifiées ; huit cas R1–R8 réussis, parcours M/L/A/S
+consignés, aucun défaut bloquant ouvert. Chaque correction a été rejouée sur la
+version livrée. Les constats comptables existants servent à contrôler, sans
+réécriture des anciennes factures ou sommes (D8/D9/D15).
+
+Au 2026-10-12 : **plan prêt, recette terrain non exécutée dans cette session**.
+Les derniers passages automatisés `c1b34ff` sont verts ; l'installation de ces
+versions sur les deux appareils et leur disponibilité restent à confirmer.

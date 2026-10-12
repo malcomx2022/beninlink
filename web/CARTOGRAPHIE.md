@@ -10162,3 +10162,17 @@ Rôle/statut non consultés, aucun compte changé ou jeton créé. L'échec du
 workflow reflète ces refus ; preuve fermée dans
 `docs/recette/lot-15/comptes-resultats.json`. Vérifier les paires et secrets
 avant reprise Android. Claude S149 et D1–D16 inchangés.
+
+Actualisation après correction des secrets confirmée : run 38224560693
+tentative 2, succès et deux READY, preuve `comptes-reprise.json`. Deux
+Maestro verts (6/6 marchand, 4/4 livreur) sur anciens APK 791115e/f38e35d ;
+reprises sur c1b34ff en cours. Le plan du lot 16, avant nouvelles corrections,
+est dans `docs/LOT_16_RECETTE_TERRAIN.md` : inscription/SMS puis R1–R8 et
+M/L/A/S. Le suivi terrain n'est pas validé par les parcours de lecture.
+
+Reprises c1b34ff terminées : marchand 38231137847, 6/6 ; livreur
+38231141645 tentative 2, 4/4. Tentative 1 livreur 0/4 avant formulaire,
+NO_LOGIN_ERROR_VISIBLE ; cause non établie, démarrage à vérifier sur téléphone.
+Preuve `maestro-c1b34ff.json`, anciennes versions et anciens refus distincts.
+Derniers parcours automatisés verts ; installation et R1–R8 terrain restent
+ouverts au plan du lot 16. Aucun code métier ou contrat API modifié ici.

@@ -93,7 +93,7 @@ Icônes Ionicons ; visuels d'app générés depuis `assets/source/generate.py`.
   `reportOutcome()` l'envoie en multipart sous `signatureImage`, le JSON du socle sinon.
 
 ## Commandes
-- Lot 15 : APK FINISHED sur c1b34ff ; Maestro CREDENTIALS_REJECTED. Contrôle Laravel en lecture seule 38224560693 : INVALID_CREDENTIALS pour les deux paires MAESTRO, rôle/statut non consultés. Vérifier paires et secrets avant reprise ; essais manuels ouverts. Preuves sans valeurs dans `../docs/recette/lot-15/`.
+- Lot 15 : deux comptes READY ; Maestro livreur c1b34ff 4/4, 38231141645 tentative 2. Tentative 1 : 0/4 avant formulaire, NO_LOGIN_ERROR_VISIBLE, cause non établie. Contrôler le démarrage sur téléphone au lot 16 ; preuves `../docs/recette/lot-15/`, plan `../docs/LOT_16_RECETTE_TERRAIN.md`.
 - Lot 15, reprise Actions : cinq correctifs SDK 57 demandés par doctor (expo, constants, linking, notifications, router) ; locks actualisés ensemble. Aucun contrôle doctor exclu. Résultats et builds dans `../docs/LOT_15_BUILDS_RECETTE.md`.
 - Lot 15 : `../docs/LOT_15_BUILDS_RECETTE.md` ; préparer depuis main identifié sans recopier la configuration native ancienne, garder les locks et un projet EAS distinct du marchand. Builds et premières reprises faits ; parcours authentifiés et terrain restent ouverts.
 - Lot 8 : changement d'issue = signature remise à zéro ; formulaire figé pendant capture/envoi ; capture manquante réessayable sans déclaration. Signature facultative conservée. Voir `../docs/LOT_8_PREUVES_LIVRAISON.md`.
