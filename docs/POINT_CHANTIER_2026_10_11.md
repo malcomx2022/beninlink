@@ -14,6 +14,9 @@ Claude S149. Les deux diagnostics de connexion sont terminés et archivés ;
 les tests manuels des nouveaux APK n'ont pas encore été effectués par le porteur.
 Après PR #239 (main `4f2801f`), contrôle des deux paires de test préparé via le
 guard Laravel de recette en lecture seule ; résultat distant encore à consigner.
+Après PR #240 (main `7ad6c19`) et accord explicite du porteur : contrôle
+38224560693 terminé, INVALID_CREDENTIALS pour les deux paires MAESTRO.
+Rôle/statut non consultés ; vérifier les paires et secrets avant reprise.
 
 ## Lots réalisés et validation encore ouverte
 
@@ -28,7 +31,7 @@ guard Laravel de recette en lecture seule ; résultat distant encore à consigne
 | 12 | Orchestration Maestro S149, prérequis et collecte corrigés (PR #231) ; identification APK consignée (PR #232). | Authentification des parcours non validée : compte mal identifié lors du dernier passage. |
 | 13 | Formulaire boutique : lecture confirmée, routes, confirmation exclusive et écritures protégées (PR #233). | Nouveau build et recette boutique. |
 | 14 | Liste des boutiques corrigée ; PR #234 fusionnée, 240/242 tests mobiles et 1 457 tests Laravel réussis, déploiements SSH réussis. | Rebuild et recette boutique ouverts. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
-| 15 | PR #235/#237 fusionnées ; accès Actions rétabli, correctifs Expo validés par doctor 21/21/app et CI ; deux builds FINISHED sur c1b34ff (run 38168030936), rapports et checksums archivés. | **Ouvert** : Maestro 1/6 marchand et 1/4 livreur, CREDENTIALS_REJECTED pour les deux ; users.unique_id confirmés, connexion manuelle/comptes à vérifier ; installation/terrain à attester. Voir `LOT_15_BUILDS_RECETTE.md`. |
+| 15 | PR #235/#237/#240 fusionnées ; doctor 21/21/app et CI ; deux builds FINISHED sur c1b34ff (38168030936), rapports/checksums archivés. Contrôle Laravel en lecture seule 38224560693 : INVALID_CREDENTIALS pour les deux paires. | **Ouvert** : vérifier paires et secrets MAESTRO, puis rejouer contrôle et parcours authentifiés. Maestro actuel 1/6 marchand, 1/4 livreur ; rôle/statut inconnus, installation/terrain à attester. Voir `LOT_15_BUILDS_RECETTE.md`. |
 
 ## Séquence restante proposée
 
@@ -64,6 +67,9 @@ terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
   CREDENTIALS_REJECTED dans les deux : le serveur refuse l'identification,
   sans distinguer identifiant, mot de passe, rôle ou statut. Preuves dans
   `docs/recette/lot-15/maestro-resultats.json`, sans hiérarchie ni champs saisis.
+  Contrôle Laravel 38224560693 : les deux paires déclarées sont également
+  INVALID_CREDENTIALS sans saisie Maestro. Vérification des paires et secrets
+  demandée ; résultats dans `docs/recette/lot-15/comptes-resultats.json`.
 
 - Nouveaux APK identifiés depuis `c1b34ff` : marchand
   `9f802477-cbf9-444e-97f6-462b17856104`, livreur

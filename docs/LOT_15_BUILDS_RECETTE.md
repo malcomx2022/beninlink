@@ -339,3 +339,34 @@ Vérification locale : Node (transmission réelle par shell, données spéciales
 rapport fermé) et PHP 8.3 dans un conteneur sans réseau ni écriture du dépôt (ordre de
 validation, rôles/statut, erreurs et sortie d'un bootstrap interrompu absorbées). Aucun fichier de l'API ou des apps
 modifié ; aucun nouveau build nécessaire. Exécution distante encore à consigner.
+
+### Résultat du contrôle serveur — 2026-10-12
+
+PR #240 fusionnée sur main `7ad6c193b126bfbe4c5993b9f2b95a0b0d5eab7c`.
+CI 38222322028 réussie sur e0f117b : 62 tests d'outillage et contrôle PHP,
+240/242 tests d'apps, doctor 21/21 chacune, 1 457 tests Laravel / 52 038
+assertions, répétition de déploiement réussie. Déploiements main du run
+38223391363 réussis. L'accord explicite du porteur pour transmettre les deux
+paires MAESTRO via SSH à recette en lecture seule a été reçu avant exécution.
+
+Contrôle [38224560693](https://github.com/malcomx2022/beninlink/actions/runs/38224560693),
+tentative 1, de 09 h 36 min 09 s à 09 h 36 min 22 s (Africa/Lagos).
+Préparation et validation Laravel par SSH réussies ; la collecte rend l'échec
+prévu parce qu'aucune paire n'est READY. Artefact recette-comptes 11735518982
+vérifié : un seul JSON, schéma fermé et codes seuls. Preuve minimale dans
+`docs/recette/lot-15/comptes-resultats.json`.
+
+| App | Résultat du guard Laravel |
+|---|---|
+| Marchand | INVALID_CREDENTIALS |
+| Livreur | INVALID_CREDENTIALS |
+
+Les deux paires déclarées sont refusées aussi sans la saisie Android/Maestro.
+Ce constat ne distingue ni identifiant absent ni mot de passe incorrect.
+Rôle et statut n'ont pas été consultés : aucune conclusion sur eux. Aucun
+compte modifié, aucune session ni jeton créé, aucune valeur publiée.
+
+Vérification des paires sur recette et actualisation éventuelle des quatre
+secrets MAESTRO demandées au porteur, sans valeurs dans le chat. Après
+confirmation, rejouer ce contrôle, puis Maestro si les deux résultats sont
+READY. Le lot 15 et les validations terrain des lots 16–18 restent ouverts.

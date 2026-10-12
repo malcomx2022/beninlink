@@ -84,7 +84,7 @@ Vert `#12503A` · Ocre `#E0A63C` · rouge = incident. Sora (titres/chiffres) + D
   `eas credentials` ; en Expo Go, seul l'appareil physique reçoit.
 
 ## Commandes
-- Lot 15 : deux APK FINISHED sur c1b34ff ; Maestro : CREDENTIALS_REJECTED avant l'écran connecté, essai manuel à faire. Diagnostic UI `ci/maestro.sh` et contrôle serveur manuel `recette-comptes.yml` : codes seuls, aucun compte modifié ; exécution serveur à consigner. Voir `../docs/recette/lot-15/`.
+- Lot 15 : APK FINISHED sur c1b34ff ; Maestro CREDENTIALS_REJECTED. Contrôle Laravel en lecture seule 38224560693 : INVALID_CREDENTIALS pour les deux paires MAESTRO, rôle/statut non consultés. Vérifier paires et secrets avant reprise ; essais manuels ouverts. Preuves sans valeurs dans `../docs/recette/lot-15/`.
 - Lot 15, reprise Actions : cinq correctifs SDK 57 demandés par doctor (expo, constants, linking, notifications, router) ; locks actualisés ensemble. Aucun contrôle doctor exclu. Résultats et builds dans `../docs/LOT_15_BUILDS_RECETTE.md`.
 - `npm install` · `npx expo start` · `npx expo lint`
 - **`npx expo-doctor` avant tout build** : il attrape les erreurs de configuration qui,

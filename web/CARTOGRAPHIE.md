@@ -10154,3 +10154,11 @@ passe ; ni session/jeton, ni activation, ni lecture d'un autre compte. Les
 contrôleurs continuent à renvoyer leur refus public uniforme S142/S145.
 Rapport fermé avec codes seuls ; résultat distant encore à consigner. Aucun
 changement de route, modèle, migration ou contrat API.
+
+Exécution du 2026-10-12 après accord explicite du porteur : PR #240 fusionnée,
+main `7ad6c19`, run 38224560693. Préparation et SDK SSH réussis ; le guard
+Laravel renvoie INVALID_CREDENTIALS pour chacune des deux paires MAESTRO.
+Rôle/statut non consultés, aucun compte changé ou jeton créé. L'échec du
+workflow reflète ces refus ; preuve fermée dans
+`docs/recette/lot-15/comptes-resultats.json`. Vérifier les paires et secrets
+avant reprise Android. Claude S149 et D1–D16 inchangés.
