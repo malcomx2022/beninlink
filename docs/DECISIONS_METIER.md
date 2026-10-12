@@ -2,7 +2,7 @@
 
 > Registre des décisions qui ne relèvent pas du code seul. Chaque entrée dit ce
 > qui a été **tranché** (et livré), ce qui reste **à trancher** par le métier, et
-> par qui. Relu le 2026-10-12 après le contrôle serveur du lot 15 (deux paires refusées, recette ouverte) ; dernière session Claude S149 (D1-D16 ; les décisions R1-R9 du porteur du
+> par qui. Relu le 2026-10-12 après reprise des comptes (deux READY) et préparation du lot 16 ; dernière session Claude S149 (D1-D16 ; les décisions R1-R9 du porteur du
 > 2026-10-03 sont ventilées dans les lignes qu'elles tranchent).
 > Aucune décision modifiée par les lots 14–15 ; état de clôture dans
 > `POINT_CHANTIER_2026_10_11.md`.

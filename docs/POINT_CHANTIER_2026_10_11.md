@@ -1,4 +1,4 @@
-# Point du chantier — 2026-10-11
+# Point du chantier — actualisation du 2026-10-12
 
 État établi depuis main `a2d9e8483ba9069937f74b18760970346f9df7b7`, les
 fichiers Claude (dernière session S149), les décisions D1–D16 et les preuves
@@ -17,6 +17,12 @@ guard Laravel de recette en lecture seule ; résultat distant encore à consigne
 Après PR #240 (main `7ad6c19`) et accord explicite du porteur : contrôle
 38224560693 terminé, INVALID_CREDENTIALS pour les deux paires MAESTRO.
 Rôle/statut non consultés ; vérifier les paires et secrets avant reprise.
+Reprise après actualisation confirmée : contrôle 38224560693 tentative 2,
+deux READY ; passages Maestro anciens 6/6 marchand (source 791115e) et 4/4
+livreur (source f38e35d). Reprises sur les deux APK c1b34ff terminées :
+marchand 38231137847, 6/6 ; livreur 38231141645 tentative 2, 4/4. Tentative
+1 livreur 0/4 avant formulaire, cause non établie, à surveiller sur téléphone.
+Preuves actuelles distinctes des anciens refus ; plan du lot 16 prêt.
 
 ## Lots réalisés et validation encore ouverte
 
@@ -28,10 +34,11 @@ Rôle/statut non consultés ; vérifier les paires et secrets avant reprise.
 | 5–6 | Inscription, aide à la saisie/insets et renvoi SMS corrigés (PR #220/#221). | Réception/validation SMS et nouvelle tentative sur Android. |
 | 7–10 | Session/réseau, preuves photo/signature, profil enregistré et validation corrigés (PR #226–#229). | Parcours réels dans les deux apps. |
 | 11 | Comptes de retrait : lecture confirmée, erreurs et reprise GET (PR #230). | APK marchand récent et test de retrait avec compte propriétaire. |
-| 12 | Orchestration Maestro S149, prérequis et collecte corrigés (PR #231) ; identification APK consignée (PR #232). | Authentification des parcours non validée : compte mal identifié lors du dernier passage. |
-| 13 | Formulaire boutique : lecture confirmée, routes, confirmation exclusive et écritures protégées (PR #233). | Nouveau build et recette boutique. |
-| 14 | Liste des boutiques corrigée ; PR #234 fusionnée, 240/242 tests mobiles et 1 457 tests Laravel réussis, déploiements SSH réussis. | Rebuild et recette boutique ouverts. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
-| 15 | PR #235/#237/#240 fusionnées ; doctor 21/21/app et CI ; deux builds FINISHED sur c1b34ff (38168030936), rapports/checksums archivés. Contrôle Laravel en lecture seule 38224560693 : INVALID_CREDENTIALS pour les deux paires. | **Ouvert** : vérifier paires et secrets MAESTRO, puis rejouer contrôle et parcours authentifiés. Maestro actuel 1/6 marchand, 1/4 livreur ; rôle/statut inconnus, installation/terrain à attester. Voir `LOT_15_BUILDS_RECETTE.md`. |
+| 12 | Orchestration Maestro S149, prérequis et collecte corrigés (PR #231) ; identification APK consignée (PR #232). | Reprises désormais vertes au lot 15 ; parcours métier terrain restent à observer. |
+| 13 | Formulaire boutique : lecture confirmée, routes, confirmation exclusive et écritures protégées (PR #233), inclus dans le build c1b34ff. | Recette boutique sur téléphone à consigner. |
+| 14 | Liste des boutiques corrigée ; PR #234 fusionnée, tests et déploiements SSH réussis, build c1b34ff disponible. | Recette boutique sur téléphone ouverte. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
+| 15 | PR #235/#237/#240 fusionnées ; deux builds c1b34ff vérifiés, comptes READY. Maestro récent 6/6 marchand et 4/4 livreur (tentative 2), preuves archivées. | **Partie automatisée validée** ; installation à attester, démarrage livreur à surveiller (tentative 1 bloquée, cause inconnue). Terrain au lot 16. |
+| 16 | Plan préalable `LOT_16_RECETTE_TERRAIN.md` prêt : inscription/SMS puis cycle entre trois apps, R1–R8 et M/L/A/S. | Deux Android et versions installées à confirmer ; huit cas et preuves terrain encore à exécuter. |
 
 ## Séquence restante proposée
 
@@ -46,49 +53,34 @@ terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
 | 17 — Contrôle métier et visuel | Relevés/PDF/journaux concordants ; contrôle du plan de comptes et opposabilité PDF par l'expert-comptable ; comptes du transporteur relus (D16) ; écran web/mobile contrôlé humainement (E5) ; retour PME sur signature facultative (L6). | Aucun écart bloquant non traité. Lecture des constats de reprise seulement ; aucune réécriture automatique des anciennes factures ou sommes (D8/D9/D15). |
 | 18 — Clôture pilote et dossier de livraison | Recette avec les cinq PME et un colis réel de bout en bout, critères de sortie du guide remplis ; APK identifiés, preuves, anomalies résolues et document maître DAT resynchronisé (E6). | Décision de clôture fondée sur preuves ; cohérence du dossier avec Claude, exploitation et versions livrées. |
 
-## Ce qui bloque actuellement la validation
+## Ce qui reste à valider
 
-- Au lot 15 : aucun accès Expo/EXPO_TOKEN configuré dans cette session,
-  domaines Expo hors politique réseau, aucun adb/Maestro. Le listing des
-  noms des secrets GitHub est refusé à l'intégration (HTTP 403), ce qui ne
-  prouve pas leur absence. La voie Actions est désormais configurée : les
-  builds et parcours Android peuvent tourner sur runners GitHub ; cette
-  session locale ne fournit toujours aucun Android ni accès Expo direct.
-- La tentative GitHub après fusion a désormais vérifié le contexte réel :
-  run 38155757639 sur `ddaa6ee1`, EXPO_TOKEN non fourni au précontrôle, builds
-  sautés. Après configuration annoncée par le porteur, run 38166856556 sur
-  `30324e8` : précontrôle réussi, typage/lint/240 et 242 tests réussis ; doctor
-  20/21 arrête avant EAS sur cinq versions de paquets SDK 57. Alignement ciblé
-  fusionné en PR #237 après CI réussie et doctor 21/21 par app. Relance
-  38168030936 sur `c1b34ff` : deux builds FINISHED et collectes réussis.
-  Rapports minimaux dans `docs/recette/lot-15/`. Maestro terminé sur les deux
-  APK : 1/6 marchand et 1/4 livreur, seuls les refus de connexion passent.
-  Aucun parcours authentifié réussi ; classification du message login-erreur
-  CREDENTIALS_REJECTED dans les deux : le serveur refuse l'identification,
-  sans distinguer identifiant, mot de passe, rôle ou statut. Preuves dans
-  `docs/recette/lot-15/maestro-resultats.json`, sans hiérarchie ni champs saisis.
-  Contrôle Laravel 38224560693 : les deux paires déclarées sont également
-  INVALID_CREDENTIALS sans saisie Maestro. Vérification des paires et secrets
-  demandée ; résultats dans `docs/recette/lot-15/comptes-resultats.json`.
+- Installer et identifier les APK c1b34ff sur les deux Android disponibles :
+  marchand 9f802477-cbf9-444e-97f6-462b17856104, livreur
+  b0584860-fc26-430b-ab6d-0329339633d6. Leurs rapports de build et checksums
+  sont archivés ; leur installation sur les téléphones n'est pas attestée.
+- Contrôler le démarrage livreur à froid : première tentative 0/4 avant
+  formulaire, seconde 4/4 sur le même APK. Cause non établie ; consigner et
+  diagnostiquer si le défaut réapparaît. Preuve `maestro-c1b34ff.json`.
+- Exécuter les huit lignes du suivi `lot-4-suivi.csv` et les parcours M/L/A/S
+  sur les trois applications. Ces lignes restent à exécuter. L'inscription/
+  SMS, caméra/signature, réseau mobile, paiements sandbox, push et GPS
+  demandent leurs preuves terrain ; les branches facultatives des listes
+  Maestro peuvent être sautées lorsque les données sont vides.
+- Lots 17–18 : contrôle métier/visuel puis cinq PME et dossier de livraison.
+  Le plan du lot 16 détaille l'ordre et les conditions de clôture.
 
-- Nouveaux APK identifiés depuis `c1b34ff` : marchand
-  `9f802477-cbf9-444e-97f6-462b17856104`, livreur
-  `b0584860-fc26-430b-ab6d-0329339633d6`, tous deux FINISHED au run
-  38168030936. Configurations/projets/SHA et checksums vérifiés et archivés ;
-  ils incluent les derniers correctifs. Les anciens `f38e35d`/`54b1955f`
-  restent des références historiques, pas les APK à rejouer. L'installation
-  sur les téléphones du porteur n'est toujours pas attestée pour ces versions.
-- Ancien Maestro marchand (run 38134732366) : un parcours sur six réussi,
-  cinq arrêtés avant le tableau de bord. Les captures montrent une adresse
-  e-mail à la place de l'identifiant marchand. La correction du secret GitHub
-  est désormais confirmée pour les deux comptes : users.unique_id. Leur
-  authentification reste non validée : les reprises récentes sont refusées. Ce résultat ne prouve pas une panne avec
-  le bon identifiant. L'artefact contenant une donnée personnelle a été retiré.
-  Les captures sont désormais désactivées par défaut ; si activées, elles
-  exigent des comptes et données visibles fictifs.
-- Les huit lignes du suivi `lot-4-suivi.csv` ne portent pas de validation
-  terrain acquise. La disponibilité des appareils pour les exécuter reste
-  à confirmer au moment de la recette.
+## Historique technique du lot 15
+
+Les refus initiaux de secrets/EAS et les cinq versions SDK 57 ont été traités
+par la voie Actions et la PR #237 ; deux builds c1b34ff ont été produits.
+Les anciens refus Maestro et Laravel sont conservés dans
+`recette/lot-15/maestro-resultats.json` et `comptes-resultats.json`.
+Après actualisation des secrets : deux READY (`comptes-reprise.json`),
+premiers passages verts sur anciens APK (`maestro-reussites.json`), puis
+6/6 et 4/4 sur les versions récentes (`maestro-c1b34ff.json`). Les captures
+publiques sont désactivées ; l'ancienne pièce contenant une donnée personnelle
+avait été retirée. Le détail chronologique reste dans `LOT_15_BUILDS_RECETTE.md`.
 
 ## Décisions Claude à préserver
 
@@ -112,6 +104,7 @@ Un déploiement web ne distribue aucun APK. Worker, planificateur et sauvegarde 
 pas à réimplémenter. D11 demande toujours les identifiants push propres aux
 builds distribués ; leur fonctionnement sur ces appareils reste à éprouver.
 
-Il reste **quatre étapes de clôture proposées après le lot 14**, sous réserve
-des défauts que la recette révélera. Ce point ne prétend pas que tout le
-projet est validé parce que les suites automatisées passent.
+La partie automatisée du lot 15 est validée ; prochaines étapes : **16, 17
+et 18**, avec l'installation des APK à attester avant la recette terrain.
+La clôture reste fondée sur les résultats observés et les défauts effectivement
+traités, pas sur les seules suites automatisées.

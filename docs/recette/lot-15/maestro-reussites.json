@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-10-12",
+  "runs": [
+    {
+      "app": "mobile",
+      "runId": 38228312029,
+      "runAttempt": 1,
+      "jobStartedAt": "2026-10-12T09:11:51Z",
+      "jobCompletedAt": "2026-10-12T09:17:07Z",
+      "workflowSha": "63361085f8fe76e9e74227945a070c33f52b3ece",
+      "apkUrl": "https://expo.dev/artifacts/eas/M8MafQcPWPGSwzRJzS4GLYBREbhsi57p4Yx9LfcvD58.apk",
+      "apkSourceSha": "791115e80ee2e16d4174597d23e48f1d4badedff",
+      "apkBuildId": "14222101-1c6c-4bcb-bef2-b083bb409ba0",
+      "apkBuildPage": "https://expo.dev/accounts/ulrichseglas-team/projects/beninlink-marchand/builds/14222101-1c6c-4bcb-bef2-b083bb409ba0",
+      "apkTraceStatus": "user_declared_eas_source",
+      "ecriture": false,
+      "captures": false,
+      "conclusion": "success",
+      "artifactId": 11738205760,
+      "artifactDigest": "sha256:7f86cd72747ce9bd147805fa68f10b53ec2d987d96583c10df250b32bd6e4fa9",
+      "passed": 6,
+      "total": 6,
+      "flows": [
+        { "flow": "06-deconnexion", "status": "passed" },
+        { "flow": "05-releves", "status": "passed" },
+        { "flow": "01-connexion-refusee", "status": "passed" },
+        { "flow": "03-colis", "status": "passed" },
+        { "flow": "02-tableau-de-bord", "status": "passed" },
+        { "flow": "04-portefeuille", "status": "passed" }
+      ]
+    },
+    {
+      "app": "mobile-livreur",
+      "runId": 38228338885,
+      "runAttempt": 1,
+      "jobStartedAt": "2026-10-12T09:12:05Z",
+      "jobCompletedAt": "2026-10-12T09:16:40Z",
+      "workflowSha": "63361085f8fe76e9e74227945a070c33f52b3ece",
+      "apkUrl": "https://expo.dev/artifacts/eas/hyF9O6ADmURYD1bklg20aZw6APdf2aRQY_y3n1_T3Ok.apk",
+      "apkSourceSha": "f38e35d17565ebb1e4c9020d18d18321a83271bd",
+      "apkBuildId": "43cca19f-9e73-44f0-853b-05858268caef",
+      "apkBuildPage": "https://expo.dev/accounts/ulrichseglas-team/projects/beninlink-livreur/builds/43cca19f-9e73-44f0-853b-05858268caef",
+      "apkTraceStatus": "user_declared_eas_source",
+      "ecriture": false,
+      "captures": false,
+      "conclusion": "success",
+      "artifactId": 11737482139,
+      "artifactDigest": "sha256:f189a8d2a5c56e4c5387096da4797ab0bb41ac030ba32460fd69fab1f374d427",
+      "passed": 4,
+      "total": 4,
+      "flows": [
+        { "flow": "02-courses", "status": "passed" },
+        { "flow": "01-connexion-refusee", "status": "passed" },
+        { "flow": "03-gains", "status": "passed" },
+        { "flow": "04-profil-deconnexion", "status": "passed" }
+      ]
+    }
+  ]
+}
