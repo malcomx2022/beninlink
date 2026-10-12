@@ -150,3 +150,43 @@ et Gesture Handler 3.2.1 inchangés. npm ci depuis chaque lock réussi ; tests
 locaux 242/242, lint et typage réussis dans les deux apps. Aucun repli de clé,
 aucune exclusion doctor. Les nouvelles versions Expo changent le binaire :
 builds et reprise Maestro depuis le source fusionné nécessaires avant terrain.
+
+## Première tranche livrée et versions à installer
+
+PR [#243](https://github.com/malcomx2022/beninlink/pull/243) fusionnée ; source
+`541d2a4bf97140015f2e9e38fd0fb277d7f74b76`. Claude S149, D1–D16 et le contrat
+backend conservés. CI 38290592037 réussie sur c724d45 : tests d'apps 242/242,
+doctor 21/21 chacune, outillage 62 et contrôle PHP, Laravel 1 457 tests /
+52 038 assertions, répétition de déploiement réussie. CI main 38291866633
+réussie avec étapes SSH recette et VPS effectivement exécutées.
+
+Le nouveau parcours corrigé a d'abord été vérifié sur le binaire c1b34ff :
+38290756714, 7/7. Preuve `recette/lot-16/validation-reference.json` ; cette
+référence ne prouve pas les nouveaux paquets natifs.
+
+Builds EAS [38291983233](https://github.com/malcomx2022/beninlink/actions/runs/38291983233)
+réussis depuis le source fusionné, config canonique 361572a. Rapports fermés
+source/config/projet/fichiers/sha256 vérifiés et archivés :
+
+| App | Build FINISHED | APK à installer | Rapport |
+|---|---|---|---|
+| Marchand | c9d81960-cae5-45c3-8ad0-833ca4d1c363 | [Télécharger](https://expo.dev/artifacts/eas/zcWqOc-VF6kRHP1b8d0SUUCquXbpUXjk-92RkmQtBdk.apk) | `recette/lot-16/marchand-build.json` |
+| Livreur | da6298ae-cbf7-4e25-ade7-937ee798e6eb | [Télécharger](https://expo.dev/artifacts/eas/YjF_Yc5kZb1_nc7eXhKZxv_yvP-7wrJtBlb6zAUWi-Q.apk) | `recette/lot-16/livreur-build.json` |
+
+Les deux nouveaux binaires ont ensuite été rejoués sur main, avec écriture
+métier et captures désactivées. JUnit et URL testées vérifiés :
+
+| App | Run / tentative | Résultat | Fin (Africa/Lagos, 2026-10-12) |
+|---|---|---|---|
+| Marchand | 38294342839 / 1 | 7/7, dont inscription vide refusée | 20 h 01 min 55 s |
+| Livreur | 38294346471 / 1 | 4/4 | 20 h 01 min 32 s |
+
+Preuve `recette/lot-16/maestro-resultats.json`, distincte de la référence avant
+rebuild et des échecs initiaux. Aucun compte ni SMS créé par le parcours 07 ;
+le vrai écran/API vérifié ne soumet pas de requête lorsque le formulaire est vide.
+
+**Reste terrain** : installer ces versions et confirmer deux Android disponibles,
+puis inscription valide/SMS (M9), démarrage à froid, photo/signature, réseau
+mobile, paiements sandbox, GPS/push et cycle marchand → livreur → back-office.
+Les huit lignes R1–R8 restent `a_executer`, aucun résultat terrain inventé.
+Cette tranche automatisée est livrée ; le lot 16 complet reste ouvert.

@@ -93,7 +93,7 @@ Icônes Ionicons ; visuels d'app générés depuis `assets/source/generate.py`.
   `reportOutcome()` l'envoie en multipart sous `signatureImage`, le JSON du socle sinon.
 
 ## Commandes
-- Lot 16 : Expo .28/Router .26/Splash .10/Jest .6 et Location .21 alignés sur doctor ; React/RN/Reanimated/Worklets/Gesture conservés. npm ci, 242 tests, lint/typage locaux réussis ; CI, nouveau build et Maestro à consigner. Démarrage à froid et preuves terrain restent au plan du lot 16.
+- Lot 16 (PR #243) : correctifs Expo/Location alignés, React/RN/moteurs conservés, doctor 21/21. Build da6298ae depuis 541d2a4 FINISHED et Maestro 38294346471 4/4 dès le premier passage. Preuves `../docs/recette/lot-16/` ; démarrage sur téléphone et terrain restent au plan du lot 16.
 - Lot 15 : deux comptes READY ; Maestro livreur c1b34ff 4/4, 38231141645 tentative 2. Tentative 1 : 0/4 avant formulaire, NO_LOGIN_ERROR_VISIBLE, cause non établie. Contrôler le démarrage sur téléphone au lot 16 ; preuves `../docs/recette/lot-15/`, plan `../docs/LOT_16_RECETTE_TERRAIN.md`.
 - Lot 15, reprise Actions : cinq correctifs SDK 57 demandés par doctor (expo, constants, linking, notifications, router) ; locks actualisés ensemble. Aucun contrôle doctor exclu. Résultats et builds dans `../docs/LOT_15_BUILDS_RECETTE.md`.
 - Lot 15 : `../docs/LOT_15_BUILDS_RECETTE.md` ; préparer depuis main identifié sans recopier la configuration native ancienne, garder les locks et un projet EAS distinct du marchand. Builds et premières reprises faits ; parcours authentifiés et terrain restent ouverts.

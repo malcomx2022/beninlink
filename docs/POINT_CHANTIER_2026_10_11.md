@@ -38,7 +38,7 @@ Preuves actuelles distinctes des anciens refus ; plan du lot 16 prêt.
 | 13 | Formulaire boutique : lecture confirmée, routes, confirmation exclusive et écritures protégées (PR #233), inclus dans le build c1b34ff. | Recette boutique sur téléphone à consigner. |
 | 14 | Liste des boutiques corrigée ; PR #234 fusionnée, tests et déploiements SSH réussis, build c1b34ff disponible. | Recette boutique sur téléphone ouverte. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
 | 15 | PR #235/#237/#240 fusionnées ; deux builds c1b34ff vérifiés, comptes READY. Maestro récent 6/6 marchand et 4/4 livreur (tentative 2), preuves archivées. | **Partie automatisée validée** ; installation à attester, démarrage livreur à surveiller (tentative 1 bloquée, cause inconnue). Terrain au lot 16. |
-| 16 | Parcours d'inscription vide ajouté, refus sans fetch/OTP testé avec vrais modules ; défilement après erreurs. Correctifs SDK 57 demandés par doctor alignés, npm ci et tests locaux réussis. | CI, nouveaux builds et Android à consigner ; installation, inscription/SMS complète et huit cas terrain encore à observer. |
+| 16 | PR #243 fusionnée ; refus d'inscription vide, défilement après erreurs et correctifs SDK 57 validés. Deux nouveaux builds FINISHED sur 541d2a4, Maestro 7/7 marchand et 4/4 livreur, preuves archivées. | **Tranche automatisée livrée** ; installation, inscription/SMS complète, caméra/signature/GPS/push et huit cas terrain encore à observer. |
 
 ## Séquence restante proposée
 
@@ -55,13 +55,15 @@ terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
 
 ## Ce qui reste à valider
 
-- Installer et identifier les APK c1b34ff sur les deux Android disponibles :
-  marchand 9f802477-cbf9-444e-97f6-462b17856104, livreur
-  b0584860-fc26-430b-ab6d-0329339633d6. Leurs rapports de build et checksums
+- Installer et identifier les APK 541d2a4 sur les deux Android disponibles :
+  marchand c9d81960-cae5-45c3-8ad0-833ca4d1c363, livreur
+  da6298ae-cbf7-4e25-ade7-937ee798e6eb. Leurs rapports de build et checksums
   sont archivés ; leur installation sur les téléphones n'est pas attestée.
 - Contrôler le démarrage livreur à froid : première tentative 0/4 avant
   formulaire, seconde 4/4 sur le même APK. Cause non établie ; consigner et
-  diagnostiquer si le défaut réapparaît. Preuve `maestro-c1b34ff.json`.
+  diagnostiquer si le défaut réapparaît. Ancienne preuve `maestro-c1b34ff.json` ;
+  nouveau build 541d2a4 validé 4/4 dès sa première tentative, cause ancienne
+  toujours non établie.
 - Exécuter les huit lignes du suivi `lot-4-suivi.csv` et les parcours M/L/A/S
   sur les trois applications. Ces lignes restent à exécuter. L'inscription/
   SMS, caméra/signature, réseau mobile, paiements sandbox, push et GPS

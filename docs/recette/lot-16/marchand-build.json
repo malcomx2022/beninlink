@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "app": "mobile",
+  "sourceSha": "541d2a4bf97140015f2e9e38fd0fb277d7f74b76",
+  "configSha": "361572a5c19be2a651c26de0a2a0195178787308",
+  "projectId": "dec3eeea-1ea8-4e8d-8eb0-09d2a8603d5c",
+  "owner": "ulrichseglas-team",
+  "appIdentifier": "app.beninlink.marchand",
+  "buildId": "c9d81960-cae5-45c3-8ad0-833ca4d1c363",
+  "status": "FINISHED",
+  "completedAt": "2026-10-12T18:50:22.303Z",
+  "buildPage": "https://expo.dev/accounts/ulrichseglas-team/projects/beninlink-marchand/builds/c9d81960-cae5-45c3-8ad0-833ca4d1c363",
+  "apkUrl": "https://expo.dev/artifacts/eas/zcWqOc-VF6kRHP1b8d0SUUCquXbpUXjk-92RkmQtBdk.apk",
+  "apkSha256": "39518dd5137918a342d3a016cf6d13a1836ad7ede34682371b6da0d587bd3cc5",
+  "apkBytes": 99858125,
+  "files": {
+    "app.json": "7a5b9878fea10c5a2cd45b2bf779cbbd3785ed69d77216f7f37f0a11376cd470",
+    "eas.json": "25dc2fb853677878e4e00b2eb91f5fab144e008b50da87b3c8a1011d334390d3",
+    "package.json": "5ec6ee5ef5f9cd705254a160636e4559ac797e1648f14fea218eb6429c5fe9b9",
+    "package-lock.json": "5ddc456c41695c1c019abcfa1e9e5d250556b58119e071e40d44bced7b46f8b6"
+  }
+}

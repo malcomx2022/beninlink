@@ -10192,3 +10192,11 @@ locaux vérifiés, moteurs React/RN/Reanimated/Worklets/Gesture conservés.
 Premier Android du parcours 07 : aide globale non trouvée après apparition
 des erreurs ; défilement ajouté avant assertion. Nouveau binaire et reprise
 requise pour les correctifs SDK ; aucune route ni logique backend modifiée.
+
+Première tranche du lot 16 livrée en PR #243 : CI 38290592037 verte, doctor
+21/21/app, 242/242 tests d'apps et Laravel 1457/52038. Source fusionnée
+541d2a4, deux nouveaux builds FINISHED (38291983233) puis Maestro
+38294342839 7/7 marchand et 38294346471 4/4 livreur. Rapports et JUnit résumés
+dans `docs/recette/lot-16/`, référence c1b34ff distincte. Inscription vide
+refusée localement sans fetch/OTP ; inscription valide/SMS et huit cas terrain
+non exécutés ici. Claude S149 et D1–D16 conservés.
