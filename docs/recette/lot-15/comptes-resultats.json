@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-10-12",
+  "run": {
+    "id": 38224560693,
+    "attempt": 1,
+    "workflowSourceSha": "7ad6c193b126bfbe4c5993b9f2b95a0b0d5eab7c",
+    "startedAt": "2026-10-12T08:36:09Z",
+    "completedAt": "2026-10-12T08:36:22Z",
+    "conclusion": "failure",
+    "mode": "read-only",
+    "artifactId": 11735518982,
+    "artifactDigest": "sha256:f7926d8cca024bb603d6cdca60f0ccd6f2fcaf70c431bd927fa6956782924ffb"
+  },
+  "result": {
+    "schemaVersion": 1,
+    "apps": {
+      "mobile": "INVALID_CREDENTIALS",
+      "mobile-livreur": "INVALID_CREDENTIALS"
+    }
+  }
+}

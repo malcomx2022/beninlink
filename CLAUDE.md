@@ -56,7 +56,7 @@ Le module **FedaPay** vit **entièrement dans `web/`**. Les apps ouvrent seuleme
 l'`payment_url` renvoyée par le backend ; elles n'accèdent jamais aux clés.
 
 ## Travailler avec Claude Code
-- Contrôle des comptes de recette (lot 15) : workflow manuel `recette-comptes.yml`, `ci/recette-comptes.php` ; guard Laravel `validate` sans session/jeton, rôle/statut après mot de passe valide, APP_URL recette exigé. Codes seuls ; exécution serveur à consigner avant toute conclusion sur les comptes.
+- Contrôle des comptes de recette (lot 15, PR #240) : run 38224560693 sur 7ad6c19, après accord explicite pour le transfert SSH des deux paires MAESTRO ; Laravel `validate` refuse les deux avec INVALID_CREDENTIALS. Rôle/statut non consultés, aucune session/jeton créé. Preuve `docs/recette/lot-15/comptes-resultats.json` ; vérifier les paires et secrets avant reprise Maestro. Claude S149 inchangé.
 - Versions de recette (lot 15, 2026-10-11) : `docs/LOT_15_BUILDS_RECETTE.md` et `ci/recette-builds.mjs` ; PR #235/#237 fusionnées ; accès Actions rétabli, correctifs SDK 57 validés (doctor 21/21/app) ; deux builds FINISHED sur c1b34ff (rapports archivés), comptes Maestro users.unique_id confirmés ; Maestro 1/6 marchand et 1/4 livreur (connexion bloque), CREDENTIALS_REJECTED dans les deux (preuve archivée), diagnostic ADB borné ; lot ouvert, installation/terrain à attester.
 - Point du chantier au 2026-10-11 : `docs/POINT_CHANTIER_2026_10_11.md` ; lots livrés, versions APK et quatre étapes de clôture proposées, recette non acquise.
 - Liste des boutiques (lot 14, 2026-10-11) : `docs/LOT_14_LISTE_BOUTIQUES.md` ; chargement distinct du vide, reprise GET et réponses anciennes ignorées après retour du formulaire.
