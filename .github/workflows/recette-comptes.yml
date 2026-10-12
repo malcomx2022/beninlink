@@ -1,0 +1,63 @@
+name: Contrôle des comptes de recette
+
+# Lecture seule, mêmes bindings que déploiement recette et Maestro. Aucun compte
+# arbitraire en entrée, aucun déploiement ni session/jeton créé par ce contrôle.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controle:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: deploiement-recette
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Préparer les deux paires déclarées
+        env:
+          RECETTE_SSH_HOST: ${{ secrets.RECETTE_SSH_HOST }}
+          RECETTE_SSH_USER: ${{ secrets.RECETTE_SSH_USER }}
+          RECETTE_SSH_KEY: ${{ secrets.RECETTE_SSH_KEY }}
+          MAESTRO_MARCHAND_IDENTIFIANT: ${{ secrets.MAESTRO_MARCHAND_IDENTIFIANT }}
+          MAESTRO_MARCHAND_MOT_DE_PASSE: ${{ secrets.MAESTRO_MARCHAND_MOT_DE_PASSE }}
+          MAESTRO_LIVREUR_IDENTIFIANT: ${{ secrets.MAESTRO_LIVREUR_IDENTIFIANT }}
+          MAESTRO_LIVREUR_MOT_DE_PASSE: ${{ secrets.MAESTRO_LIVREUR_MOT_DE_PASSE }}
+        run: node ci/recette-comptes.mjs prepare
+      - name: Validation Laravel en lecture seule
+        id: serveur
+        uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_PATH: ${{ secrets.RECETTE_DEPLOY_PATH || '/var/www/beninlink-recette' }}
+        with:
+          host: ${{ secrets.RECETTE_SSH_HOST }}
+          username: ${{ secrets.RECETTE_SSH_USER }}
+          key: ${{ secrets.RECETTE_SSH_KEY }}
+          port: ${{ secrets.RECETTE_SSH_PORT || secrets.SSH_PORT || 22 }}
+          version: '1.8.4'
+          debug: false
+          capture_stdout: true
+          command_timeout: 2m
+          envs: RECETTE_ACTORS,RECETTE_PHP,DEPLOY_PATH
+          script: |
+            set -eu
+            cd "$DEPLOY_PATH/web"
+            php -r "$(printf '%s' "$RECETTE_PHP" | base64 -d)" 2>/dev/null
+      - name: Publier uniquement les codes
+        env:
+          RECETTE_STDOUT: ${{ steps.serveur.outputs.stdout }}
+        run: node ci/recette-comptes.mjs collect "$RUNNER_TEMP/recette-comptes.json"
+      - name: Rapport sans identifiant
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recette-comptes
+          path: ${{ runner.temp }}/recette-comptes.json
+          if-no-files-found: ignore

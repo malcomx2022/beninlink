@@ -10143,3 +10143,14 @@ Les nouveaux APK c1b34ff ne sont pas encore testés manuellement par le porteur.
 Collecte ADB optionnelle bornée à 20/10/5 s ; refus et écritures bloquées
 conservés. Aucun compte activé ou mot de passe modifié pour obtenir du vert.
 Lots 15–18 restent ouverts côté validation ; architecture et D1–D16 conservées.
+
+## Contrôle des comptes de recette préparé — 2026-10-12
+
+Main `4f2801f`, Claude S149. Hors surface HTTP : `ci/recette-comptes.php`
+charge le Laravel déployé via le SDK SSH existant, exige APP_URL recette et
+appelle le guard normal `validate` pour les deux paires MAESTRO déclarées.
+Rôle (`UserType`) et statut (`Status`) uniquement après validation du mot de
+passe ; ni session/jeton, ni activation, ni lecture d'un autre compte. Les
+contrôleurs continuent à renvoyer leur refus public uniforme S142/S145.
+Rapport fermé avec codes seuls ; résultat distant encore à consigner. Aucun
+changement de route, modèle, migration ou contrat API.

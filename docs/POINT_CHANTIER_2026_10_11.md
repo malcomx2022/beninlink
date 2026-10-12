@@ -12,6 +12,8 @@ déploiements SSH recette/VPS ont réussi (run 38148385659).
 Actualisation du 2026-10-12 : main `450baad`, toujours dernière session
 Claude S149. Les deux diagnostics de connexion sont terminés et archivés ;
 les tests manuels des nouveaux APK n'ont pas encore été effectués par le porteur.
+Après PR #239 (main `4f2801f`), contrôle des deux paires de test préparé via le
+guard Laravel de recette en lecture seule ; résultat distant encore à consigner.
 
 ## Lots réalisés et validation encore ouverte
 
