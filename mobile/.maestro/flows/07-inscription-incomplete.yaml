@@ -1,0 +1,37 @@
+# Lot 16 — refus local d'une inscription vide : aucun champ n'est saisi.
+# La garde de signup.tsx arrête avant signUp ; aucun compte ni SMS créé.
+# Le test d'intégration SignUpReadOnlyScreen exerce les vrais modules API et
+# vérifie qu'aucun fetch ne part. Le parcours ne prouve pas la réception du SMS.
+appId: app.beninlink.marchand
+tags:
+  - lecture
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: allow
+- extendedWaitUntil:
+    visible:
+      id: login-identifiant
+    timeout: 20000
+- tapOn: "Pas encore de compte.*S'inscrire"
+- extendedWaitUntil:
+    visible: "Créer un compte PME"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Créer mon compte"
+    direction: DOWN
+- tapOn: "Créer mon compte"
+- scrollUntilVisible:
+    element:
+      text: "Veuillez corriger les champs indiqués avant de continuer."
+    direction: DOWN
+- assertVisible: "Veuillez corriger les champs indiqués avant de continuer."
+- assertVisible: "Créer un compte PME"
+- assertNotVisible: "Code de vérification"
+- scrollUntilVisible:
+    element:
+      text: "Ce champ est obligatoire."
+    direction: UP
+- assertVisible: "Ce champ est obligatoire."

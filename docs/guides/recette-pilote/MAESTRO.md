@@ -10,7 +10,7 @@
 
 | App | Parcours `lecture` (par défaut) | Parcours `ecriture` (sur demande) |
 |---|---|---|
-| `mobile/.maestro/` (`app.beninlink.marchand`) | 01 connexion refusée · 02 tableau de bord · 03 colis (onglets, fiche) · 04 portefeuille (sans payer) · 05 relevés · 06 déconnexion | 10 créer un colis « Client Maestro » |
+| `mobile/.maestro/` (`app.beninlink.marchand`) | 01 connexion refusée · 02 tableau de bord · 03 colis (onglets, fiche) · 04 portefeuille (sans payer) · 05 relevés · 06 déconnexion · 07 inscription incomplète (refus local, formulaire vide) | 10 créer un colis « Client Maestro » |
 | `mobile-livreur/.maestro/` (`app.beninlink.livreur`) | 01 connexion refusée · 02 courses (fiche, écran de statut, **sans enregistrer**) · 03 gains · 04 profil et déconnexion | 10 livrer la première course en cours (sans photo ni signature) |
 
 - `subflows/connexion.yaml` ouvre l'app données effacées, permissions accordées, et se
@@ -25,6 +25,13 @@
   parcours en silence.
 
 ## Pré-requis des comptes de recette
+
+Lot 16 : le parcours 07 démarre avec données d'app effacées, ne saisit rien et
+vérifie l'aide à la correction sans navigation vers le code SMS. La garde de
+`signup.tsx` est exercée avec ses vrais modules API par `SignUpReadOnlyScreen` :
+aucun fetch ne part. Le filet S149 interdit remplissage, scripts et sous-flux
+dans ce parcours de lecture. La réception et la validation du SMS, ainsi que
+l'inscription complète M9, restent des essais terrain.
 
 - **Connexion des deux apps** : `MAESTRO_*_IDENTIFIANT` doit contenir
   `users.unique_id`, l'identifiant marchand ou livreur prévu par son contrat,

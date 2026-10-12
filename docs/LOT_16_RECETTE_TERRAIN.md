@@ -92,3 +92,61 @@ réécriture des anciennes factures ou sommes (D8/D9/D15).
 Au 2026-10-12 : **plan prêt, recette terrain non exécutée dans cette session**.
 Les derniers passages automatisés `c1b34ff` sont verts ; l'installation de ces
 versions sur les deux appareils et leur disponibilité restent à confirmer.
+
+## Première tranche automatisable — inscription incomplète
+
+Plan du 2026-10-12, avant modification :
+
+1. Ajouter un parcours Maestro de lecture qui ouvre l'inscription, conserve
+   tous les champs vides et soumet le formulaire. Vérifier l'aide à la correction,
+   une erreur de champ et le maintien sur l'inscription, sans navigation OTP.
+2. Vérifier avec le vrai écran et ses modules API que ce cas n'appelle pas fetch
+   et ne navigue pas vers le code SMS. Seuls transport et adaptateurs natifs
+   seront remplacés en Jest, suivant S146 ; ne pas simuler signUp.
+3. Garder les libellés et sélecteurs de S149 alignés ; ouvrir la PR et vérifier
+   la CI ainsi que le passage Android sur la branche avant fusion.
+4. Rejouer les parcours marchand sur l'APK c1b34ff déjà identifié, avec écriture
+   métier et captures désactivées. Fusionner après ces vérifications puis
+   consigner ce contrôle partiel de M9 sans cocher inscription valide/SMS ni
+   aucun cas R1–R8 terrain.
+
+Préparation réalisée : nouveau parcours `07-inscription-incomplete.yaml` et
+test `SignUpReadOnlyScreen` avec les vrais modules auth/client. Le filet S149
+vérifie un lancement avec données effacées et interdit toute saisie/script/
+sous-flux dans ce parcours. Aucun code applicatif, endpoint ou dépendance
+modifié ; l'APK c1b34ff contient déjà la garde exercée. Vérification locale
+ciblée du refus et des sélecteurs réussie ; CI et passage Android à consigner.
+
+## Ajustement nécessaire après le contrôle CI
+
+CI 38288836681 : tests d'apps 242/242 réussis, mais doctor 20/21 dans les
+deux apps. Nouvelles versions correctives recommandées : expo 57.0.28,
+router 57.0.26, splash-screen 57.0.10, jest-expo 57.0.6 ; location 57.0.21
+pour le livreur. Aucun contrôle doctor ne sera exclu.
+
+Plan avant cet ajustement :
+
+1. Aligner uniquement ces paquets et leurs dépendances nécessaires dans les
+   deux manifests/locks ; conserver les versions React/React Native et les
+   dépendances natives majeures existantes.
+2. Installer depuis les locks puis vérifier typage, lint, tests et doctor ;
+   CI sur la version finale de la PR avant fusion.
+3. Rebuilder les deux projets EAS existants depuis le SHA fusionné, profil
+   recette/preview, sans remplacer projets ou keystores ; collecter les
+   rapports de source/config/build et checksum par l'outillage du lot 15.
+4. Rejouer Maestro sur ces nouveaux APK, écriture/captures désactivées ;
+   distinguer la vérification préalable du nouveau parcours sur c1b34ff des
+   résultats après mise à jour native. Conserver l'installation/terrain en attente.
+
+Premier passage du nouveau parcours sur c1b34ff (38288846882) : les six
+parcours existants passent ; 07 échoue à trouver l'aide globale après ajout
+des erreurs. Le parcours défile désormais vers cette aide après soumission,
+car l'ajout des erreurs allonge le formulaire. Ce changement de parcours
+n'altère pas le formulaire ni sa garde ; reprise Android à consigner.
+
+Correctifs appliqués aux manifests/locks, dépendances indirectes nécessaires
+conservées. React 19.2.3, React Native 0.86.3, Reanimated 4.5.3, Worklets 0.10.4
+et Gesture Handler 3.2.1 inchangés. npm ci depuis chaque lock réussi ; tests
+locaux 242/242, lint et typage réussis dans les deux apps. Aucun repli de clé,
+aucune exclusion doctor. Les nouvelles versions Expo changent le binaire :
+builds et reprise Maestro depuis le source fusionné nécessaires avant terrain.

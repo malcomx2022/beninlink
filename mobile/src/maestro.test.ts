@@ -154,6 +154,16 @@ describe('parcours Maestro de l’app marchand', () => {
     expect(fautifs).toEqual([]);
   });
 
+  it('le refus d’inscription de lecture garde un formulaire neuf et ne peut pas le remplir', () => {
+    const p = parcoursPrincipaux.find((x) => x.nom === path.join('flows', '07-inscription-incomplete.yaml'));
+    expect(p).toBeDefined();
+    expect(etiquettes(p!.entete)).toEqual(['lecture']);
+    expect(p!.lignes.some((l) => l.cle === 'clearState' && l.valeur === 'true')).toBe(true);
+    const remplissage = new Set(['inputText', 'pasteText', 'setClipboard', 'runScript', 'evalScript', 'runFlow', 'openLink']);
+    expect(p!.lignes.filter((l) => remplissage.has(l.cle))).toEqual([]);
+    expect(p!.lignes.some((l) => l.cle === 'assertVisible' && l.valeur === fr.auth.signupCorrectionHint)).toBe(true);
+  });
+
   it('chaque sélecteur de texte correspond à un libellé de fr.ts', () => {
     const orphelins: string[] = [];
     let verifies = 0;
