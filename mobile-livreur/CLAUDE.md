@@ -93,9 +93,9 @@ Icônes Ionicons ; visuels d'app générés depuis `assets/source/generate.py`.
   `reportOutcome()` l'envoie en multipart sous `signatureImage`, le JSON du socle sinon.
 
 ## Commandes
-- Lot 15 : deux APK FINISHED sur c1b34ff ; Maestro récent : CREDENTIALS_REJECTED avant l'écran connecté, essai manuel à faire. Diagnostic login-erreur par `ci/maestro.sh` : codes seuls, jamais XML/UI/valeurs de compte publiés. Voir les rapports dans `../docs/recette/lot-15/`.
+- Lot 15 : deux APK FINISHED sur c1b34ff ; Maestro : CREDENTIALS_REJECTED avant l'écran connecté, essai manuel à faire. Diagnostic UI `ci/maestro.sh` et contrôle serveur manuel `recette-comptes.yml` : codes seuls, aucun compte modifié ; exécution serveur à consigner. Voir `../docs/recette/lot-15/`.
 - Lot 15, reprise Actions : cinq correctifs SDK 57 demandés par doctor (expo, constants, linking, notifications, router) ; locks actualisés ensemble. Aucun contrôle doctor exclu. Résultats et builds dans `../docs/LOT_15_BUILDS_RECETTE.md`.
-- Lot 15 : `../docs/LOT_15_BUILDS_RECETTE.md` ; préparer depuis main identifié sans recopier la configuration native ancienne, garder les locks et un projet EAS distinct du marchand. Les builds et parcours Android restent à exécuter.
+- Lot 15 : `../docs/LOT_15_BUILDS_RECETTE.md` ; préparer depuis main identifié sans recopier la configuration native ancienne, garder les locks et un projet EAS distinct du marchand. Builds et premières reprises faits ; parcours authentifiés et terrain restent ouverts.
 - Lot 8 : changement d'issue = signature remise à zéro ; formulaire figé pendant capture/envoi ; capture manquante réessayable sans déclaration. Signature facultative conservée. Voir `../docs/LOT_8_PREUVES_LIVRAISON.md`.
 - Lot 7 : actualisation distincte de la restauration, panne réseau propagée sans effacer le compte ; 401 déconnectant et réponse tardive ignorée si le jeton a changé. Voir `../docs/LOT_7_SESSION_RESEAU.md`.
 - `npm install` · `npx expo start` · `npm run typecheck` · `npx expo lint` · `npm test`

@@ -298,3 +298,44 @@ Actualisation du 2026-10-12 : main et mémoire Claude relus, toujours S149 ;
 D1–D16 inchangées. Lot 15 ouvert sur les connexions authentifiées et essais
 manuels. Les lots 16 (R1–R8), 17 (contrôle métier/visuel) et 18 (pilote/dossier)
 restent les trois étapes proposées après stabilisation de cette connexion.
+
+## Plan du contrôle serveur des comptes — 2026-10-12
+
+1. Utiliser uniquement les bindings SSH de recette déjà employés au déploiement
+   et les deux paires MAESTRO du dépôt ; lancement manuel sur main seulement.
+2. Charger Laravel déployé et refuser un APP_URL hors recette. Valider les paires
+   avec le guard Laravel normal, puis lire rôle/statut uniquement après validation.
+   Ne modifier aucun compte, ne créer aucun jeton, ne chercher aucun autre identifiant.
+3. Transmettre les données au SDK SSH comme données protégées du shell ; publier
+   seulement les codes INVALID_CREDENTIALS, ROLE_MISMATCH, ACCOUNT_INACTIVE,
+   READY ou UNAVAILABLE. Aucun mot de passe, UID, hash ou sortie brute archivé.
+4. Tester la protection de la transmission et les états du guard ; CI, PR/fusion,
+   puis exécution sur recette pour comparer aux refus Android déjà observés.
+
+### Contrôle préparé
+
+Le workflow `recette-comptes.yml` est manuel et réservé à main ; il partage
+la sérialisation du déploiement recette et utilise ses bindings SSH existants.
+Le SDK SSH normal (drone-ssh 1.8.4, debug désactivé) protège ses valeurs par
+apostrophes shell. Les représentations JSON/shell des deux paires sont masquées
+en plus des secrets Actions ; seule la source PHP de confiance est encodée pour
+le transport. La collecte refuse tout champ supplémentaire ou acteur libre.
+
+Le Laravel déjà déployé doit déclarer `https://recette.beninlink.app` comme
+APP_URL. `Auth::guard()->validate` vérifie chaque paire `unique_id/password`,
+sans `attempt`, connexion, jeton, réinitialisation ou activation. Le rôle et le
+statut ne sont consultés qu'après un mot de passe validé. Le rapport fermé
+`recette-comptes.json` ne contient que version de schéma, labels d'apps et codes :
+
+| Code | Portée du constat |
+|---|---|
+| INVALID_CREDENTIALS | Paire déclarée refusée, sans distinguer l'existence du compte. |
+| ROLE_MISMATCH | Mot de passe validé ; type incompatible avec l'app. |
+| ACCOUNT_INACTIVE | Paire et type validés ; statut non actif. |
+| READY | Paire, type et statut validés par ce Laravel ; ne prouve pas le parcours Android. |
+| UNAVAILABLE | Contrôle impossible ou contexte hors recette ; aucune conclusion sur le compte. |
+
+Vérification locale : Node (transmission réelle par shell, données spéciales,
+rapport fermé) et PHP 8.3 dans un conteneur sans réseau/écriture (ordre de
+validation, rôles/statut, erreurs absorbées). Aucun fichier de l'API ou des apps
+modifié ; aucun nouveau build nécessaire. Exécution distante encore à consigner.

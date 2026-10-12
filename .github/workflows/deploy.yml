@@ -28,6 +28,12 @@ jobs:
           node-version: '20'
       - name: Protections des parcours de recette
         run: node --test ci/tests/*.test.mjs
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Protection du contrôle Laravel de recette
+        run: php ci/tests/recette-comptes.php
 
   tests:
     name: Suite de tests
