@@ -31,10 +31,10 @@ if [[ "$read_status" != 0 ]]; then
   private_dir=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/beninlink-login.XXXXXX") || exit "$read_status"
   remote_xml="/sdcard/beninlink-login-$$.xml"
   if command -v adb >/dev/null 2>&1; then
-    if adb shell uiautomator dump "$remote_xml" >/dev/null 2>&1; then
-      adb pull "$remote_xml" "$private_dir/ui.xml" >/dev/null 2>&1 || true
+    if timeout --kill-after=2s 20s adb shell uiautomator dump "$remote_xml" >/dev/null 2>&1; then
+      timeout --kill-after=2s 10s adb pull "$remote_xml" "$private_dir/ui.xml" >/dev/null 2>&1 || true
     fi
-    adb shell rm -f "$remote_xml" >/dev/null 2>&1 || true
+    timeout --kill-after=2s 5s adb shell rm -f "$remote_xml" >/dev/null 2>&1 || true
   fi
   python3 "$(dirname "$0")/maestro-login-diagnostic.py" "$app" "$private_dir/ui.xml" \
     "$reports/connexion-diagnostic.json" || true

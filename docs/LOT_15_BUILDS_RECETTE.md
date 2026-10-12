@@ -268,3 +268,33 @@ mot de passe/identifiant/rôle/statut, sans distinguer l'existence d'un compte.
 22 cas de parsing/classification et deux cas ADB/orchestration supplémentaires
 exécutés ; 58 cas d'outillage au total. Typage/lint/tests des apps inchangés,
 aucun nouveau rebuild requis : seuls les outils du runner évoluent.
+
+## Observation du diagnostic après PR #238
+
+CI de PR #238 réussie (38170795168) : 58 tests d'outillage, apps/doctor,
+1 457 tests Laravel / 52 038 assertions et répétition de déploiement. Fusion
+`450baadc50857ca591dae3d6d4493cd9bc6120ee`, sans changement des APK c1b34ff.
+
+Reprises avec diagnostics terminées : marchand 38171572905, **tentative 2**,
+**1/6** (2026-10-12, 00 h 06–00 h 12 Africa/Lagos) ; livreur 38171578407,
+tentative 1, **1/4** (2026-10-11). Les deux donnent **CREDENTIALS_REJECTED**
+sur l'état final. Preuve minimale : [maestro-resultats.json](recette/lot-15/maestro-resultats.json).
+Le message du serveur refuse l'identification ; il ne permet pas de choisir
+entre identifiant, mot de passe, rôle ou statut. Aucun écran métier authentifié
+validé dans les deux apps ; une correction d'app n'est pas déduite de ce refus.
+
+Le porteur indique ne pas encore avoir testé manuellement ces nouveaux APK.
+Cette comparaison reste requise pour isoler compte/secret de test et saisie
+Maestro. Aucun changement de mot de passe, rôle ou statut forcé.
+
+Les commandes ADB du diagnostic optionnel sont désormais bornées (20 s pour
+le dump, 10 s pour le transfert, 5 s pour le nettoyage, kill après 2 s). Une
+indisponibilité produit UI_UNREADABLE et conserve l'échec initial. Cette borne
+ne corrige pas la durée du parcours marchand : la tentative 1 rapporte
+8 min 28 s dans 01-connexion-refusee, puis un diagnostic rendu en 4 s. La
+borne protège seulement la collecte optionnelle contre un ADB indisponible.
+
+Actualisation du 2026-10-12 : main et mémoire Claude relus, toujours S149 ;
+D1–D16 inchangées. Lot 15 ouvert sur les connexions authentifiées et essais
+manuels. Les lots 16 (R1–R8), 17 (contrôle métier/visuel) et 18 (pilote/dossier)
+restent les trois étapes proposées après stabilisation de cette connexion.

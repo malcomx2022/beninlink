@@ -84,7 +84,7 @@ Vert `#12503A` · Ocre `#E0A63C` · rouge = incident. Sora (titres/chiffres) + D
   `eas credentials` ; en Expo Go, seul l'appareil physique reçoit.
 
 ## Commandes
-- Lot 15 : deux APK FINISHED sur c1b34ff ; Maestro récent bloque avant l'écran connecté. Diagnostic login-erreur par `ci/maestro.sh` : codes seuls, jamais XML/UI/valeurs de compte publiés. Voir les rapports dans `../docs/recette/lot-15/`.
+- Lot 15 : deux APK FINISHED sur c1b34ff ; Maestro récent : CREDENTIALS_REJECTED avant l'écran connecté, essai manuel à faire. Diagnostic login-erreur par `ci/maestro.sh` : codes seuls, jamais XML/UI/valeurs de compte publiés. Voir les rapports dans `../docs/recette/lot-15/`.
 - Lot 15, reprise Actions : cinq correctifs SDK 57 demandés par doctor (expo, constants, linking, notifications, router) ; locks actualisés ensemble. Aucun contrôle doctor exclu. Résultats et builds dans `../docs/LOT_15_BUILDS_RECETTE.md`.
 - `npm install` · `npx expo start` · `npx expo lint`
 - **`npx expo-doctor` avant tout build** : il attrape les erreurs de configuration qui,

@@ -9,6 +9,10 @@ Actualisation au lancement du lot 15 : main `d0c807a5192230adf02ebfdbbba4f49a6c9
 (PR #234), sans nouvelle session Claude. Le lot 14 est fusionné et ses
 déploiements SSH recette/VPS ont réussi (run 38148385659).
 
+Actualisation du 2026-10-12 : main `450baad`, toujours dernière session
+Claude S149. Les deux diagnostics de connexion sont terminés et archivés ;
+les tests manuels des nouveaux APK n'ont pas encore été effectués par le porteur.
+
 ## Lots réalisés et validation encore ouverte
 
 | Lots | État du code / des livrables | Ce qui reste à valider |
@@ -22,7 +26,7 @@ déploiements SSH recette/VPS ont réussi (run 38148385659).
 | 12 | Orchestration Maestro S149, prérequis et collecte corrigés (PR #231) ; identification APK consignée (PR #232). | Authentification des parcours non validée : compte mal identifié lors du dernier passage. |
 | 13 | Formulaire boutique : lecture confirmée, routes, confirmation exclusive et écritures protégées (PR #233). | Nouveau build et recette boutique. |
 | 14 | Liste des boutiques corrigée ; PR #234 fusionnée, 240/242 tests mobiles et 1 457 tests Laravel réussis, déploiements SSH réussis. | Rebuild et recette boutique ouverts. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
-| 15 | PR #235/#237 fusionnées ; accès Actions rétabli, correctifs Expo validés par doctor 21/21/app et CI ; deux builds FINISHED sur c1b34ff (run 38168030936), rapports et checksums archivés. | **Ouvert** : Maestro 1/6 marchand et 1/4 livreur, attente de l'écran connecté ; users.unique_id confirmés, message à diagnostiquer ; installation/terrain à attester. Voir `LOT_15_BUILDS_RECETTE.md`. |
+| 15 | PR #235/#237 fusionnées ; accès Actions rétabli, correctifs Expo validés par doctor 21/21/app et CI ; deux builds FINISHED sur c1b34ff (run 38168030936), rapports et checksums archivés. | **Ouvert** : Maestro 1/6 marchand et 1/4 livreur, CREDENTIALS_REJECTED pour les deux ; users.unique_id confirmés, connexion manuelle/comptes à vérifier ; installation/terrain à attester. Voir `LOT_15_BUILDS_RECETTE.md`. |
 
 ## Séquence restante proposée
 
@@ -52,10 +56,12 @@ terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
   20/21 arrête avant EAS sur cinq versions de paquets SDK 57. Alignement ciblé
   fusionné en PR #237 après CI réussie et doctor 21/21 par app. Relance
   38168030936 sur `c1b34ff` : deux builds FINISHED et collectes réussis.
-  Rapports minimaux dans `docs/recette/lot-15/`. Maestro en cours sur les deux
+  Rapports minimaux dans `docs/recette/lot-15/`. Maestro terminé sur les deux
   APK : 1/6 marchand et 1/4 livreur, seuls les refus de connexion passent.
   Aucun parcours authentifié réussi ; classification du message login-erreur
-  ajoutée pour isoler la cause, sans publier la hiérarchie ni champs saisis.
+  CREDENTIALS_REJECTED dans les deux : le serveur refuse l'identification,
+  sans distinguer identifiant, mot de passe, rôle ou statut. Preuves dans
+  `docs/recette/lot-15/maestro-resultats.json`, sans hiérarchie ni champs saisis.
 
 - Nouveaux APK identifiés depuis `c1b34ff` : marchand
   `9f802477-cbf9-444e-97f6-462b17856104`, livreur
@@ -68,7 +74,7 @@ terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
   cinq arrêtés avant le tableau de bord. Les captures montrent une adresse
   e-mail à la place de l'identifiant marchand. La correction du secret GitHub
   est désormais confirmée pour les deux comptes : users.unique_id. Leur
-  authentification reste à rejouer. Ce résultat ne prouve pas une panne avec
+  authentification reste non validée : les reprises récentes sont refusées. Ce résultat ne prouve pas une panne avec
   le bon identifiant. L'artefact contenant une donnée personnelle a été retiré.
   Les captures sont désormais désactivées par défaut ; si activées, elles
   exigent des comptes et données visibles fictifs.
