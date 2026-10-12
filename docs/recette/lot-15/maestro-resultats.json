@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-10-12",
+  "runs": [
+    {
+      "app": "mobile",
+      "runId": 38171572905,
+      "runAttempt": 2,
+      "startedAt": "2026-10-11T23:06:15Z",
+      "workflowSha": "450baadc50857ca591dae3d6d4493cd9bc6120ee",
+      "apkSourceSha": "c1b34ff85bfed39137f5d5a736cde64786729ce5",
+      "passed": 1,
+      "total": 6,
+      "finalLoginDiagnostic": "CREDENTIALS_REJECTED",
+      "flows": [
+        {
+          "flow": "06-deconnexion",
+          "status": "failed"
+        },
+        {
+          "flow": "05-releves",
+          "status": "failed"
+        },
+        {
+          "flow": "01-connexion-refusee",
+          "status": "passed"
+        },
+        {
+          "flow": "03-colis",
+          "status": "failed"
+        },
+        {
+          "flow": "02-tableau-de-bord",
+          "status": "failed"
+        },
+        {
+          "flow": "04-portefeuille",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "app": "mobile-livreur",
+      "runId": 38171578407,
+      "runAttempt": 1,
+      "startedAt": "2026-10-11T20:17:28Z",
+      "workflowSha": "450baadc50857ca591dae3d6d4493cd9bc6120ee",
+      "apkSourceSha": "c1b34ff85bfed39137f5d5a736cde64786729ce5",
+      "passed": 1,
+      "total": 4,
+      "finalLoginDiagnostic": "CREDENTIALS_REJECTED",
+      "flows": [
+        {
+          "flow": "02-courses",
+          "status": "failed"
+        },
+        {
+          "flow": "01-connexion-refusee",
+          "status": "passed"
+        },
+        {
+          "flow": "03-gains",
+          "status": "failed"
+        },
+        {
+          "flow": "04-profil-deconnexion",
+          "status": "failed"
+        }
+      ]
+    }
+  ]
+}
