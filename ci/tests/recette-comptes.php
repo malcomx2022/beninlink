@@ -47,4 +47,22 @@ putenv('RECETTE_ACTORS='.json_encode($pairs));
 ob_start();
 check(recetteControle() === ['mobile' => 'UNAVAILABLE', 'mobile-livreur' => 'UNAVAILABLE']);
 check(ob_get_clean() === '');
+// Un bootstrap qui s'arrête sans lever d'exception ne publie pas sa sortie.
+$dir = sys_get_temp_dir().'/recette-comptes-'.bin2hex(random_bytes(8));
+mkdir($dir.'/vendor', 0700, true);
+try {
+    file_put_contents($dir.'/vendor/autoload.php', '<?php echo "sortie-privee-factice"; exit(0);');
+    $process = proc_open([PHP_BINARY, __DIR__.'/../recette-comptes.php'], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $dir);
+    check(is_resource($process));
+    fclose($pipes[0]);
+    $output = stream_get_contents($pipes[1]);
+    fclose($pipes[1]);
+    stream_get_contents($pipes[2]);
+    fclose($pipes[2]);
+    check(proc_close($process) === 0 && $output === '');
+} finally {
+    unlink($dir.'/vendor/autoload.php');
+    rmdir($dir.'/vendor');
+    rmdir($dir);
+}
 fwrite(STDOUT, "Contrôle comptes : validation, rôles, statut, refus et confidentialité vérifiés.\n");

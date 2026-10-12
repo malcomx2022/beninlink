@@ -336,6 +336,6 @@ statut ne sont consultés qu'après un mot de passe validé. Le rapport fermé
 | UNAVAILABLE | Contrôle impossible ou contexte hors recette ; aucune conclusion sur le compte. |
 
 Vérification locale : Node (transmission réelle par shell, données spéciales,
-rapport fermé) et PHP 8.3 dans un conteneur sans réseau/écriture (ordre de
-validation, rôles/statut, erreurs absorbées). Aucun fichier de l'API ou des apps
+rapport fermé) et PHP 8.3 dans un conteneur sans réseau ni écriture du dépôt (ordre de
+validation, rôles/statut, erreurs et sortie d'un bootstrap interrompu absorbées). Aucun fichier de l'API ou des apps
 modifié ; aucun nouveau build nécessaire. Exécution distante encore à consigner.

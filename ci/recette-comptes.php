@@ -43,7 +43,9 @@ function recetteControle(): array
 {
     $result = ['mobile' => 'UNAVAILABLE', 'mobile-livreur' => 'UNAVAILABLE'];
     $level = ob_get_level();
-    ob_start();
+    // Même un exit/fatal pendant le bootstrap ne doit pas vider une sortie
+    // applicative dans le journal public du SDK SSH.
+    ob_start(static fn (string $output): string => '');
     ini_set('display_errors', '0');
     try {
         $pairs = recettePaires(getenv('RECETTE_ACTORS') ?: '');
