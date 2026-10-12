@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-10-12",
+  "phase": "before_new_native_builds",
+  "run": {
+    "id": 38290756714,
+    "attempt": 1,
+    "app": "mobile",
+    "workflowSha": "c724d45504f324296e895e739d9acd0edd146e16",
+    "apkSourceSha": "c1b34ff85bfed39137f5d5a736cde64786729ce5",
+    "buildReport": "../lot-15/marchand-build.json",
+    "startedAt": "2026-10-12T18:25:08Z",
+    "completedAt": "2026-10-12T18:30:31Z",
+    "ecriture": false,
+    "captures": false,
+    "conclusion": "success",
+    "artifactId": 11766905085,
+    "artifactDigest": "sha256:0e319ba04b58164a4d71f5dc8e74ed7b4e1386a3e9de9d84b819ec2dec760338",
+    "passed": 7,
+    "total": 7,
+    "flows": [
+      { "flow": "06-deconnexion", "status": "passed" },
+      { "flow": "05-releves", "status": "passed" },
+      { "flow": "01-connexion-refusee", "status": "passed" },
+      { "flow": "03-colis", "status": "passed" },
+      { "flow": "02-tableau-de-bord", "status": "passed" },
+      { "flow": "07-inscription-incomplete", "status": "passed" },
+      { "flow": "04-portefeuille", "status": "passed" }
+    ]
+  }
+}
