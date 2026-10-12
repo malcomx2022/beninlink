@@ -84,7 +84,7 @@ Vert `#12503A` · Ocre `#E0A63C` · rouge = incident. Sora (titres/chiffres) + D
   `eas credentials` ; en Expo Go, seul l'appareil physique reçoit.
 
 ## Commandes
-- Lot 16 : parcours de lecture `07-inscription-incomplete.yaml`, formulaire vide et refus local ; test `SignUpReadOnlyScreen` avec vrai auth/client, aucun fetch ni OTP. Source applicative inchangée, exécution sur APK c1b34ff à consigner ; M9 SMS et terrain ouverts.
+- Lot 16 : parcours `07-inscription-incomplete.yaml`, formulaire vide/refus local, défilement vers l'aide après erreurs ; vrai auth/client testés sans fetch/OTP. Correctifs Expo .28/Router .26/Splash .10/Jest .6 demandés par CI, moteurs natifs conservés ; nouveaux builds et exécution à consigner. M9 SMS/terrain ouverts.
 - Lot 15 : deux comptes READY (38224560693 tentative 2) ; Maestro marchand c1b34ff 6/6 au run 38231137847. Preuves sans valeurs dans `../docs/recette/lot-15/`, sources anciennes distinctes. Installation et terrain ouverts ; inscription/SMS d'abord au plan `../docs/LOT_16_RECETTE_TERRAIN.md`.
 - Lot 15, reprise Actions : cinq correctifs SDK 57 demandés par doctor (expo, constants, linking, notifications, router) ; locks actualisés ensemble. Aucun contrôle doctor exclu. Résultats et builds dans `../docs/LOT_15_BUILDS_RECETTE.md`.
 - `npm install` · `npx expo start` · `npx expo lint`

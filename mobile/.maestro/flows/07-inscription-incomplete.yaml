@@ -23,6 +23,10 @@ tags:
       text: "Créer mon compte"
     direction: DOWN
 - tapOn: "Créer mon compte"
+- scrollUntilVisible:
+    element:
+      text: "Veuillez corriger les champs indiqués avant de continuer."
+    direction: DOWN
 - assertVisible: "Veuillez corriger les champs indiqués avant de continuer."
 - assertVisible: "Créer un compte PME"
 - assertNotVisible: "Code de vérification"

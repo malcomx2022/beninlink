@@ -10185,3 +10185,10 @@ sans navigation OTP. Test d'écran avec vrais auth/client : aucun fetch émis ;
 filet S149 interdit saisie/script/sous-flux dans ce parcours. Aucun endpoint,
 contrôleur ou contrat modifié. Validation Android à consigner ; M9 SMS réel
 et cas R1–R8 terrain restent ouverts.
+
+La première CI du lot 16 passe 242/242 tests d'apps mais doctor 20/21 ; les
+correctifs SDK 57 recommandés sont alignés dans les deux apps. npm ci et tests
+locaux vérifiés, moteurs React/RN/Reanimated/Worklets/Gesture conservés.
+Premier Android du parcours 07 : aide globale non trouvée après apparition
+des erreurs ; défilement ajouté avant assertion. Nouveau binaire et reprise
+requise pour les correctifs SDK ; aucune route ni logique backend modifiée.
