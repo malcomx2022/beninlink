@@ -92,3 +92,27 @@ réécriture des anciennes factures ou sommes (D8/D9/D15).
 Au 2026-10-12 : **plan prêt, recette terrain non exécutée dans cette session**.
 Les derniers passages automatisés `c1b34ff` sont verts ; l'installation de ces
 versions sur les deux appareils et leur disponibilité restent à confirmer.
+
+## Première tranche automatisable — inscription incomplète
+
+Plan du 2026-10-12, avant modification :
+
+1. Ajouter un parcours Maestro de lecture qui ouvre l'inscription, conserve
+   tous les champs vides et soumet le formulaire. Vérifier l'aide à la correction,
+   une erreur de champ et le maintien sur l'inscription, sans navigation OTP.
+2. Vérifier avec le vrai écran et ses modules API que ce cas n'appelle pas fetch
+   et ne navigue pas vers le code SMS. Seuls transport et adaptateurs natifs
+   seront remplacés en Jest, suivant S146 ; ne pas simuler signUp.
+3. Garder les libellés et sélecteurs de S149 alignés ; ouvrir la PR et vérifier
+   la CI ainsi que le passage Android sur la branche avant fusion.
+4. Rejouer les parcours marchand sur l'APK c1b34ff déjà identifié, avec écriture
+   métier et captures désactivées. Fusionner après ces vérifications puis
+   consigner ce contrôle partiel de M9 sans cocher inscription valide/SMS ni
+   aucun cas R1–R8 terrain.
+
+Préparation réalisée : nouveau parcours `07-inscription-incomplete.yaml` et
+test `SignUpReadOnlyScreen` avec les vrais modules auth/client. Le filet S149
+vérifie un lancement avec données effacées et interdit toute saisie/script/
+sous-flux dans ce parcours. Aucun code applicatif, endpoint ou dépendance
+modifié ; l'APK c1b34ff contient déjà la garde exercée. Vérification locale
+ciblée du refus et des sélecteurs réussie ; CI et passage Android à consigner.

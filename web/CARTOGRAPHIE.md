@@ -10176,3 +10176,12 @@ NO_LOGIN_ERROR_VISIBLE ; cause non établie, démarrage à vérifier sur télép
 Preuve `maestro-c1b34ff.json`, anciennes versions et anciens refus distincts.
 Derniers parcours automatisés verts ; installation et R1–R8 terrain restent
 ouverts au plan du lot 16. Aucun code métier ou contrat API modifié ici.
+
+## Lot 16 — première tranche de recette préparée (2026-10-12)
+
+Main relu a519654, dernière session Claude S149. Le parcours marchand de
+lecture 07 ouvre l'inscription vide, soumet puis constate la correction locale
+sans navigation OTP. Test d'écran avec vrais auth/client : aucun fetch émis ;
+filet S149 interdit saisie/script/sous-flux dans ce parcours. Aucun endpoint,
+contrôleur ou contrat modifié. Validation Android à consigner ; M9 SMS réel
+et cas R1–R8 terrain restent ouverts.

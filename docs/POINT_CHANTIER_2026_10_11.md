@@ -38,7 +38,7 @@ Preuves actuelles distinctes des anciens refus ; plan du lot 16 prêt.
 | 13 | Formulaire boutique : lecture confirmée, routes, confirmation exclusive et écritures protégées (PR #233), inclus dans le build c1b34ff. | Recette boutique sur téléphone à consigner. |
 | 14 | Liste des boutiques corrigée ; PR #234 fusionnée, tests et déploiements SSH réussis, build c1b34ff disponible. | Recette boutique sur téléphone ouverte. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
 | 15 | PR #235/#237/#240 fusionnées ; deux builds c1b34ff vérifiés, comptes READY. Maestro récent 6/6 marchand et 4/4 livreur (tentative 2), preuves archivées. | **Partie automatisée validée** ; installation à attester, démarrage livreur à surveiller (tentative 1 bloquée, cause inconnue). Terrain au lot 16. |
-| 16 | Plan préalable `LOT_16_RECETTE_TERRAIN.md` prêt : inscription/SMS puis cycle entre trois apps, R1–R8 et M/L/A/S. | Deux Android et versions installées à confirmer ; huit cas et preuves terrain encore à exécuter. |
+| 16 | Plan prêt ; premier parcours Android d'inscription vide ajouté, protégé contre remplissage et POST par test du vrai écran/API. | CI et passage Android à consigner ; installation, inscription/SMS complète et huit cas terrain encore à observer. |
 
 ## Séquence restante proposée
 
