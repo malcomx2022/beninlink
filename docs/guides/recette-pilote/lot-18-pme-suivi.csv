@@ -1,0 +1,6 @@
+alias_pme;statut;date;sha_serveur;build_marchand;build_livreur;appareil_marchand;appareil_livreur;reseau_mobile;creation_colis;livraison;releve;recharge_sandbox_credit_unique;reference_preuve;anomalie;decision_reception
+PME-01;a_executer;;;;;;;;;;;;;;
+PME-02;a_executer;;;;;;;;;;;;;;
+PME-03;a_executer;;;;;;;;;;;;;;
+PME-04;a_executer;;;;;;;;;;;;;;
+PME-05;a_executer;;;;;;;;;;;;;;

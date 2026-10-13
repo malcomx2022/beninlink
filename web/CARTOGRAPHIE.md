@@ -10248,3 +10248,8 @@ Le porteur confirme le Profil accessible sur son téléphone après installation
 du build 4bd04f43 ; preuves `docs/recette/lot-16/profil-marchand-maestro.json`
 et `profil-telephone.json`, première tentative conservée. Anomalie close,
 autres cas terrain toujours ouverts ; aucune décision ni session Claude ajoutée.
+
+Lot 18 (2026-10-13) : DAT resynchronisé et dossier préparé dans
+`docs/DOSSIER_CLOTURE.md` (chemin depuis la racine du dépôt). S149/D1–D16
+inchangées ; huit cas terrain, neuf contrôles humains et cinq PME ouverts.
+Disponibilités à organiser ; réception non prononcée.

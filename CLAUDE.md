@@ -44,7 +44,7 @@
 |---|---|---|---|
 | Francisation + FCFA | oui | oui | oui |
 | IFU / RCCM / CNSS | oui | oui (inscription) | — |
-| FedaPay | oui (gateway+webhook) | oui (WebView recharge) | — |
+| FedaPay | oui (gateway+webhook) | oui (navigateur recharge) | — |
 | SYSCOHADA / relevés | oui | oui (factures = relevés) | — |
 | Alertes douanières | oui (Module 4) | oui (création + tableau) | — |
 | Reporting SaaS (MRR…) | oui | — | — |
@@ -88,3 +88,11 @@ l'`payment_url` renvoyée par le backend ; elles n'accèdent jamais aux clés.
 - Seul **`web/`** part sur le VPS (racine nginx = `web/public`).
 - Les apps RN se **compilent** (EAS build : APK/AAB, IPA) et se distribuent via stores /
   Expo ; leur seul lien serveur est l'URL d'API.
+
+## Lot 18 — dossier de réception préparé (2026-10-13)
+Plan : `docs/LOT_18_CLOTURE_PILOTE.md` ; dossier : `docs/DOSSIER_CLOTURE.md`.
+DAT existant resynchronisé S149/D1–D16 ; prompts initiaux explicitement archivés.
+Suivi cinq PME : `docs/guides/recette-pilote/lot-18-pme-suivi.csv`.
+Disponibilités à organiser (porteur) ; installation livreur non confirmée.
+Huit cas terrain, neuf contrôles humains et cinq PME restent ouverts ;
+aucune réception finale prononcée. Profil marchand confirmé et clos.
