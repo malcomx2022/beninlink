@@ -87,6 +87,7 @@ Vert `#12503A` · Ocre `#E0A63C` · rouge = incident. Sora (titres/chiffres) + D
   `eas credentials` ; en Expo Go, seul l'appareil physique reçoit.
 
 ## Commandes
+- APK courant après la revue backend ↔ apps (2026-10-13) : **24a31c53** depuis `main` 334fd3c, FINISHED (run 38433296094), rapport `../docs/recette/revue-2026-10-13/marchand-build.json` ; embarque `Accept-Language: fr` et la boutique nulle ignorée. Maestro et terrain à rejouer dessus ; la ligne suivante décrit la version précédente.
 - APK courant après correction Profil (PR #246/#247) : 4bd04f43 depuis b1f2f28, rapport `../docs/recette/lot-16/profil-marchand-build.json`. Maestro 38387998670 7/7, navigation trois boutons confirmée ; porteur confirme le Profil accessible après installation. Anomalie close ; preuves `profil-marchand-maestro.json` et `profil-telephone.json`.
 - Lot 16 (PR #243) : parcours 07 d'inscription vide, vrai auth/client sans fetch/OTP, défilement après erreurs. Build c9d81960 depuis 541d2a4 FINISHED, Maestro 38294342839 7/7 ; correctifs Expo validés, moteurs conservés. Preuves `../docs/recette/lot-16/` ; M9 SMS et terrain ouverts.
 - Lot 15 : deux comptes READY (38224560693 tentative 2) ; Maestro marchand c1b34ff 6/6 au run 38231137847. Preuves sans valeurs dans `../docs/recette/lot-15/`, sources anciennes distinctes. Installation et terrain ouverts ; inscription/SMS d'abord au plan `../docs/LOT_16_RECETTE_TERRAIN.md`.
