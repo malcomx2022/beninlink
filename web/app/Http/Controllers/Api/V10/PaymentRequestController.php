@@ -58,7 +58,10 @@ class PaymentRequestController extends Controller
         }
         $account = auth()->user()->merchant;
         $balance = (double) $account->current_balance;
-        if((double) $request->amount > $balance){
+        // Revue 2026-10-13 — chaque demande était comparée SEULE au solde : trois
+        // demandes de 100 000 sur un solde de 100 000 passaient toutes, et chacune
+        // se réglait. Le solde disponible retranche les demandes encore en attente.
+        if((double) $request->amount + $this->repo->montantEnAttente() > $balance){
             return $this->responseWithError(__('merchantmanage.not_enough_balance'), [], 422);
         }
         if(!$this->ownsAccount($request->merchant_account)){
@@ -99,13 +102,18 @@ class PaymentRequestController extends Controller
             $account=auth()->user()->merchant;
             $balance=(double) $account->current_balance;
 
-            if((double) $request->amount > $balance){
+            // Les autres demandes en attente comptent ; celle-ci est remplacée.
+            if((double) $request->amount + $this->repo->montantEnAttente($payment->id) > $balance){
                 return $this->responseWithError(__('merchantmanage.not_enough_balance'), [], 422);
             }
             if(!$this->ownsAccount($request->merchant_account)){
                 return $this->responseWithError(__('paymentrequest.title'), ['message' => ['merchant_account' => [__('validation.exists', ['attribute' => 'merchant_account'])]]], 422);
             }
 
+            // Revue 2026-10-13 (forme S83) — le dépôt relit la demande par `$request->id` :
+            // l'URL vérifiée « en attente » et le corps pouvaient désigner deux demandes,
+            // dont une déjà réglée. La ressource est celle de l'URL, point.
+            $request->merge(['id' => $payment->id]);
             if($this->repo->update($request)){
                 return $this->responseWithSuccess(__('paymentrequest.update_msg'), [], 200);
             }else{

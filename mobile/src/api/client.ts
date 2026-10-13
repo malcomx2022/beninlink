@@ -182,6 +182,10 @@ async function perform(path: string, options: RequestOptions = {}): Promise<unkn
 
   const headers: Record<string, string> = {
     Accept: 'application/json',
+    // S90 : l'API négocie sa langue par `Accept-Language`. L'app est en français ;
+    // sans l'en-tête, iOS enverrait la langue de l'appareil et un téléphone en
+    // anglais recevrait des messages anglais sous des écrans français.
+    'Accept-Language': 'fr',
     apiKey: API_KEY,
   };
   if (body !== undefined) headers['Content-Type'] = 'application/json';

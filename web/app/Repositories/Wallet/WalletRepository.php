@@ -37,18 +37,25 @@ class WalletRepository implements WalletInterface{
                 $query->where('status',$request->status);
             endif;
             if(!empty($request->search)):
-                $query->where('transaction_id','like','%'.$request->search.'%');
-                $query->orWhere(function($query)use($request){
-                    $query->whereHas('merchant',function($query)use($request){
-                        $query->where('business_name','like','%'.$request->search.'%'); 
-                    });
-                    $query->orWhereHas('user',function($query)use($request){
-                        $query->where('name','like','%'.$request->search.'%'); 
-                        $query->orWhere('email','like','%'.$request->search.'%'); 
-                        $query->orWhere('mobile','like','%'.$request->search.'%'); 
+                // Revue 2026-10-13 (famille S57/S60) — le `orWhere` vivait au même
+                // niveau que `user_id` : `user_id = X AND tx LIKE s OR (marchand|
+                // utilisateur LIKE s)`, et un marchand qui cherchait un nom lisait
+                // les mouvements des autres marchands de la société. Le groupe de
+                // `OR` vit dans sa fermeture, sous le périmètre.
+                $query->where(function($query)use($request){
+                    $query->where('transaction_id','like','%'.$request->search.'%');
+                    $query->orWhere(function($query)use($request){
+                        $query->whereHas('merchant',function($query)use($request){
+                            $query->where('business_name','like','%'.$request->search.'%');
+                        });
+                        $query->orWhereHas('user',function($query)use($request){
+                            $query->where('name','like','%'.$request->search.'%');
+                            $query->orWhere('email','like','%'.$request->search.'%');
+                            $query->orWhere('mobile','like','%'.$request->search.'%');
+                        });
                     });
                 });
-            endif; 
+            endif;
         })->orderByDesc('id')->paginate(10);
     }
 
@@ -75,18 +82,25 @@ class WalletRepository implements WalletInterface{
                 $query->where('status',$request->status);
             endif;
             if(!empty($request->search)):
-                $query->where('transaction_id','like','%'.$request->search.'%');
-                $query->orWhere(function($query)use($request){
-                    $query->whereHas('merchant',function($query)use($request){
-                        $query->where('business_name','like','%'.$request->search.'%'); 
-                    });
-                    $query->orWhereHas('user',function($query)use($request){
-                        $query->where('name','like','%'.$request->search.'%'); 
-                        $query->orWhere('email','like','%'.$request->search.'%'); 
-                        $query->orWhere('mobile','like','%'.$request->search.'%'); 
+                // Revue 2026-10-13 (famille S57/S60) — le `orWhere` vivait au même
+                // niveau que `user_id` : `user_id = X AND tx LIKE s OR (marchand|
+                // utilisateur LIKE s)`, et un marchand qui cherchait un nom lisait
+                // les mouvements des autres marchands de la société. Le groupe de
+                // `OR` vit dans sa fermeture, sous le périmètre.
+                $query->where(function($query)use($request){
+                    $query->where('transaction_id','like','%'.$request->search.'%');
+                    $query->orWhere(function($query)use($request){
+                        $query->whereHas('merchant',function($query)use($request){
+                            $query->where('business_name','like','%'.$request->search.'%');
+                        });
+                        $query->orWhereHas('user',function($query)use($request){
+                            $query->where('name','like','%'.$request->search.'%');
+                            $query->orWhere('email','like','%'.$request->search.'%');
+                            $query->orWhere('mobile','like','%'.$request->search.'%');
+                        });
                     });
                 });
-            endif; 
+            endif;
         })->orderByDesc('id')->paginate(10,'*','recharge_page');
     }
  

@@ -4,6 +4,7 @@
 > Garder < 200 lignes. Aucun secret ici.
 
 ## Rôle & financement
+- Revue backend ↔ apps (2026-10-13, `../docs/REVUE_BACKEND_MOBILE_2026_10_13.md`) : `client.ts` envoie `Accept-Language: fr` (S90) ; l'écran de création ignore une boutique nulle (serveur antérieur) ; `parcelStatus.ts` gagne `courierCanConclude()` (copie identique dans `mobile-livreur/`). Côté serveur, `profile/update` exige désormais téléphone, courriel et raison sociale — l'écran les envoie déjà.
 - Correction terrain (2026-10-13) : tableau de bord SafeAreaView sur le bord inférieur uniquement, flex: 1 ; le Stack gère le haut. Livrée en PR #246, APK 4bd04f43 installé et Profil confirmé accessible par le porteur ; plan et preuves dans `../docs/LOT_16_RECETTE_TERRAIN.md`.
 - Lot 17 (2026-10-13) : exemple comptable PDF/CSV validé côté serveur ; ouverture du PDF sur Android, rendu des écrans et avis métier encore à exécuter. `../docs/LOT_17_CONTROLE_METIER_VISUEL.md`. Aucun code d'app changé, builds lot 16 conservés.
 Application **marchand (PME)**, React Native / Expo. **Financée — ligne 11 / TDR-L8**

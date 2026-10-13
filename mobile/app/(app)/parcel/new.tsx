@@ -272,7 +272,9 @@ export default function NewParcelScreen() {
         <ChoiceGroup
           label={t('parcels.shop')}
           testID="colis-boutique"
-          options={(form?.shops ?? []).map((shop) => ({ value: shop.id, label: shop.name }))}
+          // Revue 2026-10-13 : un serveur d'avant la correction sert `[null, …]`
+          // quand la boutique par défaut a été supprimée — on ignore le trou.
+          options={(form?.shops ?? []).filter(Boolean).map((shop) => ({ value: shop.id, label: shop.name }))}
           value={shopId}
           onChange={setShopId}
           error={fieldErrors.shop_id?.[0]}

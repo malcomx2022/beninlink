@@ -41,6 +41,17 @@ class DeliveryManParcelController extends Controller
         return !$this->repo->deliveryManOwns($id);
     }
 
+    /**
+     * Revue 2026-10-13 — 422 quand le colis confié n'est pas en cours de livraison
+     * (`ParcelRepository::COURIER_OUTCOME_FROM`) : rien n'est écrit, et l'app
+     * reçoit un refus métier plutôt qu'une panne. Se pose APRÈS `notOwned()`,
+     * pour ne pas dire d'un colis d'autrui s'il est en cours ou non.
+     */
+    private function notConcludable($id)
+    {
+        return !$this->repo->deliveryManMayConclude($id);
+    }
+
     public function details($id)
     {
         if ($this->notOwned($id)) {
@@ -48,7 +59,9 @@ class DeliveryManParcelController extends Controller
         }
 
         try {
-            $parcel       = $this->repo->details($id);
+            // Revue 2026-10-13 : la fiche suit la course confiée, pas l'agence du
+            // livreur (`details()` filtre `hub_id` et rendait `null` hors agence).
+            $parcel       = $this->repo->deliveryManDetails($id);
             $parcelEvents = $this->repo->parcelEvents($id);
             // S95 — le livreur voit l'alerte douanière de SA course (document à
             // collecter au ramassage), comme le marchand depuis S82 : les alertes
@@ -66,6 +79,9 @@ class DeliveryManParcelController extends Controller
         if ($this->notOwned($id)) {
             return $this->responseWithError(__('parcel.error_msg'), [], 404);
         }
+        if ($this->notConcludable($id)) {
+            return $this->responseWithError(__('parcel.courier_outcome_refused'), [], 422);
+        }
         try {
             // Le retour du repository etait ignore : l'app annoncait « livre »
             // meme quand rien n'avait ete ecrit. Depuis que l'etape refuse une
@@ -81,17 +97,9 @@ class DeliveryManParcelController extends Controller
         }
     }
 
-    public function deliveryIncomeExpense($id,Request $request)
-    {
-        $d_income       = DeliverymanStatement::where('type',StatementType::INCOME)->whereBetween('created_at',$this->repo->FromTo($request))->sum('amount');
-        $d_expense      = DeliverymanStatement::where('type',StatementType::EXPENSE)->whereBetween('created_at',$this->repo->FromTo($request))->sum('amount');
-        try {
-            $this->repo->parcelDelivered($id, $request);
-            return $this->responseWithSuccess(__('parcel.delivered_success'), [], 200);
-        } catch (\Exception $exception) {
-            return $this->responseWithError(__('parcel.error_msg'), [], 500);
-        }
-    }
+    // Revue 2026-10-13 : `deliveryIncomeExpense()` est retirée — méthode morte (aucune
+    // route) qui livrait un colis par `parcelDelivered()` sans contrôle de propriété
+    // ni de statut ; une route qui l'aurait reprise aurait rouvert le trou S7.
 
     public function parcelPartialDelivered($id, Request $request)
     {
@@ -102,6 +110,9 @@ class DeliveryManParcelController extends Controller
         }
         if ($this->notOwned($id)) {
             return $this->responseWithError(__('parcel.error_msg'), [], 404);
+        }
+        if ($this->notConcludable($id)) {
+            return $this->responseWithError(__('parcel.courier_outcome_refused'), [], 422);
         }
 
         try {

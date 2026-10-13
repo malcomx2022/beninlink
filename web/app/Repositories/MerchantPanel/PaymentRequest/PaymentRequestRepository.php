@@ -1,6 +1,7 @@
 <?php
 namespace App\Repositories\MerchantPanel\PaymentRequest;
 
+use App\Enums\ApprovalStatus;
 use App\Enums\UserType;
 use App\Models\Backend\Payment;
 use App\Models\Backend\Merchant;
@@ -18,6 +19,21 @@ class PaymentRequestRepository implements PaymentRequestInterface {
 
     private function ownedPayments(){
         return Payment::companywise()->where('merchant_id', Auth::user()->merchant?->id);
+    }
+
+    /**
+     * Revue 2026-10-13 — ce que le marchand connecté a DÉJÀ promis sur son solde :
+     * la somme de ses retraits encore en attente, hors celui qu'il modifie. Le
+     * socle comparait chaque demande seule au solde : trois demandes de 100 000
+     * sur un solde de 100 000 passaient toutes, et chacune se réglait. Lue par
+     * l'API et par le panneau marchand, qui partagent ce dépôt.
+     */
+    public function montantEnAttente(?int $sauf = null): float
+    {
+        return (float) $this->ownedPayments()
+            ->where('status', ApprovalStatus::PENDING)
+            ->when($sauf, fn ($q) => $q->where('id', '!=', $sauf))
+            ->sum('amount');
     }
 
     /**

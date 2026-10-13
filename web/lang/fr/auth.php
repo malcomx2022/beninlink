@@ -27,6 +27,8 @@ return [
     'credentials_msg'   => 'Les informations d\'identification ne correspondent pas',
     'resend_otp_msg'    => 'Renvoyer le OTP',
     'invalid_otp'       =>  'OTP invalide',
+    // Revue 2026-10-13 : renvoi de code sur un numéro sans inscription en attente.
+    'otp_unknown_mobile' => 'Aucune inscription en attente pour ce numéro.',
     'error_msg'         => 'Quelque chose a mal tourné.',
     'password_reset_link'   => 'Lien de réinitialisation du mot de passe',
     'password_reset'   => 'Réinitialisation du mot de passe',

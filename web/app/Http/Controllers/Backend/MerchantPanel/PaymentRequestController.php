@@ -36,7 +36,8 @@ class PaymentRequestController extends Controller
     public function store(StoreRequest $request){
         $account = Auth::user()->merchant;
         $balance = (double) $account->current_balance;
-        if((double) $request->amount > $balance){
+        // Revue 2026-10-13 — les retraits encore en attente comptent (jumeau de l'API).
+        if((double) $request->amount + $this->repo->montantEnAttente() > $balance){
             Toastr::warning(__('merchantmanage.not_enough_balance'),__('message.warning'));
             return back();
         }
@@ -76,7 +77,7 @@ class PaymentRequestController extends Controller
 
             $account=Auth::user()->merchant;
             $balance=(double) $account->current_balance;
-            if((double) $request->amount > $balance){
+            if((double) $request->amount + $this->repo->montantEnAttente((int) $payment->id) > $balance){
                 Toastr::warning(__('merchantmanage.not_enough_balance'),__('message.warning'));
                 return back();
             }

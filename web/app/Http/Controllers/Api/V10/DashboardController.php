@@ -174,8 +174,12 @@ class DashboardController extends Controller
         $t_delivered    = Parcel::where('status',ParcelStatus::DELIVERED)->where('merchant_id',auth()->user()->merchant->id)->whereBetween('created_at', [$from, $to])->count();
         $t_return       = Parcel::where('status',ParcelStatus::RETURN_RECEIVED_BY_MERCHANT)->where('merchant_id',auth()->user()->merchant->id)->whereBetween('created_at', [$from, $to])->count();
         $t_parcel_bank  = Parcel::where('merchant_id',auth()->user()->merchant->id)->where('parcel_bank','on')->whereBetween('created_at', [$from, $to])->count();
-        $t_sale         = Parcel::where('merchant_id',auth()->user()->merchant->id)->whereBetween('created_at', [$from, $to])->where('status',ParcelStatus::DELIVERED)->orwhere('status',ParcelStatus::PARTIAL_DELIVERED)->sum('cash_collection');
-        $t_delivery_fee = Parcel::where('merchant_id',auth()->user()->merchant->id)->whereBetween('created_at', [$from, $to])->where('status',ParcelStatus::DELIVERED)->orwhere('status',ParcelStatus::PARTIAL_DELIVERED)->sum('total_delivery_amount');
+        // Revue 2026-10-13 (famille S57/S60) — `->where(9)->orwhere(32)` au premier
+        // niveau : `(marchand AND dates AND livré) OR partiel`, et les partiels de
+        // TOUS les marchands entraient dans les ventes et frais de celui-ci.
+        $livreOuPartiel = fn ($q) => $q->where('status', ParcelStatus::DELIVERED)->orWhere('status', ParcelStatus::PARTIAL_DELIVERED);
+        $t_sale         = Parcel::where('merchant_id',auth()->user()->merchant->id)->whereBetween('created_at', [$from, $to])->where($livreOuPartiel)->sum('cash_collection');
+        $t_delivery_fee = Parcel::where('merchant_id',auth()->user()->merchant->id)->whereBetween('created_at', [$from, $to])->where($livreOuPartiel)->sum('total_delivery_amount');
         $t_balance_proc = Payment::where('merchant_id',auth()->user()->merchant->id)->where('status',ApprovalStatus::PENDING)->whereBetween('created_at', [$from, $to])->sum('amount');
         $t_balance_paid = Payment::where('merchant_id',auth()->user()->merchant->id)->where('status',ApprovalStatus::PROCESSED)->whereBetween('created_at', [$from, $to])->sum('amount');
         $t_request      = Payment::where('merchant_id',auth()->user()->merchant->id)->whereBetween('created_at', [$from, $to])->count();

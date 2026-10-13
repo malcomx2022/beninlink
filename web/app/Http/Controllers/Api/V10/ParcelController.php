@@ -375,8 +375,14 @@ class ParcelController extends Controller
         }
         // Meme reponse que les autres routes hors perimetre : 404, et pas le 500
         // generique que rendrait le `false` du repository.
-        if (blank($this->repo->get($id))) {
+        $parcel = $this->repo->get($id);
+        if (blank($parcel)) {
             return $this->responseWithError(__('parcel.not_found'), [], 404);
+        }
+        // Revue 2026-10-13 — comme `edit()` et `destroy()` : un colis déjà pris
+        // en charge ne se modifie plus (le dépôt le refuse aussi, pour le web).
+        if ((int) $parcel->status !== ParcelStatus::PENDING) {
+            return $this->responseWithError(__('parcel.update_error_message'), [], 422);
         }
         // ⚠️ S46 — le socle passait ici `auth()->user()->id`, c'est-a-dire un
         // identifiant d'UTILISATEUR la ou le depot attend celui du MARCHAND.
@@ -424,7 +430,8 @@ class ParcelController extends Controller
             if($parcelEvent):
                 return $this->responseWithSuccess(__('Parcel events found.'), $parcelEvent, 200);
             else:
-                return $this->responseWithError(__('parcel.error_msg'), [], 500);
+                // Revue 2026-10-13 : un numéro inconnu est un 404, pas une panne.
+                return $this->responseWithError(__('parcel.not_found'), [], 404);
             endif;
 
         }catch (\Exception $e) {
@@ -451,13 +458,18 @@ class ParcelController extends Controller
     }
 
     public function subscribe(Request $request){
+        // Revue 2026-10-13 : une adresse valide, et le dépôt appelé une fois — le
+        // socle l'appelait deux fois (la seconde trouvait l'abonné que la première
+        // venait d'écrire, et répondait « déjà abonné »).
+        $request->validate(['email' => ['required', 'email', 'max:191']]);
         try {
-
-           if($this->repo->subscribe($request) === true):
+           $resultat = $this->repo->subscribe($request);
+           if($resultat === true):
                 return $this->responseWithSuccess(__('Subscribed successfully.'), [],200);
-           elseif($this->repo->subscribe($request) == 1):
+           elseif($resultat == 1):
                 return $this->responseWithError(__('Already subscribed.'), ['exists' => 'true'],200);
            endif;
+           return $this->responseWithError(__('parcel.error_msg'), [],500);
         } catch (\Throwable $th) {
              return $this->responseWithError(__('parcel.error_msg'), [],500);
         }

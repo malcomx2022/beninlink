@@ -22,6 +22,7 @@ use App\Repositories\Merchant\MerchantInterface;
 use App\Http\Requests\Merchant\SignUpRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Password;
@@ -67,10 +68,12 @@ class AuthController extends Controller
                  Auth::login($user);
                  return $this->responseWithSuccess(__('auth.signin_msg'), ['token' => auth()->user()->createToken($result->mobile, UserTypeMiddleware::abilitiesFor(auth()->user()))->plainTextToken,'user'=>new UserResource(auth()->user())], 200);
              }else{
-                 return $this->responseWithSuccess(__('auth.invalid_otp'), [], 401);
+                 return $this->responseWithError(__('auth.invalid_otp'), [], 401);
              }
         } elseif($result == 0) {
-            return $this->responseWithSuccess(__('auth.invalid_otp'), [], 401);
+            // Revue 2026-10-13 : un code faux est un refus — `success: false`,
+            // comme le statut 401 le dit déjà ; le socle répondait « succès ».
+            return $this->responseWithError(__('auth.invalid_otp'), [], 401);
         } else {
             return $this->responseWithError(__('auth.error_msg'), [], 500);
         }
@@ -78,6 +81,17 @@ class AuthController extends Controller
 
     public function resendOTP(Request $request)
     {
+        // Revue 2026-10-13 : le socle déréférençait le compte sans le vérifier —
+        // un numéro sans inscription en attente répondait 500. On le dit en 422.
+        // (`register` dit déjà, par sa règle `unique`, si un numéro est inscrit.)
+        $validator = Validator::make($request->all(), ['mobile' => 'required|string|max:20']);
+        if ($validator->fails()) {
+            return $this->responseWithError(__('auth.validation_error'), ['message' => $validator->errors()], 422);
+        }
+        if (!User::companywise()->where('mobile', $request->mobile)->exists()) {
+            return $this->responseWithError(__('auth.otp_unknown_mobile'), [], 422);
+        }
+
         if($this->merchantRepo->resendOTP($request)){
             return $this->responseWithSuccess(__('auth.resend_otp_msg'), ['mobile'=>$request->mobile], 200);
         }else{
@@ -202,7 +216,18 @@ class AuthController extends Controller
     public function profileUpdate(Request $request)
     {
         $validator = new UpdateRequest();
-        $validator = Validator::make($request->all(), $validator->rules());
+        // Revue 2026-10-13 — `MerchantProfileRepository::update()` réécrit `mobile`,
+        // `email` et `business_name` tels que reçus ; `UpdateRequest` (partagé avec le
+        // profil du back-office) ne valide que `name` et `address`. L'app envoie les
+        // cinq champs : un téléphone vidé devenait `null` (plus de SMS ni de code), une
+        // adresse de courriel vidée aussi. Les trois sont exigés ici, dans la forme
+        // rangée de S133 (`2290197010007`), et uniques hors du compte lui-même.
+        $utilisateur = auth()->user();
+        $validator = Validator::make($request->all(), $validator->rules() + [
+            'mobile'        => ['required', 'regex:/^2290[1-9]\d{8}$/', Rule::unique('users', 'mobile')->ignore($utilisateur->id)],
+            'email'         => ['required', 'email', 'max:191', Rule::unique('users', 'email')->ignore($utilisateur->id)],
+            'business_name' => ['required', 'string', 'max:191'],
+        ]);
 
         if ($validator->fails()) {
             return $this->responseWithError(__('auth.validation_error'), ['message' => $validator->errors()], 422);

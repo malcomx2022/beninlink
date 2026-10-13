@@ -3,8 +3,10 @@
  */
 import {
   BackendParcelStatus,
+  COURIER_OUTCOME_FROM,
   TAB_STAGES,
   TIMELINE_ORDER,
+  courierCanConclude,
   isIncident,
   toMerchantStage,
   type MerchantStage,
@@ -55,5 +57,22 @@ describe('la timeline et les onglets', () => {
   it('les trois onglets couvrent les 7 étapes, chacune une seule fois', () => {
     const toutes = [...TAB_STAGES.ongoing, ...TAB_STAGES.delivered, ...TAB_STAGES.returns];
     expect([...toutes].sort()).toEqual([...STAGES].sort());
+  });
+});
+
+describe('courierCanConclude', () => {
+  it('ne conclut qu\'une course confiée ou reprogrammée (7 et 8), comme le serveur', () => {
+    expect(COURIER_OUTCOME_FROM).toEqual([B.DELIVERY_MAN_ASSIGN, B.DELIVERY_RE_SCHEDULE]);
+    expect(courierCanConclude(B.DELIVERY_MAN_ASSIGN)).toBe(true);
+    expect(courierCanConclude(B.DELIVERY_RE_SCHEDULE)).toBe(true);
+    expect(courierCanConclude('7')).toBe(true);
+  });
+
+  it('refuse un colis au ramassage, à l\'entrepôt, déjà livré ou retourné', () => {
+    for (const code of Object.values(B)) {
+      if (COURIER_OUTCOME_FROM.includes(code)) continue;
+      expect(courierCanConclude(code)).toBe(false);
+    }
+    expect(courierCanConclude(undefined)).toBe(false);
   });
 });

@@ -186,7 +186,12 @@ class MerchantParcelRepository implements MerchantParcelInterface {
     public function getShops($id){
         $merchantShops      = [];
         $merchantShop       = MerchantShops::where(['merchant_id'=>$id,'default_shop'=>Status::ACTIVE])->first();
-        $merchantShops[]    = $merchantShop;
+        // Revue 2026-10-13 — la boutique par défaut se supprime comme une autre
+        // (`shops/delete/{id}`, web et API) : sans ce garde, `parcel/create`
+        // servait `shops: [null, …]` et l'écran de création de l'app plantait.
+        if ($merchantShop) {
+            $merchantShops[] = $merchantShop;
+        }
         $merchantShopArray  = MerchantShops::where(['merchant_id'=>$id,'default_shop'=>Status::INACTIVE])->get();
         if(!blank($merchantShopArray)){
             foreach ($merchantShopArray as $shop){
@@ -662,6 +667,14 @@ class MerchantParcelRepository implements MerchantParcelInterface {
             if(blank($parcel)){
                 return false;
             }
+            // Revue 2026-10-13 — `edit()` et `destroy()` refusent un colis qui n'est
+            // plus « En attente » ; `update()` ne le faisait pas : un colis déjà
+            // livré voyait son `cash_collection` et son `current_payable` réécrits,
+            // et le relevé suivant payait le montant inventé. Même garde ici, pour
+            // l'API comme pour le panneau marchand qui partagent ce dépôt.
+            if ((int) $parcel->status !== ParcelStatus::PENDING) {
+                return false;
+            }
             $parcel->company_id             = settings()->id;
             // S17 — le marchand n'est jamais relu dans la requete : le socle
             // prenait `$request->merchant_id`, ce qui permettait de reaffecter le
@@ -795,18 +808,39 @@ class MerchantParcelRepository implements MerchantParcelInterface {
     public function parcelTrack($track_id){
 
         $parcel   = Parcel::where('tracking_id',$track_id)->with(['merchant'])->select('id','merchant_id','tracking_id','created_at')->first();
+        // Revue 2026-10-13 — le socle lisait `$parcel->merchant_id` AVANT de tester
+        // le colis : un numéro inconnu répondait 500. Et il rendait les évènements
+        // bruts avec leurs relations `users` entières (courriel, mobile, salaire,
+        // code OTP, jetons d'appareil du personnel, solde du livreur) à quiconque
+        // détient un numéro de suivi. Un suivi public dit l'étape, la date, la
+        // note et un prénom — rien d'autre.
+        if (blank($parcel)) {
+            return false;
+        }
         $merchant = Merchant::find($parcel->merchant_id);
         $createdEvent = [
                 'tracking_id'  => $parcel->tracking_id,
                 'created_at'   => $parcel->created_at,
-                'merchant_name'=>$merchant->user->name,
-                'email'        => $merchant->user->email,
-                'mobile'       => $merchant->user->mobile
+                'merchant_name'=> $merchant?->user?->name,
         ];
+        $events = ParcelEvent::with(['deliveryMan.user', 'pickupman.user', 'transferDeliveryman.user', 'hub', 'user'])
+            ->where('parcel_id', $parcel->id)->orderBy('created_at', 'desc')->get()
+            ->map(fn ($event) => [
+                'id'                   => $event->id,
+                'parcel_status'        => (int) $event->parcel_status,
+                'status_name'          => __('parcelStatus.' . $event->parcel_status),
+                'note'                 => $event->note,
+                'created_at'           => $event->created_at,
+                'hub'                  => $event->hub?->name,
+                'delivery_man'         => $event->deliveryMan?->user?->name,
+                'pickup_man'           => $event->pickupman?->user?->name,
+                'transfer_delivery_man'=> $event->transferDeliveryman?->user?->name,
+                'created_by'           => $event->user?->name,
+            ])->values();
         if($parcel):
             $data=[
                 'parcel' => $createdEvent,
-                'events'=>ParcelEvent::with(['deliveryMan','pickupman', 'transferDeliveryman', 'hub', 'user'])->where('parcel_id',$parcel->id)->orderBy('created_at','desc')->get()
+                'events' => $events,
             ];
             return $data;
         else:

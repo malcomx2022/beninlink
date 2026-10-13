@@ -108,6 +108,7 @@ return array (
   'delivered_cancel'                 => 'Parcel delivered canceled successfully',
   'partial_delivered_success'        => 'Partial delivered successfully',
   'partial_delivered_cancel'         => 'Partial delivered canceled successfully',
+  'courier_outcome_refused'          => 'This parcel is not out for delivery: its status does not allow concluding the run.',
 
   'transfer_to_hub_success'          => 'Parcel successfully transferd to hub',
   'delivery_man_assign_success'      => 'Delivery man assigned successfully.',
@@ -118,6 +119,8 @@ return array (
   'feild_required'                   => 'Feild is required.',
   'edit_error_message'               => "You can't edit this!",
   'delete_error_message'             => "You can't delete this!",
+  'update_error_message'             => "A parcel already in progress can no longer be modified.",
+  'wallet_fedapay_manual_approval_refused' => "A FedaPay top-up cannot be approved by hand: only FedaPay's signed callback credits it.",
   'total_cash_collection'            => 'Total Cash Collection',
   'delivery_man'                     => 'Delivery Man',
   'transfered_hub'                   => 'Transfered Hub',

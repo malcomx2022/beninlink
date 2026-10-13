@@ -91,6 +91,38 @@ class ParcelRepository implements ParcelInterface {
         return $this->deliveryManParcels()->whereKey($id)->exists();
     }
 
+    /**
+     * Statuts depuis lesquels un livreur conclut SA course : livré, livraison
+     * partielle ou retour. Le colis lui a été confié (7) ou sa livraison a été
+     * reprogrammée (8) — c'est ce que son tableau de bord lui montre. Un colis
+     * encore au ramassage ou à l'entrepôt n'est pas « en cours de livraison ».
+     */
+    public const COURIER_OUTCOME_FROM = [ParcelStatus::DELIVERY_MAN_ASSIGN, ParcelStatus::DELIVERY_RE_SCHEDULE];
+
+    /**
+     * Revue 2026-10-13 — le colis est confié au livreur connecté ET en cours de
+     * livraison. `returntoQourier()` n'a aucun garde de statut et
+     * `parcelDelivered()` ne refuse qu'un colis déjà livré : un livreur aussi
+     * ramasseur, poussé vers la fiche d'un colis au statut 2/3/4, pouvait le
+     * « retourner » (écrit tel quel) ou le « livrer » (500 sur l'affectation
+     * absente). Les trois issues passent par ici avant d'écrire quoi que ce soit.
+     */
+    public function deliveryManMayConclude($id){
+        return $this->deliveryManParcels()->whereKey($id)->whereIn('status', self::COURIER_OUTCOME_FROM)->exists();
+    }
+
+    /**
+     * Revue 2026-10-13 — la fiche d'une course, bornée par ce qui est confié au
+     * livreur, pas par son agence. `details()` filtre `hub_id` sur l'agence de
+     * l'utilisateur connecté : un livreur de Cadjèhoun affecté à un colis créé
+     * depuis Akpakpa le voit sur son tableau de bord (`deliverymanStatusParcel()`
+     * ne filtre pas l'agence) mais sa fiche rendait `null`. Même `with` que
+     * `details()`, périmètre S7.
+     */
+    public function deliveryManDetails($id){
+        return $this->deliveryManParcels()->whereKey($id)->with('merchant', 'merchant.user','merchantShop','deliveryCategory','packaging')->first();
+    }
+
     public function deliveryTypes(){
         $types=[
             'same_day',

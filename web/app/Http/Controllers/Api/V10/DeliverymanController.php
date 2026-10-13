@@ -158,6 +158,14 @@ class DeliverymanController extends Controller
             return $this->responseWithError(__('parcel.error_msg'), [], 404);
         }
 
+        // Revue 2026-10-13 — et seulement d'un colis en cours de livraison (confié
+        // ou reprogrammé) : les trois issues ci-dessous écrivent des événements et
+        // des écritures ; un colis au ramassage, déjà livré ou retourné est refusé
+        // en 422 avant d'y toucher (`ParcelRepository::COURIER_OUTCOME_FROM`).
+        if (!$this->parcel->deliveryManMayConclude($request->parcel_id)) {
+            return $this->responseWithError(__('parcel.courier_outcome_refused'), [], 422);
+        }
+
         switch ($request->status_action) {
             //return to qourier
             case ParcelStatus::RETURN_TO_COURIER:

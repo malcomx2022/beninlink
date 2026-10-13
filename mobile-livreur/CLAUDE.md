@@ -11,6 +11,7 @@ d'app). Ne pas imputer ce temps
 à la ligne 11.
 
 ## Rôle
+- Revue backend ↔ apps (2026-10-13, `../docs/REVUE_BACKEND_MOBILE_2026_10_13.md`) : la fiche d'une course ne propose l'issue (livré, partiel, retour) que sur un colis **confié (7) ou reprogrammé (8)** — `courierCanConclude()` dans `src/domain/parcelStatus.ts`, même liste que `ParcelRepository::COURIER_OUTCOME_FROM` qui répond 422 au-delà (un livreur aussi ramasseur arrive sur la fiche par le push d'affectation). `client.ts` envoie `Accept-Language: fr`. La fiche d'un colis d'une autre agence que la sienne n'est plus vide.
 - Lot 17 (2026-10-13) : contrôle technique comptable livré ; rendu sur Android et avis PME L6 sur la signature facultative des retours encore à exécuter. `../docs/LOT_17_CONTROLE_METIER_VISUEL.md`. Aucun code d'app changé, build lot 16 conservé.
 Application **livreur (coursier)**, React Native / Expo. **Consomme l'API de `web/`**
 (tag « Livreur » de `GET /api/v10/openapi.json`, lisible sur `/api/docs`).

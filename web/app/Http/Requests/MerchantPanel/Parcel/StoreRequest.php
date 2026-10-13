@@ -30,6 +30,11 @@ class StoreRequest extends FormRequest
             'customer_name'     => ['required','string','max:191'],
             'customer_address'  => ['required','string','max:191'],
             'customer_phone'    => ['required','string','max:191'],
+            // Revue 2026-10-13 — le montant à encaisser n'avait aucune règle (le
+            // devis exige `min:0`, pas la création) : un COD négatif traversait
+            // `ChargeCalculator` et `WalletDebit`, et CRÉDITAIT le portefeuille
+            // prépayé (`wallet_balance − (−x)`). Entier en FCFA, jamais négatif.
+            'cash_collection'   => ['nullable','integer','min:0'],
 
             /**
              * Chantier 5 — douane. Vide ou « BJ » : colis domestique, rien ne
