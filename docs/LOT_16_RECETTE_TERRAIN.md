@@ -190,3 +190,27 @@ puis inscription valide/SMS (M9), démarrage à froid, photo/signature, réseau
 mobile, paiements sandbox, GPS/push et cycle marchand → livreur → back-office.
 Les huit lignes R1–R8 restent `a_executer`, aucun résultat terrain inventé.
 Cette tranche automatisée est livrée ; le lot 16 complet reste ouvert.
+
+## Correction terrain — accès au profil sous la barre Android (2026-10-13)
+
+Capture du porteur : le lien « Profil », dernier lien du tableau de bord,
+est recouvert par les trois boutons de navigation Android. Le ScrollView du
+tableau de bord ne réserve pas la zone de sécurité inférieure du système.
+
+Plan avant correction :
+
+1. Encadrer ce tableau de bord par SafeAreaView, bord inférieur uniquement,
+   avec flex: 1 ; le Stack garde la gestion du haut. Le contenu défilant et
+   ses zones tactiles restent au-dessus de la barre Android, sans marge fixe.
+2. Vérifier typage, lint et suites existantes. Le parcours Maestro
+   `06-deconnexion` ouvre déjà le profil depuis le bas du tableau de bord ;
+   activer et confirmer la navigation à trois boutons sur l'émulateur marchand
+   avant de jouer les parcours, sans changer la navigation de l'app livreur.
+   conserver les sélecteurs S149. Aucun test de style ne remplace la mesure
+   réelle sur Android.
+3. Ouvrir la PR, fusionner après contrôle, compiler l'app marchand depuis le
+   SHA fusionné et rejouer Maestro sur cet APK identifié. Ne pas tester le
+   correctif avec un ancien binaire.
+4. Fournir le nouvel APK ; confirmer ensuite sur le téléphone à trois boutons
+   que « Profil » se touche après défilement. L'essai physique reste distinct
+   du passage automatisé ; les autres lignes terrain restent ouvertes.

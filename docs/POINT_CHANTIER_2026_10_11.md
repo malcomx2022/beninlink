@@ -62,6 +62,12 @@ terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
 
 ## Ce qui reste à valider
 
+Capture terrain du 2026-10-13 : le lien Profil du tableau de bord marchand est
+recouvert par les trois boutons Android. Correction ciblée SafeAreaView sur
+le bord inférieur, plan avant code dans `LOT_16_RECETTE_TERRAIN.md` ; APK
+marchand corrigé et confirmation sur ce téléphone à consigner. Aucun changement
+de l'API, de l'app livreur ou des décisions Claude.
+
 - Installer et identifier les APK 541d2a4 sur les deux Android disponibles :
   marchand c9d81960-cae5-45c3-8ad0-833ca4d1c363, livreur
   da6298ae-cbf7-4e25-ade7-937ee798e6eb. Leurs rapports de build et checksums

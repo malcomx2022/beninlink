@@ -80,6 +80,14 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
+            if [[ "$APP" == mobile ]]; then
+              adb shell cmd overlay enable-exclusive --user 0 --category com.android.internal.systemui.navbar.threebutton
+              NAVIGATION_OVERLAYS="$(adb shell cmd overlay list --user 0)"
+              case "$NAVIGATION_OVERLAYS" in
+                *"[x] com.android.internal.systemui.navbar.threebutton"*) echo 'Navigation Android à trois boutons activée.' ;;
+                *) echo '::error::Navigation Android à trois boutons non confirmée.'; exit 1 ;;
+              esac
+            fi
             adb install -r "$RUNNER_TEMP/app.apk"
             bash ci/maestro.sh run "$APP" "$RUNNER_TEMP/maestro" "$ECRITURE"
 

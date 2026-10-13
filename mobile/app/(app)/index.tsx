@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ApiError } from '../../src/api/client';
 import { fetchCustomsAlerts } from '../../src/api/customs';
@@ -72,82 +73,84 @@ export default function DashboardScreen() {
   }, [load]);
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.page}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-    >
-      <View>
-        <Text style={styles.hello}>{user?.merchant?.business_name ?? user?.name ?? ''}</Text>
-        <Muted>
-          {t('auth.merchantId')} : {user?.merchant?.merchant_unique_id ?? '—'}
-        </Muted>
-      </View>
-
-      <ErrorText>{error}</ErrorText>
-
-      {/* Relevé de règlement : le net à reverser est le chiffre qui compte
-          pour le marchand, d'où la mise en avant en ocre. */}
-      <Card>
-        <Title>{t('invoices.settlementStatement')}</Title>
-        <Text style={styles.net}>{formatAmount(balance?.available_balance)}</Text>
-        <Muted>{t('dashboard.balanceToSettle')}</Muted>
-        <View style={styles.breakdown}>
-          <Row label={t('invoices.codCollected')} value={balance?.amount_delivered} />
-          <Row label={t('invoices.fees')} value={balance?.payable_delivery_charge} negative />
-          <Row label={t('invoices.vat')} value={balance?.vat_amount} negative />
+    <SafeAreaView edges={['bottom']} style={styles.safeArea}>
+      <ScrollView
+        contentContainerStyle={styles.page}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
+        <View>
+          <Text style={styles.hello}>{user?.merchant?.business_name ?? user?.name ?? ''}</Text>
+          <Muted>
+            {t('auth.merchantId')} : {user?.merchant?.merchant_unique_id ?? '—'}
+          </Muted>
         </View>
-        <Muted>
-          {t('dashboard.clearableParcels')} : {balance?.clearable_parcels ?? 0}
-        </Muted>
-      </Card>
 
-      <View style={styles.tiles}>
-        <CountTile label={t('dashboard.totalParcels')} value={dashboard?.t_parcel ?? 0} />
-        <CountTile label={t('parcelStage.delivered')} value={dashboard?.t_delivered ?? 0} />
-        <CountTile label={t('parcelStage.returned')} value={dashboard?.t_return ?? 0} />
-        <CountTile label={t('shops.title')} value={dashboard?.t_shop ?? 0} />
-        <StatTile label={t('dashboard.totalSales')} value={dashboard?.t_sale} />
-        <StatTile label={t('invoices.fees')} value={dashboard?.t_delivery_fee} />
-      </View>
+        <ErrorText>{error}</ErrorText>
 
-      <View style={styles.nav}>
-        <Link href="/(app)/notifications" style={styles.link}>
-          {t('notifications.title')}
-          {unread > 0 ? ` (${unread})` : ''}
-        </Link>
-        <Link href="/(app)/parcels" style={styles.link}>
-          {t('parcels.title')}
-        </Link>
-        <Link href="/(app)/wallet" style={styles.link}>
-          {t('wallet.title')}
-        </Link>
-        <Link href="/(app)/invoices" style={styles.link}>
-          {t('invoices.title')}
-        </Link>
-        {/* Le nombre ET la gravité : un blocage à la frontière se lit en rouge
-            sans ouvrir l'écran. La couleur vient de la même table que la liste
-            des alertes (`src/domain/customsLevel.ts`). */}
-        <Link
-          href="/(app)/customs"
-          style={[
-            styles.link,
-            customsPending > 0 && { color: colors[customsLevelColorName(customsLevel)] },
-          ]}
-        >
-          {t('customs.title')}
-          {customsPending > 0 ? ` (${customsPending}${customsCapped ? '+' : ''})` : ''}
-        </Link>
-        <Link href="/(app)/shops" style={styles.link}>
-          {t('shops.title')}
-        </Link>
-        <Link href="/(app)/rates" style={styles.link}>
-          {t('rates.title')}
-        </Link>
-        <Link href="/(app)/profile" style={styles.link}>
-          {t('profile.title')}
-        </Link>
-      </View>
-    </ScrollView>
+        {/* Relevé de règlement : le net à reverser est le chiffre qui compte
+            pour le marchand, d'où la mise en avant en ocre. */}
+        <Card>
+          <Title>{t('invoices.settlementStatement')}</Title>
+          <Text style={styles.net}>{formatAmount(balance?.available_balance)}</Text>
+          <Muted>{t('dashboard.balanceToSettle')}</Muted>
+          <View style={styles.breakdown}>
+            <Row label={t('invoices.codCollected')} value={balance?.amount_delivered} />
+            <Row label={t('invoices.fees')} value={balance?.payable_delivery_charge} negative />
+            <Row label={t('invoices.vat')} value={balance?.vat_amount} negative />
+          </View>
+          <Muted>
+            {t('dashboard.clearableParcels')} : {balance?.clearable_parcels ?? 0}
+          </Muted>
+        </Card>
+
+        <View style={styles.tiles}>
+          <CountTile label={t('dashboard.totalParcels')} value={dashboard?.t_parcel ?? 0} />
+          <CountTile label={t('parcelStage.delivered')} value={dashboard?.t_delivered ?? 0} />
+          <CountTile label={t('parcelStage.returned')} value={dashboard?.t_return ?? 0} />
+          <CountTile label={t('shops.title')} value={dashboard?.t_shop ?? 0} />
+          <StatTile label={t('dashboard.totalSales')} value={dashboard?.t_sale} />
+          <StatTile label={t('invoices.fees')} value={dashboard?.t_delivery_fee} />
+        </View>
+
+        <View style={styles.nav}>
+          <Link href="/(app)/notifications" style={styles.link}>
+            {t('notifications.title')}
+            {unread > 0 ? ` (${unread})` : ''}
+          </Link>
+          <Link href="/(app)/parcels" style={styles.link}>
+            {t('parcels.title')}
+          </Link>
+          <Link href="/(app)/wallet" style={styles.link}>
+            {t('wallet.title')}
+          </Link>
+          <Link href="/(app)/invoices" style={styles.link}>
+            {t('invoices.title')}
+          </Link>
+          {/* Le nombre ET la gravité : un blocage à la frontière se lit en rouge
+              sans ouvrir l'écran. La couleur vient de la même table que la liste
+              des alertes (`src/domain/customsLevel.ts`). */}
+          <Link
+            href="/(app)/customs"
+            style={[
+              styles.link,
+              customsPending > 0 && { color: colors[customsLevelColorName(customsLevel)] },
+            ]}
+          >
+            {t('customs.title')}
+            {customsPending > 0 ? ` (${customsPending}${customsCapped ? '+' : ''})` : ''}
+          </Link>
+          <Link href="/(app)/shops" style={styles.link}>
+            {t('shops.title')}
+          </Link>
+          <Link href="/(app)/rates" style={styles.link}>
+            {t('rates.title')}
+          </Link>
+          <Link href="/(app)/profile" style={styles.link}>
+            {t('profile.title')}
+          </Link>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -164,6 +167,7 @@ function Row({ label, value, negative }: { label: string; value: unknown; negati
 }
 
 const styles = StyleSheet.create({
+  safeArea: { flex: 1 },
   page: { padding: spacing.md, gap: spacing.md },
   hello: { fontFamily: fonts.headingBold, fontSize: fontSizes.xl, color: colors.primary },
   net: { fontFamily: fonts.numeric, fontSize: fontSizes.display, color: colors.accent },
