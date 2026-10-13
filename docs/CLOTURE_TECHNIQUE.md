@@ -1,0 +1,69 @@
+# Clôture technique après corrections Claude
+
+Date : 2026-10-13. Base ab703e7, après PR Claude #251–253 et revue #254.
+Plan préalable : [PLAN_CLOTURE_TECHNIQUE.md](PLAN_CLOTURE_TECHNIQUE.md).
+Option A et D1–D16 conservées ; règle réversible D17 implémentée sans décision
+métier nouvelle. Ce chantier ne prononce pas la réception terrain.
+
+## Corrections
+
+- API colis : Resources explicites pour les courses, événements et paramètres
+  marchands. Noms/téléphones/adresses/preuves utiles conservés ; OTP, échéance,
+  jetons d'appareil et salaire des collègues exclus. Suivi public déjà corrigé
+  par Claude conservé.
+- Issues livreur et annulations : statut et propriété relus sous verrou colis,
+  puis soldes marchand/livreurs. Dernière affectation utilisée, y compris après
+  reprogrammations et réaffectations ; annulation inverse les frais réellement
+  inscrits, même si le tarif livreur a changé. Affectations, reprogrammations,
+  annulations et opérations groupées utilisent aussi le verrou de course.
+  Notifications d'affectation après commit ; reprises limitées en cas de deadlock.
+- Retraits : réservation et règlement partagent le verrou marchand. Solde,
+  cumul des demandes, statut, compte et propriétaire relus dans la transaction.
+  API, panneau et administration protégés ; règlement/annulation non rejouables.
+  Fractions héritées refusées au règlement sans migration DECIMAL ; une annulation
+  historique restitue exactement le montant original (D8/D15).
+- OTP : consommation atomique par société et marchand actif ; échéance réévaluée
+  après attente du verrou, authentification du compte exact retourné.
+- Pagination S78 : détection récursive des dépôts imbriqués ; cinq omissions
+  corrigées, quatorze routes paginées couvertes. Comptes et retraits marchand
+  parcourent leurs pages ; le choix du onzième compte est testé sur l'écran réel.
+- Export : numéros internationaux préservés et indicatif exigé avec aide française ;
+  les formats `+…`/`00…` restent valides aussi hors middleware. S133 national conservé.
+- Dates invalides : refus 422 sur filtres portefeuille, tableau de bord et transactions ;
+  date seule ou période valide acceptée. Dates livreur affichées en français au Bénin.
+- FedaPay : cadence partagée API/web (5 initiations/minute/compte, 30/société) ;
+  webhook signé/idempotent inchangé, replays testés. Réponses 429 API en français.
+- Profil livreur : compteurs basés sur les courses 7/8, 9/32 et 24 ; libellés
+  « Livrés ou partiels » et « À retourner » cohérents avec les onglets existants.
+
+## Preuves
+
+- Concurrence : **8 tests / 140 assertions** sur MariaDB 11.8.9 jetable, deux
+  processus PHP/deux connexions avec attentes de verrou réellement observées.
+  Voir [concurrence.json](recette/cloture-technique/concurrence.json).
+  Mode `innodb_snapshot_isolation=OFF` reproduisant les lectures courantes MySQL ;
+  mode MariaDB `ON` non validé. Aucune configuration de serveur réel déduite ou modifiée.
+- Jest complets : **252 tests marchand**, **247 tests livreur**, typage et lint réussis.
+- Ciblés : sérialisation/OTP/profil, réservations/comptabilité, affectations,
+  pagination, dates et FedaPay réussis ; nouvelles assertions sur les défauts reproduits.
+- Suites complètes et CI : résultats définitifs à consigner après validation de la PR.
+  Expo Doctor local : 19/21, deux requêtes externes indisponibles (Expo/React Native
+  Directory), aucun contournement ajouté ; contrôle réseau à reprendre dans la CI.
+
+## Livraison et réception
+
+Le code de cette tranche nécessite de nouveaux APK : 24a31c53/b97b5fce, depuis
+334fd3c, ne contiennent pas ces corrections. Compiler depuis le main fusionné,
+identifier les rapports/checksums et rejouer Maestro avant diffusion.
+Ne pas réutiliser les anciennes réussites comme preuves de la nouvelle version.
+
+Restent humains : huit cas terrain du lot 16, neuf contrôles du lot 17, chaque
+PME avec colis réel complet et recharge sandbox, puis décision du porteur.
+Disponibilités encore à organiser. D17 reste proposée à confirmer. La configuration
+exacte du moteur SQL servi doit être identifiée pendant la recette.
+
+Les autres remarques Claude §6 de nature produit/performance (suppression de
+colis dans l'app, volume des listes, choix explicite du second transporteur)
+restent des observations à mesurer/décider ; aucun défaut reproduit n'est réputé
+résolu par une déclaration générale. L'inscription actuelle reste cohérente avec
+la société déterminée par le mécanisme tenant existant, sans nouveau champ API.

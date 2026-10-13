@@ -96,6 +96,62 @@ class BeninPhoneNumbersTest extends TestCase
             ->assertOk()->assertJsonStructure(['data' => ['token']]);
     }
 
+    public function test_an_export_never_gets_a_beninese_prefix_and_a_later_request_has_no_stale_country(): void
+    {
+        $seen = [];
+        $middleware = new NormalizePhoneNumbers();
+        $next = function (Request $request) use (&$seen) { $seen = $request->all(); return response('ok'); };
+        foreach (['TG', 'BF', 'CI'] as $country) {
+            $middleware->handle(Request::create('/x', 'POST', ['destination_country' => $country, 'customer_phone' => '90 00 00 00', 'mobile' => '0197010007']), $next);
+            $this->assertSame('90000000', $seen['customer_phone']);
+            $this->assertSame('2290197010007', $seen['mobile'], 'le téléphone du marchand reste béninois');
+        }
+        $middleware->handle(Request::create('/x', 'PUT', ['destination_country' => 'TG', 'customer_phone' => '+228 90 00 00 00']), $next);
+        $this->assertSame('22890000000', $seen['customer_phone']);
+        foreach (['BJ', '', null] as $country) {
+            $middleware->handle(Request::create('/x', 'POST', ['destination_country' => $country, 'customer_phone' => '97 01 00 07']), $next);
+            $this->assertSame('2290197010007', $seen['customer_phone']);
+        }
+    }
+
+    public function test_nested_parcel_destinations_are_independent(): void
+    {
+        $seen = [];
+        (new NormalizePhoneNumbers())->handle(Request::create('/x', 'POST', ['parcels' => [
+            ['destination_country' => 'TG', 'customer_phone' => '90 00 00 00'],
+            ['destination_country' => 'BJ', 'customer_phone' => '97 01 00 07'],
+        ]]), function (Request $r) use (&$seen) { $seen = $r->all(); return response('ok'); });
+        $this->assertSame('90000000', $seen['parcels'][0]['customer_phone']);
+        $this->assertSame('2290197010007', $seen['parcels'][1]['customer_phone']);
+    }
+
+    public function test_an_export_requires_the_country_code_on_the_real_create_route(): void
+    {
+        $this->seedTenant();
+        config(['rxcourier.api_key' => self::API_KEY]);
+        \Laravel\Sanctum\Sanctum::actingAs(\App\Models\Backend\Merchant::firstOrFail()->user, ['merchant']);
+
+        $response = $this->postJson('/api/v10/parcel/store', ['destination_country' => 'TG', 'customer_phone' => '90 00 00 00'], ['apiKey' => self::API_KEY])->assertStatus(422);
+        $this->assertStringContainsString('indicatif pays', json_encode($response->json(), JSON_UNESCAPED_UNICODE));
+
+        $response = $this->postJson('/api/v10/parcel/store', ['destination_country' => 'TG', 'customer_phone' => '+228 90 00 00 00'], ['apiKey' => self::API_KEY])->assertStatus(422);
+        $this->assertStringNotContainsString('indicatif pays', json_encode($response->json(), JSON_UNESCAPED_UNICODE), 'les autres champs sont absents, mais le téléphone international est accepté');
+    }
+
+    public function test_export_phone_validation_also_accepts_international_format_without_the_middleware(): void
+    {
+        request()->merge(['destination_country' => 'TG']);
+        $rule = new \App\Rules\ExportCustomerPhone();
+        foreach (['0022890000000', '+228 90 00 00 00', '22890000000', '0022997000041', '+238 9912345'] as $international) {
+            $this->assertTrue($rule->passes('customer_phone', $international), $international);
+        }
+        foreach (['90 00 00 00', '90000000', 'texte', '', null] as $localOrInvalid) {
+            $this->assertFalse($rule->passes('customer_phone', $localOrInvalid), 'un numéro local export exige toujours un indicatif');
+        }
+        request()->merge(['destination_country' => 'BJ']);
+        $this->assertTrue($rule->passes('customer_phone', '97000041'), 'la saisie nationale béninoise reste permise');
+    }
+
     public function test_the_web_login_finds_the_account_by_the_number_as_spoken(): void
     {
         $this->seedTenant();

@@ -30,7 +30,7 @@ use Tests\TestCase;
  * 1. il retient les routes d'écriture (`POST`, `PUT`, `PATCH`, `DELETE`) **sans
  *    paramètre d'URL** — le domaine exact que l'autre filet ne voit pas ;
  * 2. il lit la source de la méthode de contrôleur, **et celle de la méthode de
- *    dépôt qu'elle appelle** — résolue sur la propriété réelle de l'instance,
+ *    dépôt qu'elle appelle, puis de ses aides locales** — résolue sur la propriété réelle de l'instance,
  *    pas devinée par nom ;
  * 3. il retient celles qui lisent un identifiant dans la requête ;
  * 4. il exige que chacune soit classée : prouvée, exemptée avec motif, ou
@@ -362,6 +362,28 @@ class BodyIdentifierCoverageTest extends TestCase
     }
 
     /**
+     * Une méthode de dépôt peut déléguer la lecture à une aide privée de la
+     * même instance. Suivre ces appels sans les exécuter ; le jeu des méthodes
+     * déjà visitées arrête aussi un cycle (A appelle B, qui rappelle A).
+     */
+    private function lecturesLocales(object $objet, string $methode, array $visitees = []): array
+    {
+        if (isset($visitees[$methode]) || ! method_exists($objet, $methode)) {
+            return [];
+        }
+        $visitees[$methode] = true;
+        $source = $this->source(new \ReflectionMethod($objet, $methode));
+        $noms = $this->lecturesDidentifiant($source);
+        if (preg_match_all('/\$this->(\w+)\s*\(/', $source, $appels)) {
+            foreach (array_unique($appels[1]) as $appelee) {
+                $noms = array_merge($noms, $this->lecturesLocales($objet, $appelee, $visitees));
+            }
+        }
+
+        return array_values(array_unique($noms));
+    }
+
+    /**
      * Les routes d'écriture SANS paramètre d'URL qui lisent un identifiant dans
      * la requête, « METHODE chemin » en clé.
      *
@@ -447,9 +469,7 @@ class BodyIdentifierCoverageTest extends TestCase
                 continue;
             }
 
-            $noms = array_merge($noms, $this->lecturesDidentifiant(
-                $this->source(new \ReflectionMethod($valeur, $methode)),
-            ));
+            $noms = array_merge($noms, $this->lecturesLocales($valeur, $methode));
         }
 
         return $noms;
@@ -562,5 +582,21 @@ class BodyIdentifierCoverageTest extends TestCase
 
         $this->assertArrayHasKey($temoin, $this->routesAIdentifiantDeCorps(),
             'la résolution des dépôts est cassée : le filet a perdu le domaine que son contrôleur ne montre pas');
+    }
+
+    /** Le retrait lit son compte dans savePending(), sous verrou, et reste énuméré. */
+    public function test_the_repository_level_follows_a_private_helper_that_reads_the_identifier(): void
+    {
+        $classe = \App\Http\Controllers\Backend\MerchantPanel\PaymentRequestController::class;
+        $source = $this->source(new \ReflectionMethod($classe, 'store'));
+        $this->assertSame([], $this->lecturesDidentifiant($source),
+            'le contrôleur témoin doit déléguer la lecture du compte');
+
+        $depot = app(\App\Repositories\MerchantPanel\PaymentRequest\PaymentRequestInterface::class);
+        $this->assertSame([], $this->lecturesDidentifiant($this->source(new \ReflectionMethod($depot, 'store'))),
+            'la méthode publique témoin doit déléguer la lecture à son aide privée');
+        $this->assertContains('merchant_account', $this->lecturesDesDepots($classe, $source));
+        $this->assertArrayHasKey('POST merchant/payment-request/store', $this->routesAIdentifiantDeCorps(),
+            'une garde déplacée dans une aide privée ne doit pas disparaître du filet');
     }
 }

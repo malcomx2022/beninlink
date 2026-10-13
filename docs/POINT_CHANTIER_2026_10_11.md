@@ -138,3 +138,12 @@ Restent les huit cas terrain du lot 16, neuf contrôles humains du lot 17,
 les cinq PME et la réception du lot 18. Les preuves peuvent se recouper.
 E6 resynchronisation du DAT traitée pour cet état du code ; ni le pilote
 ni la réception globale ne sont clos par cette préparation.
+
+## Clôture technique après dernière revue Claude
+
+Plan `PLAN_CLOTURE_TECHNIQUE.md`, bilan `CLOTURE_TECHNIQUE.md`. Défauts techniques
+prioritaires traités : données internes, concurrence, affectation/frais de course,
+réservations, OTP tenant, pagination, export et robustesse. Concurrence MariaDB
+jetable : huit tests / 140 assertions. Les APK doivent être recompilés ; les
+preuves finales CI/builds/Maestro seront rattachées à leurs versions exactes.
+D1–D16 inchangées, D17 réversible proposée ; réception terrain ouverte.

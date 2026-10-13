@@ -36,10 +36,10 @@ class FraudController extends Controller
 
     public function check(Request $request)
     {
-        $frauds = $this->repo->check($request);
         try {
-            $frauds = FraudResource::collection($this->repo->check($request));
-            return $this->responseWithSuccess(__('fraud.title'), ['frauds'=>$frauds], 200);
+            $page = $this->repo->check($request);
+            $frauds = FraudResource::collection($page);
+            return $this->responseWithPage(__('fraud.title'), ['frauds'=>$frauds], $page);
         }catch (\Exception $exception){
             return $this->responseWithError(__('fraud.title'), [], 500);
 

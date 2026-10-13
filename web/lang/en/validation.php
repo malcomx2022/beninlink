@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'date_range' => 'Enter a valid YYYY-MM-DD date or a YYYY-MM-DD To YYYY-MM-DD range, in chronological order.',
+    'export_customer_phone' => 'For a destination outside Benin, enter the recipient phone with its country code (example: +228 90 00 00 00).',
 
     /*
     |--------------------------------------------------------------------------

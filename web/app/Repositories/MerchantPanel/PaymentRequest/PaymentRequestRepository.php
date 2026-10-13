@@ -6,9 +6,10 @@ use App\Enums\UserType;
 use App\Models\Backend\Payment;
 use App\Models\Backend\Merchant;
 use App\Models\MerchantPayment;
+use App\Services\Payments\MerchantWithdrawalService;
 use App\Repositories\MerchantPanel\PaymentRequest\PaymentRequestInterface;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * S7 — une demande de retrait n'est lisible, modifiable et supprimable que
@@ -36,27 +37,6 @@ class PaymentRequestRepository implements PaymentRequestInterface {
             ->sum('amount');
     }
 
-    /**
-     * S81 (T5) — le compte de versement nomme par la demande doit etre AU MARCHAND.
-     *
-     * `merchant_account` designe une ligne de `merchant_payments` : la banque ou le
-     * numero Mobile Money ou l'argent partira. Le socle l'ecrivait tel quel ; un
-     * marchand pouvait donc deposer une demande vers le compte d'un AUTRE marchand
-     * (meme societe ou non), et l'ecran de traitement du back-office rendait les
-     * coordonnees de ce compte-la. L'API avait ferme ce cas des S7
-     * (`PaymentRequestController::ownsAccount()`, `PaymentRequestScopeTest`) ; le
-     * panneau web, autre controleur, ne l'avait jamais fait. Le champ s'appelle
-     * `merchant_account`, pas `*_id` : c'est l'angle mort T5.
-     */
-    private function compteDeVersementEtranger($request): bool
-    {
-        $compte = $request->merchant_account ?? null;
-
-        return filled($compte) && !MerchantPayment::where('merchant_id', Auth::user()->merchant?->id)
-            ->where('id', $compte)
-            ->exists();
-    }
-
     public function all(){
         //
     }
@@ -67,23 +47,10 @@ class PaymentRequestRepository implements PaymentRequestInterface {
 
     public function store($request){
         try {
-            if ($this->compteDeVersementEtranger($request)) {
-                return false; // S81 — avant toute ecriture
-            }
-            DB::beginTransaction();
-            $payment                   = new Payment();
-            $payment->company_id       = settings()->id;
-            $payment->merchant_id      = Auth::user()->merchant->id;
-            $payment->amount           = $request->amount;
-            $payment->merchant_account = $request->merchant_account;
-            $payment->description      = $request->description;
-            $payment->created_by       = UserType::MERCHANT;
-            $payment->save();
-            DB::commit();
-            return true;
-
+            return $this->savePending($request);
+        } catch (ValidationException $exception) {
+            throw $exception;
         } catch (\Throwable $th) {
-            DB::rollBack();
             return false;
         }
     }
@@ -93,33 +60,55 @@ class PaymentRequestRepository implements PaymentRequestInterface {
 
     public function update($request){
         try {
-            if ($this->compteDeVersementEtranger($request)) {
-                return false; // S81
-            }
-            DB::beginTransaction();
-            $payment                   = $this->ownedPayments()->find($request->id);
-            if (blank($payment)) {
-                DB::rollBack();
-                return false;
-            }
-            $payment->merchant_id      = Auth::user()->merchant->id;
-            $payment->amount           = $request->amount;
-            $payment->merchant_account = $request->merchant_account;
-            $payment->description      = $request->description;
-            $payment->created_by       = UserType::MERCHANT;
-            $payment->save();
-
-            DB::commit();
-            return true;
-
+            return $this->savePending($request, (int) $request->id);
+        } catch (ValidationException $exception) {
+            throw $exception;
         } catch (\Throwable $th) {
-            DB::rollBack();
             return false;
         }
     }
 
     public function delete($id){
-        return $this->ownedPayments()->whereKey($id)->delete();
+        return app(MerchantWithdrawalService::class)->withPayment((int) $id, function (Payment $payment) {
+            return (int) $payment->merchant_id === (int) Auth::user()->merchant?->id
+                && (int) $payment->status === ApprovalStatus::PENDING
+                && (bool) $payment->delete();
+        });
+    }
+
+    private function savePending($request, ?int $paymentId = null): bool
+    {
+        $service = app(MerchantWithdrawalService::class);
+
+        return $service->withMerchant((int) Auth::user()->merchant?->id, function (Merchant $merchant) use ($request, $paymentId, $service) {
+            $account = MerchantPayment::where('merchant_id', $merchant->id)
+                ->lockForUpdate()->find($request->merchant_account);
+            if (! $account) {
+                return false; // S81 : le compte appartient toujours au marchand.
+            }
+
+            $payment = $paymentId === null ? new Payment() : $this->ownedPayments()->lockForUpdate()->find($paymentId);
+            if (! $payment || ($paymentId !== null && (int) $payment->status !== ApprovalStatus::PENDING)) {
+                return false;
+            }
+
+            if (filter_var($request->amount, FILTER_VALIDATE_INT) === false || (int) $request->amount < 1) {
+                return false;
+            }
+            if ((int) $request->amount + $service->pendingAmount($merchant, $paymentId) > (float) $merchant->current_balance) {
+                throw ValidationException::withMessages(['amount' => __('merchantmanage.not_enough_balance')]);
+            }
+
+            $payment->company_id = $merchant->company_id;
+            $payment->merchant_id = $merchant->id;
+            $payment->amount = (int) $request->amount;
+            $payment->merchant_account = $account->id;
+            $payment->description = $request->description;
+            $payment->created_by = UserType::MERCHANT;
+            $payment->status = ApprovalStatus::PENDING;
+
+            return $payment->save();
+        });
     }
 
 }

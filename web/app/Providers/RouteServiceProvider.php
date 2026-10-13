@@ -55,8 +55,32 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting()
     {
-        RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        $apiRefusal = function (Request $r, array $headers) {
+            $language = \App\Http\Middleware\ApiLocale::negocier((string) $r->header('Accept-Language', ''), array_keys(config('locales.supported', [])))
+                ?? app()->getLocale();
+
+            return response()->json([
+                'success' => false,
+                'message' => __('auth.throttle', ['seconds' => $headers['Retry-After'] ?? 60], $language),
+                'data' => [],
+            ], 429, $headers);
+        };
+
+        RateLimiter::for('api', function (Request $request) use ($apiRefusal) {
+            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip())->response($apiRefusal);
+        });
+
+        // Une initiation ouvre une opération chez FedaPay : bornes communes app/site,
+        // par compte et par société. Le webhook n'est jamais limité par ce compteur.
+        RateLimiter::for('fedapay-initiate', function (Request $request) use ($apiRefusal) {
+            $refusal = fn (Request $r, array $headers) => $r->is('api/*') || $r->expectsJson()
+                ? $apiRefusal($r, $headers)
+                : redirect()->back()->with('warning', __('auth.throttle', ['seconds' => $headers['Retry-After'] ?? 60]));
+
+            return [
+                Limit::perMinute(5)->by('fedapay-user:' . ($request->user()?->id ?? $request->ip()))->response($refusal),
+                Limit::perMinute(30)->by('fedapay-company:' . ($request->user()?->company_id ?? $request->ip()))->response($refusal),
+            ];
         });
 
         // S96 — les points d'entrée d'authentification de l'API sont limités contre

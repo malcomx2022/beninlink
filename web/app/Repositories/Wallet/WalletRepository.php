@@ -24,9 +24,7 @@ class WalletRepository implements WalletInterface{
             endif;
 
             if(!empty($request->date)) {
-                $date = explode('To', $request->date);
-                $from   = Carbon::parse(trim($date[0]))->startOfDay()->toDateTimeString();
-                $to     = Carbon::parse(trim($date[1]))->endOfDay()->toDateTimeString();
+                [$from, $to] = \App\Support\DateRange::parse($request->date);
                 $query->whereBetween('updated_at',[$from,$to]);
             }
 
@@ -69,9 +67,7 @@ class WalletRepository implements WalletInterface{
             endif;
 
             if(!empty($request->date)) {
-                $date = explode('To', $request->date);
-                $from   = Carbon::parse(trim($date[0]))->startOfDay()->toDateTimeString();
-                $to     = Carbon::parse(trim($date[1]))->endOfDay()->toDateTimeString();
+                [$from, $to] = \App\Support\DateRange::parse($request->date);
                 $query->whereBetween('updated_at',[$from,$to]);
             }
 

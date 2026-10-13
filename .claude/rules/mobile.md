@@ -8,7 +8,7 @@ paths: ["mobile/**", "mobile-livreur/**"]
 - Devise **XOF (FCFA)** : montants **entiers**, aucun centime.
 - Statuts colis alignés backend : En attente → Ramassage assigné → Entrepôt →
   Livreur assigné → Livré ; + Livraison partielle, Retour.
-- **FedaPay** : l'app n'accède jamais aux clés ; elle ouvre `payment_url` en WebView et
+- **FedaPay** : l'app n'accède jamais aux clés ; elle ouvre `payment_url` avec `expo-web-browser` et
   ne considère le solde à jour qu'après confirmation serveur (webhook).
 - Design : Vert `#12503A` · Ocre `#E0A63C` · Sora + DM Sans. `mobile/` et `mobile-livreur/`
   partagent la charte.

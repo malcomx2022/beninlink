@@ -30,7 +30,7 @@ class StoreRequest extends FormRequest
             'delivery_type_id'  => ['required','numeric'],
             'customer_name'     => ['required','string','max:191'],
             'customer_address'  => ['required','string','max:191'],
-            'customer_phone'    => ['required','string','max:191'],
+            'customer_phone'    => ['required','string','max:191', new \App\Rules\ExportCustomerPhone()],
 
             /**
              * W3 — chantier 5, douane. Ces deux regles manquaient ICI, et

@@ -10,6 +10,7 @@ import { Button, Card, ErrorText, Muted, Title } from '../../../../src/component
 import { colors } from '../../../../src/theme/colors';
 import { fonts, fontSizes, radii, spacing } from '../../../../src/theme/typography';
 import { formatAmount } from '../../../../src/domain/money';
+import { formatDate } from '../../../../src/domain/date';
 import { courierCanConclude, toMerchantStage } from '../../../../src/domain/parcelStatus';
 import { stageLabel, t } from '../../../../src/i18n';
 
@@ -124,8 +125,8 @@ export default function ParcelDetailScreen() {
             <Line label={t('parcels.tracking')} value={parcel.tracking_id} />
             <Line label={t('parcels.category')} value={parcel.delivery_category?.title ?? '—'} />
             <Line label={t('parcels.weight')} value={parcel.weight ? String(parcel.weight) : '—'} />
-            <Line label={t('parcels.pickupDate')} value={parcel.pickup_date ?? '—'} />
-            <Line label={t('parcels.deliveryDate')} value={parcel.delivery_date ?? '—'} />
+            <Line label={t('parcels.pickupDate')} value={formatDate(parcel.pickup_date)} />
+            <Line label={t('parcels.deliveryDate')} value={formatDate(parcel.delivery_date)} />
             <Line label={t('parcels.fees')} value={formatAmount(parcel.delivery_charge)} />
             <Line label={t('parcels.codFee')} value={formatAmount(parcel.cod_amount)} />
             <Line label={t('parcels.vat')} value={formatAmount(parcel.vat_amount)} />
@@ -141,7 +142,7 @@ export default function ParcelDetailScreen() {
                   <Text style={styles.eventLabel}>
                     {event.parcel_status !== null ? stageLabel(toMerchantStage(event.parcel_status)) : '—'}
                   </Text>
-                  <Muted>{event.created_at ?? ''}</Muted>
+                  <Muted>{formatDate(event.created_at, true)}</Muted>
                   {!!event.note && <Muted>{event.note}</Muted>}
                 </View>
               ))}

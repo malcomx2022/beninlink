@@ -12,7 +12,7 @@
  */
 import { api } from './client';
 import { endpoints } from './endpoints';
-import { toPaged, type Paged } from './pagination';
+import { fetchAllPages, toPaged, type Paged } from './pagination';
 import type { PaymentAccount, PaymentRequest, WalletEntry } from './types';
 
 /** Mouvements servis par page ; fixé côté serveur par `paginate(10)`. Repli si `page` manque (S78). */
@@ -33,9 +33,21 @@ export async function fetchWalletHistory(page = 1): Promise<Paged<WalletEntry>> 
   return toPaged(entries, pageInfo, WALLET_HISTORY_PER_PAGE);
 }
 
-export async function fetchPaymentAccounts(): Promise<PaymentAccount[]> {
-  const data = await api.get<{ accounts: PaymentAccount[] }>(endpoints.paymentAccounts);
-  return data?.accounts ?? [];
+/** Dépôts communs au web : dix comptes ou retraits par page, repli avant S78. */
+export const PAYMENT_ACCOUNTS_PER_PAGE = 10;
+export const PAYMENT_REQUESTS_PER_PAGE = 10;
+
+export async function fetchPaymentAccountsPage(page = 1): Promise<Paged<PaymentAccount>> {
+  const { data, page: pageInfo } = await api.getPaged<{ accounts: PaymentAccount[] }>(
+    endpoints.paymentAccounts,
+    { query: { page } },
+  );
+  return toPaged(Array.isArray(data?.accounts) ? data.accounts : [], pageInfo, PAYMENT_ACCOUNTS_PER_PAGE);
+}
+
+/** Le choix du compte de règlement affiche la liste entière, pas seulement dix comptes. */
+export function fetchPaymentAccounts(): Promise<PaymentAccount[]> {
+  return fetchAllPages(fetchPaymentAccountsPage);
 }
 
 /** Opérateurs Mobile Money du Bénin (décision actée). Valeurs stockées telles quelles. */
@@ -66,9 +78,17 @@ export function createMobileMoneyAccount(payload: MobileMoneyAccountPayload): Pr
   });
 }
 
-export async function fetchPaymentRequests(): Promise<PaymentRequest[]> {
-  const data = await api.get<{ payments: PaymentRequest[] }>(endpoints.paymentRequestIndex);
-  return data?.payments ?? [];
+export async function fetchPaymentRequestsPage(page = 1): Promise<Paged<PaymentRequest>> {
+  const { data, page: pageInfo } = await api.getPaged<{ payments: PaymentRequest[] }>(
+    endpoints.paymentRequestIndex,
+    { query: { page } },
+  );
+  return toPaged(Array.isArray(data?.payments) ? data.payments : [], pageInfo, PAYMENT_REQUESTS_PER_PAGE);
+}
+
+/** L'historique de retrait déjà affiché entier parcourt les pages du dépôt. */
+export function fetchPaymentRequests(): Promise<PaymentRequest[]> {
+  return fetchAllPages(fetchPaymentRequestsPage);
 }
 
 export type PaymentRequestPayload = {

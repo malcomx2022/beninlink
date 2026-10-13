@@ -376,10 +376,11 @@ export default function NewParcelScreen() {
           value={values.customer_phone}
           onChangeText={set('customer_phone')}
           keyboardType="phone-pad"
-          placeholder="+229 …"
+          placeholder={country ? t('customs.internationalPhonePlaceholder') : '+229 …'}
           error={fieldErrors.customer_phone?.[0]}
           editable={!saving}
         />
+        {!!country && <Muted>{t('customs.exportPhoneHint')}</Muted>}
         <Field
           label={t('parcels.address')}
           testID="colis-adresse"

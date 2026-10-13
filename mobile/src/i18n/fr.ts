@@ -244,6 +244,8 @@ export const fr = {
     domestic: 'Bénin (national)',
     exportNotice:
       'Choisissez un pays pour un envoi à l\'export. Les règles douanières s\'appliquent alors.',
+    exportPhoneHint: 'Pour un export, saisissez le numéro avec son indicatif pays (exemple : +228 90 00 00 00).',
+    internationalPhonePlaceholder: '+ indicatif pays et numéro',
     categoryRequired: 'Choisissez la catégorie de marchandise pour un envoi à l\'export.',
     blockingTitle: 'Envoi interdit sans ce document',
     /** Les trois niveaux du DAT, en repli : le backend les fournit traduits. */

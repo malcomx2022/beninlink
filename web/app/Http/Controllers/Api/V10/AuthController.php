@@ -62,15 +62,12 @@ class AuthController extends Controller
     public function otpVerification(OtpRequest $request)
     {
         $result     = $this->merchantRepo->otpVerification($request);
-        if($result != null){
-             $user = User::where('mobile',$result->mobile)->first();
-             if($user){
-                 Auth::login($user);
-                 return $this->responseWithSuccess(__('auth.signin_msg'), ['token' => auth()->user()->createToken($result->mobile, UserTypeMiddleware::abilitiesFor(auth()->user()))->plainTextToken,'user'=>new UserResource(auth()->user())], 200);
-             }else{
-                 return $this->responseWithError(__('auth.invalid_otp'), [], 401);
-             }
-        } elseif($result == 0) {
+        if ($result instanceof User) {
+            // Le repository a validé CE compte sous verrou. Une seconde recherche
+            // par téléphone pouvait connecter son homonyme chez un autre transporteur.
+            Auth::login($result);
+            return $this->responseWithSuccess(__('auth.signin_msg'), ['token' => $result->createToken($result->mobile, UserTypeMiddleware::abilitiesFor($result))->plainTextToken,'user'=>new UserResource($result)], 200);
+        } elseif ($result === 0) {
             // Revue 2026-10-13 : un code faux est un refus — `success: false`,
             // comme le statut 401 le dit déjà ; le socle répondait « succès ».
             return $this->responseWithError(__('auth.invalid_otp'), [], 401);
@@ -88,7 +85,8 @@ class AuthController extends Controller
         if ($validator->fails()) {
             return $this->responseWithError(__('auth.validation_error'), ['message' => $validator->errors()], 422);
         }
-        if (!User::companywise()->where('mobile', $request->mobile)->exists()) {
+        if (!User::companywise()->where('mobile', $request->mobile)
+            ->where('user_type', UserType::MERCHANT)->where('status', Status::ACTIVE)->exists()) {
             return $this->responseWithError(__('auth.otp_unknown_mobile'), [], 422);
         }
 

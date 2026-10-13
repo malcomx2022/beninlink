@@ -19,18 +19,33 @@ class NormalizePhoneNumbers extends TransformsRequest
     /** Champs qui portent un numéro de téléphone dans les formulaires et l'API. */
     public const CHAMPS = ['mobile', 'phone', 'contact_no', 'mobile_no', 'customer_phone'];
 
+    private $request;
+
     public function handle($request, Closure $next)
     {
         if ($request->isMethodSafe()) {
             return $next($request);
         }
 
-        return parent::handle($request, $next);
+        $this->request = $request;
+        try {
+            return parent::handle($request, $next);
+        } finally {
+            $this->request = null;
+        }
     }
 
     protected function transform($key, $value)
     {
         $champ = substr((string) $key, (int) strrpos('.' . $key, '.'));
+
+        if ($champ === 'customer_phone') {
+            $prefix = substr((string) $key, 0, -strlen($champ));
+            $country = strtoupper(trim((string) $this->request?->input($prefix . 'destination_country', '')));
+            if ($country !== '' && $country !== 'BJ') {
+                return BeninPhone::international($value);
+            }
+        }
 
         return in_array($champ, self::CHAMPS, true) ? BeninPhone::normalize($value) : $value;
     }

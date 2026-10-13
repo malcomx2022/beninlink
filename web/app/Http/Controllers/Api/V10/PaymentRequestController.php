@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Enums\ApprovalStatus;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class PaymentRequestController extends Controller
 {
@@ -29,7 +30,7 @@ class PaymentRequestController extends Controller
     public function index(){
         try {
             $payments  =  $this->merchantPayments->getSingleMerchantPayments(auth()->user()->merchant->id);
-            return $this->responseWithSuccess(__('paymentrequest.title'), ['payments'=> PaymentResource::collection($payments)], 200);
+            return $this->responseWithPage(__('paymentrequest.title'), ['payments'=> PaymentResource::collection($payments)], $payments);
         }catch (\Exception $exception){
             return $this->responseWithError(__('paymentrequest.title'), [], 500);
 
@@ -56,22 +57,17 @@ class PaymentRequestController extends Controller
         if ($validator->fails()) {
             return $this->responseWithError(__('paymentrequest.title'), ['message' => $validator->errors()], 422);
         }
-        $account = auth()->user()->merchant;
-        $balance = (double) $account->current_balance;
-        // Revue 2026-10-13 — chaque demande était comparée SEULE au solde : trois
-        // demandes de 100 000 sur un solde de 100 000 passaient toutes, et chacune
-        // se réglait. Le solde disponible retranche les demandes encore en attente.
-        if((double) $request->amount + $this->repo->montantEnAttente() > $balance){
-            return $this->responseWithError(__('merchantmanage.not_enough_balance'), [], 422);
-        }
         if(!$this->ownsAccount($request->merchant_account)){
             return $this->responseWithError(__('paymentrequest.title'), ['message' => ['merchant_account' => [__('validation.exists', ['attribute' => 'merchant_account'])]]], 422);
         }
 
-        if($this->repo->store($request)){
-            return $this->responseWithSuccess(__('paymentrequest.added_msg'), [], 200);
-        }else{
-            return $this->responseWithError(__('paymentrequest.error_msg'), [], 500);
+        try {
+            if($this->repo->store($request)){
+                return $this->responseWithSuccess(__('paymentrequest.added_msg'), [], 200);
+            }
+            return $this->responseWithError(__('paymentrequest.error_msg'), [], 422);
+        } catch (ValidationException $exception) {
+            return $this->responseWithError(__('merchantmanage.not_enough_balance'), ['message' => $exception->errors()], 422);
         }
 
     }
@@ -99,13 +95,6 @@ class PaymentRequestController extends Controller
             return $this->responseWithError(__('paymentrequest.error_msg'), [], 404);
         }
         if($payment->status == ApprovalStatus::PENDING){
-            $account=auth()->user()->merchant;
-            $balance=(double) $account->current_balance;
-
-            // Les autres demandes en attente comptent ; celle-ci est remplacée.
-            if((double) $request->amount + $this->repo->montantEnAttente($payment->id) > $balance){
-                return $this->responseWithError(__('merchantmanage.not_enough_balance'), [], 422);
-            }
             if(!$this->ownsAccount($request->merchant_account)){
                 return $this->responseWithError(__('paymentrequest.title'), ['message' => ['merchant_account' => [__('validation.exists', ['attribute' => 'merchant_account'])]]], 422);
             }
@@ -114,14 +103,17 @@ class PaymentRequestController extends Controller
             // l'URL vérifiée « en attente » et le corps pouvaient désigner deux demandes,
             // dont une déjà réglée. La ressource est celle de l'URL, point.
             $request->merge(['id' => $payment->id]);
-            if($this->repo->update($request)){
-                return $this->responseWithSuccess(__('paymentrequest.update_msg'), [], 200);
-            }else{
-                return $this->responseWithError(__('paymentrequest.error_msg'), [], 500);
+            try {
+                if($this->repo->update($request)){
+                    return $this->responseWithSuccess(__('paymentrequest.update_msg'), [], 200);
+                }
+                return $this->responseWithError(__('paymentrequest.error_msg'), [], 422);
+            } catch (ValidationException $exception) {
+                return $this->responseWithError(__('merchantmanage.not_enough_balance'), ['message' => $exception->errors()], 422);
             }
 
         } else {
-            return $this->responseWithError(__('paymentrequest.error_msg'), [], 500);
+            return $this->responseWithError(__('paymentrequest.error_msg'), [], 422);
         }
 
     }
@@ -135,10 +127,12 @@ class PaymentRequestController extends Controller
                 return $this->responseWithError(__('paymentrequest.error_msg'), [], 404);
             }
             if($payment->status == ApprovalStatus::PENDING){
-                $this->repo->delete($id);
-                return $this->responseWithSuccess(__('paymentrequest.deleted_msg'), [], 200);
+                if ($this->repo->delete($id)) {
+                    return $this->responseWithSuccess(__('paymentrequest.deleted_msg'), [], 200);
+                }
+                return $this->responseWithError(__('paymentrequest.error_msg'), [], 422);
             } else {
-                return $this->responseWithError(__('paymentrequest.error_msg'), [], 500);
+                return $this->responseWithError(__('paymentrequest.error_msg'), [], 422);
             }
         }catch (\Exception $exception) {
             return $this->responseWithError(__('paymentrequest.error_msg'), [], 500);
