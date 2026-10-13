@@ -102,3 +102,9 @@ aucune réception finale prononcée. Profil marchand confirmé et clos.
 Suite lot 18 : `docs/guides/recette-pilote/SEANCE.md` organise les parcours
 et les preuves. Plan préalable `docs/LOT_18_SEANCE_PLAN.md`. Date et
 disponibilités à convenir ; aucun résultat terrain ajouté.
+
+Relecture après PR #251–253 : `docs/REVUE_FINALE_CLAUDE_2026_10_13.md`.
+18 tests/95 assertions backend et 35/38 tests ciblés apps verts. Données
+internes fiche livreur et concurrence transitions/retraits restent à traiter ;
+concurrence non reproduite sous MySQL. APK courants 24a31c53/b97b5fce,
+Maestro et terrain à rejouer. D17 proposée, non actée.

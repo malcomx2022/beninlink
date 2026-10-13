@@ -13,16 +13,17 @@ réels dans l'espace de recette autorisé ; utiliser PME-01 à PME-05 dans le d�
 
 Versions de référence :
 
-- [APK marchand 4bd04f43](https://expo.dev/artifacts/eas/yPQ0nocQcffz5PbX5GjnzPUEA1AYGmQbjNP_cRuqg2c.apk), source b1f2f28.
-  Installation et accès Profil déjà confirmés sur le téléphone du porteur.
-- [APK livreur da6298ae](https://expo.dev/artifacts/eas/YjF_Yc5kZb1_nc7eXhKZxv_yvP-7wrJtBlb6zAUWi-Q.apk), source 541d2a4.
+- [APK marchand 24a31c53](https://expo.dev/artifacts/eas/hSMsM6mPFo9EdXH36dJLUkZHHZTzHqcOS2YPU7b7eQg.apk), source 334fd3c.
+  Nouvelle version : installation et parcours à confirmer. La confirmation
+  Profil sur l’ancien APK 4bd04f43 reste historique.
+- [APK livreur b97b5fce](https://expo.dev/artifacts/eas/Om0vQAUe3e2V9pSdrYQt6vsEg-nCeLhXs37OvB-dhxs.apk), source 334fd3c.
   Installation physique à confirmer avant ses parcours.
 - Web : https://recette.beninlink.app ; API : https://recette.beninlink.app/api/v10.
   Le transporteur relève le SHA réellement déployé par le processus existant.
   Un HTTP 200 ne suffit pas à identifier cette version.
 
-Rapports complets et checksums : [marchand](../../recette/lot-16/profil-marchand-build.json)
-et [livreur](../../recette/lot-16/livreur-build.json).
+Rapports complets et checksums : [marchand](../../recette/revue-2026-10-13/marchand-build.json)
+et [livreur](../../recette/revue-2026-10-13/livreur-build.json).
 Les comptes Maestro ont été vérifiés ; leurs identifiants sont users.unique_id.
 Ne pas recopier leurs secrets dans cette fiche. Identifier les comptes réellement
 utilisés pour chaque parcours ; les comptes d'amorçage fictifs du guide ne sont
