@@ -95,6 +95,7 @@ Icônes Ionicons ; visuels d'app générés depuis `assets/source/generate.py`.
   `reportOutcome()` l'envoie en multipart sous `signatureImage`, le JSON du socle sinon.
 
 ## Commandes
+- APK courant après la revue backend ↔ apps (2026-10-13) : **b97b5fce** depuis `main` 334fd3c, FINISHED (run 38433296094), rapport `../docs/recette/revue-2026-10-13/livreur-build.json` ; embarque `Accept-Language: fr` et l'issue de course limitée aux statuts 7/8. Maestro et terrain à rejouer dessus ; la ligne suivante décrit la version précédente.
 - Lot 16 (PR #243) : correctifs Expo/Location alignés, React/RN/moteurs conservés, doctor 21/21. Build da6298ae depuis 541d2a4 FINISHED et Maestro 38294346471 4/4 dès le premier passage. Preuves `../docs/recette/lot-16/` ; démarrage sur téléphone et terrain restent au plan du lot 16.
 - Lot 15 : deux comptes READY ; Maestro livreur c1b34ff 4/4, 38231141645 tentative 2. Tentative 1 : 0/4 avant formulaire, NO_LOGIN_ERROR_VISIBLE, cause non établie. Contrôler le démarrage sur téléphone au lot 16 ; preuves `../docs/recette/lot-15/`, plan `../docs/LOT_16_RECETTE_TERRAIN.md`.
 - Lot 15, reprise Actions : cinq correctifs SDK 57 demandés par doctor (expo, constants, linking, notifications, router) ; locks actualisés ensemble. Aucun contrôle doctor exclu. Résultats et builds dans `../docs/LOT_15_BUILDS_RECETTE.md`.

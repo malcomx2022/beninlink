@@ -126,3 +126,23 @@ lectures croisées ont été produites par des agents indépendants, puis chaque
 rejoué par un test versionné ; les constats « plausibles » non rejoués sont listés au § 6, pas au § 3.
 OpenAPI (`public/openapi/v10.json`) est inchangé : aucune route ni paramètre n'a bougé ; les nouveaux
 422 suivent la forme générique déjà documentée. Rien n'est fusionné ni déployé par ce lot.
+
+## 8. Builds de recette avec les corrections (2026-10-13)
+
+Les deux PR fusionnées (`main` à `334fd3c`), le workflow **« Builds EAS de recette »** a été lancé
+pour les deux apps : run [38433296094](https://github.com/malcomx2022/beninlink/actions/runs/38433296094).
+Chaque job a d'abord rejoué typage, lint, tests et `expo-doctor` sur une copie propre de `main`, puis
+compilé l'APK (profil `recette`, API `https://recette.beninlink.app/api/v10`, projets EAS distincts,
+configuration tracée `361572a`). Rapports de version dans `docs/recette/revue-2026-10-13/`
+(`preparation.json` commun aux deux apps).
+
+| App | Build EAS | Terminé (UTC) | APK | SHA-256 | Rapport |
+|---|---|---|---|---|---|
+| Marchand | `24a31c53-618c-4de8-b97f-08d185cadd2c` | 17:27 | [Télécharger](https://expo.dev/artifacts/eas/hSMsM6mPFo9EdXH36dJLUkZHHZTzHqcOS2YPU7b7eQg.apk) (99 858 541 octets) | `bee2e3e5…2214374` | [marchand-build.json](recette/revue-2026-10-13/marchand-build.json) |
+| Livreur | `b97b5fce-71c9-471b-b879-942c68ef4460` | 17:32 | [Télécharger](https://expo.dev/artifacts/eas/Om0vQAUe3e2V9pSdrYQt6vsEg-nCeLhXs37OvB-dhxs.apk) (109 058 985 octets) | `7e804ec6…119558` | [livreur-build.json](recette/revue-2026-10-13/livreur-build.json) |
+
+Ces APK embarquent les corrections d'app de la revue (`Accept-Language: fr`, issue d'une course
+limitée aux statuts 7 et 8, boutique nulle ignorée) et remplacent `4bd04f43` (marchand) et
+`da6298ae` (livreur) comme versions courantes de recette. **Aucun parcours Maestro ni aucun cas
+terrain n'a encore été rejoué sur eux** : la recette du lot 16 et la séance du lot 18 se font sur ces
+versions, en identifiant séparément le source de l'APK (`334fd3c`) et celui du serveur de recette.
