@@ -19,7 +19,21 @@ if (! is_dir($destination)) {
 require $root . '/web/vendor/autoload.php';
 (new PHPUnit\TextUI\Configuration\Builder())->build(['phpunit', '--configuration', $root . '/web/phpunit.xml']);
 
-$fixture = new Tests\Feature\SettlementStatementTest('test_le_releve_genere_porte_un_numero_conforme_et_le_net_attendu');
+$fixture = new class('test_le_releve_genere_porte_un_numero_conforme_et_le_net_attendu') extends Tests\Feature\SettlementStatementTest {
+    public function createApplication(): Illuminate\Foundation\Application
+    {
+        $app = parent::createApplication();
+        $connection = $app->make('db')->connection();
+        // Vérifier la configuration résolue avant la migration du décor,
+        // y compris une éventuelle DATABASE_URL qui remplacerait DB_DATABASE.
+        if (! $app->environment('testing') || $connection->getConfig('driver') !== 'sqlite'
+            || $connection->getConfig('database') !== ':memory:') {
+            throw new RuntimeException('La connexion effective doit être SQLite en mémoire.');
+        }
+
+        return $app;
+    }
+};
 (new ReflectionMethod($fixture, 'setUp'))->invoke($fixture);
 try {
     app()->setLocale('fr');
@@ -38,7 +52,7 @@ try {
     ])->save();
 
     // Réemploi exact des trois colis de la fiche comptable, sans copier leurs calculs.
-    $invoice = (new ReflectionMethod($fixture, 'genererReleve'))->invoke($fixture);
+    $invoice = (new ReflectionMethod(Tests\Feature\SettlementStatementTest::class, 'genererReleve'))->invoke($fixture);
     $invoice->forceFill(['status' => App\Enums\InvoiceStatus::PAID, 'paid_on' => '2026-10-14'])->save();
     $invoice = $invoice->fresh();
     $statement = App\Services\Invoicing\SettlementStatement::for($invoice);
