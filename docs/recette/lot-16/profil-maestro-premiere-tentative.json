@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "runId": 38386983490,
+  "runAttempt": 1,
+  "workflowSha": "b1f2f2890188be3a2bf8cb515f9f9343ba1fec48",
+  "apkSourceSha": "b1f2f2890188be3a2bf8cb515f9f9343ba1fec48",
+  "conclusion": "failure",
+  "stage": "emulator_script_dispatch_before_apk_install",
+  "apkInstalled": false,
+  "casesExecuted": 0,
+  "cause": "RUNNER_EXECUTES_EACH_SCRIPT_LINE_SEPARATELY",
+  "ecriture": false,
+  "captures": false
+}
