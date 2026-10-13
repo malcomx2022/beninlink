@@ -87,13 +87,16 @@ décision contraire, c'est la règle en vigueur, parce que son absence doublait 
 
 | Contrôle | Avant corrections | Après corrections |
 |---|---|---|
-| `php artisan test` (suite complète, SQLite, `memory_limit=1G`) | **1 457 tests, 52 038 assertions, 0 échec** (970 s) | voir le résultat consigné ci-dessous |
+| `php artisan test` (suite complète, SQLite, `memory_limit=1G`) | **1 457 tests, 52 038 assertions, 0 échec** (970 s) | **1 475 tests, 52 133 assertions, 0 échec** (960 s) |
 | `BackendMobileAlignmentTest` (nouveau) | — | **18 tests, 95 assertions**, verts |
 | `mobile/` : `tsc --noEmit`, `expo lint`, `jest` | verts ; 242 tests (1 échec de délai au premier passage à froid, `ShopFormScreen.test.tsx`, non reproduit sur 2 passages) | verts ; **244 tests** |
 | `mobile-livreur/` : `tsc --noEmit`, `expo lint`, `jest` | verts ; 242 tests (1 échec au premier passage à froid, non reproduit sur 3 passages) | verts ; **244 tests** |
 | `git diff --check` | — | propre |
 
-Résultat de la suite complète après corrections : _(renseigné à la fin de l'exécution, § 5 bis)_.
+La suite complète après corrections a aussi été jouée par l'intégration continue sur la pull request
+[#251](https://github.com/malcomx2022/beninlink/pull/251) (run `38429776098` : « Suite de tests »,
+« Apps Expo » ×2, « Répétition de déploiement » et « Orchestration Maestro » verts) avant sa fusion
+dans `main` (`ef06279`).
 
 Les deux échecs « à froid » tiennent au premier rendu d'un écran après installation (17–25 s de
 passage contre 7 s à chaud) et au délai Jest par défaut (5 s) ; ils ne se reproduisent pas et ne
