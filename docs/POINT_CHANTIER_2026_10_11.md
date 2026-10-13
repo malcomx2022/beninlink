@@ -44,7 +44,7 @@ contrôles humains restent à exécuter dans `guides/recette-pilote/lot-17-suivi
 | 13 | Formulaire boutique : lecture confirmée, routes, confirmation exclusive et écritures protégées (PR #233), inclus dans le build c1b34ff. | Recette boutique sur téléphone à consigner. |
 | 14 | Liste des boutiques corrigée ; PR #234 fusionnée, tests et déploiements SSH réussis, build c1b34ff disponible. | Recette boutique sur téléphone ouverte. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
 | 15 | PR #235/#237/#240 fusionnées ; deux builds c1b34ff vérifiés, comptes READY. Maestro récent 6/6 marchand et 4/4 livreur (tentative 2), preuves archivées. | **Partie automatisée validée** ; installation à attester, démarrage livreur à surveiller (tentative 1 bloquée, cause inconnue). Terrain au lot 16. |
-| 16 | PR #243 fusionnée ; refus d'inscription vide, défilement après erreurs et correctifs SDK 57 validés. Deux nouveaux builds FINISHED sur 541d2a4, Maestro 7/7 marchand et 4/4 livreur, preuves archivées. | **Tranche automatisée livrée** ; installation, inscription/SMS complète, caméra/signature/GPS/push et huit cas terrain encore à observer. |
+| 16 | Première tranche PR #243 : refus d’inscription vide et SDK aligné, 7/7 marchand et 4/4 livreur. Correction Profil PR #246/#247 : APK marchand 4bd04f43 depuis b1f2f28, 7/7 avec trois boutons et accès confirmé par le porteur sur son téléphone. Preuves archivées. | **Anomalie Profil close** ; installation livreur, inscription/SMS complète, caméra/signature/GPS/push et huit cas terrain encore à observer. |
 | 17 | Revue technique comptable réalisée : 89 tests / 450 assertions, exemple PDF/CSV officiel fictif, journal équilibré ; source et checksums archivés. | **Préparation technique livrée** ; avis expert-comptable C1–C3, comptes D16 C4, écrans V1–V4 et retour PME L6 ouverts. Aucun avis humain déduit des tests. |
 
 ## Séquence restante proposée
@@ -65,14 +65,16 @@ terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
 Capture terrain du 2026-10-13 : le lien Profil du tableau de bord marchand est
 recouvert par les trois boutons Android. Correction ciblée SafeAreaView sur
 le bord inférieur, plan avant code dans `LOT_16_RECETTE_TERRAIN.md` ; APK
-marchand corrigé et confirmation sur ce téléphone à consigner. Aucun changement
+marchand 4bd04f43 livré, Maestro 7/7 en mode trois boutons et confirmation
+du porteur sur ce téléphone consignés. Cette anomalie est close. Aucun changement
 de l'API, de l'app livreur ou des décisions Claude.
 
 - Installer et identifier les APK courants sur les deux Android disponibles :
   marchand 4bd04f43-81f3-4cbf-b289-79f16c99a25b depuis b1f2f28 (correction
   du Profil sous la barre Android, PR #246), livreur
   da6298ae-cbf7-4e25-ade7-937ee798e6eb depuis 541d2a4. Leurs rapports de build et checksums
-  sont archivés ; leur installation sur les téléphones n'est pas attestée.
+  sont archivés ; marchand installé et accès au Profil confirmé par le porteur
+  le 2026-10-13. Installation/disponibilité livreur encore à confirmer.
 - Contrôler le démarrage livreur à froid : première tentative 0/4 avant
   formulaire, seconde 4/4 sur le même APK. Cause non établie ; consigner et
   diagnostiquer si le défaut réapparaît. Ancienne preuve `maestro-c1b34ff.json` ;

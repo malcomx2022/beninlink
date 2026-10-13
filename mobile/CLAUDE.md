@@ -4,7 +4,7 @@
 > Garder < 200 lignes. Aucun secret ici.
 
 ## Rôle & financement
-- Correction terrain (2026-10-13) : le tableau de bord utilise SafeAreaView sur le bord inférieur uniquement, flex: 1. Le Stack gère le haut ; aucun lien ne doit finir sous la barre Android. Plan dans `../docs/LOT_16_RECETTE_TERRAIN.md` ; nouveau build requis, ne pas valider le correctif sur l'ancien APK.
+- Correction terrain (2026-10-13) : tableau de bord SafeAreaView sur le bord inférieur uniquement, flex: 1 ; le Stack gère le haut. Livrée en PR #246, APK 4bd04f43 installé et Profil confirmé accessible par le porteur ; plan et preuves dans `../docs/LOT_16_RECETTE_TERRAIN.md`.
 - Lot 17 (2026-10-13) : exemple comptable PDF/CSV validé côté serveur ; ouverture du PDF sur Android, rendu des écrans et avis métier encore à exécuter. `../docs/LOT_17_CONTROLE_METIER_VISUEL.md`. Aucun code d'app changé, builds lot 16 conservés.
 Application **marchand (PME)**, React Native / Expo. **Financée — ligne 11 / TDR-L8**
 (livrable : app mobile-first React Native + APK Android pour les tests des 5 PME pilotes).
@@ -86,7 +86,7 @@ Vert `#12503A` · Ocre `#E0A63C` · rouge = incident. Sora (titres/chiffres) + D
   `eas credentials` ; en Expo Go, seul l'appareil physique reçoit.
 
 ## Commandes
-- APK courant après correction Profil (PR #246) : build 4bd04f43 depuis b1f2f28, rapport `../docs/recette/lot-16/profil-marchand-build.json`. Reprise Maestro avec préparation trois boutons exécutée par script Bash, après un arrêt du runner avant installation. Confirmation physique encore ouverte.
+- APK courant après correction Profil (PR #246/#247) : 4bd04f43 depuis b1f2f28, rapport `../docs/recette/lot-16/profil-marchand-build.json`. Maestro 38387998670 7/7, navigation trois boutons confirmée ; porteur confirme le Profil accessible après installation. Anomalie close ; preuves `profil-marchand-maestro.json` et `profil-telephone.json`.
 - Lot 16 (PR #243) : parcours 07 d'inscription vide, vrai auth/client sans fetch/OTP, défilement après erreurs. Build c9d81960 depuis 541d2a4 FINISHED, Maestro 38294342839 7/7 ; correctifs Expo validés, moteurs conservés. Preuves `../docs/recette/lot-16/` ; M9 SMS et terrain ouverts.
 - Lot 15 : deux comptes READY (38224560693 tentative 2) ; Maestro marchand c1b34ff 6/6 au run 38231137847. Preuves sans valeurs dans `../docs/recette/lot-15/`, sources anciennes distinctes. Installation et terrain ouverts ; inscription/SMS d'abord au plan `../docs/LOT_16_RECETTE_TERRAIN.md`.
 - Lot 15, reprise Actions : cinq correctifs SDK 57 demandés par doctor (expo, constants, linking, notifications, router) ; locks actualisés ensemble. Aucun contrôle doctor exclu. Résultats et builds dans `../docs/LOT_15_BUILDS_RECETTE.md`.

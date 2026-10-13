@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-10-13",
+  "phase": "corrected_merchant_apk_three_button_navigation",
+  "runId": 38387998670,
+  "runAttempt": 1,
+  "workflowSha": "6e4f8195d42c6be2a831db52c4de49a1093d1f1a",
+  "apkSourceSha": "b1f2f2890188be3a2bf8cb515f9f9343ba1fec48",
+  "buildReport": "profil-marchand-build.json",
+  "artifactId": 11807448675,
+  "artifactDigest": "sha256:76f207c0555bf65b69c07b58841d40ac5858daa0e87db362c7cb8101f663cca1",
+  "ecriture": false,
+  "captures": false,
+  "navigationMode": "three-button",
+  "navigationModeConfirmedByRuntimeLog": true,
+  "conclusion": "success",
+  "passed": 7,
+  "total": 7,
+  "flows": [
+    {
+      "flow": "06-deconnexion",
+      "status": "passed"
+    },
+    {
+      "flow": "05-releves",
+      "status": "passed"
+    },
+    {
+      "flow": "01-connexion-refusee",
+      "status": "passed"
+    },
+    {
+      "flow": "03-colis",
+      "status": "passed"
+    },
+    {
+      "flow": "02-tableau-de-bord",
+      "status": "passed"
+    },
+    {
+      "flow": "07-inscription-incomplete",
+      "status": "passed"
+    },
+    {
+      "flow": "04-portefeuille",
+      "status": "passed"
+    }
+  ],
+  "physicalPhoneValidation": "confirmed_by_user",
+  "physicalProof": "profil-telephone.json"
+}

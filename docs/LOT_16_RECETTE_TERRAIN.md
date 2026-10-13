@@ -227,3 +227,25 @@ Plan de reprise avant modification : déplacer ce bloc dans un script Bash
 appelé en une seule ligne, vérifier refus/confirmation et isolation livreur,
 puis rejouer le même APK sur la branche avant fusion. Aucun rebuild nécessaire
 pour cette correction de l'orchestration ; aucun résultat d'app tiré de cet arrêt.
+
+### Correction livrée et confirmée
+
+PR #247 fusionnée, préparation exécutée dans `ci/maestro-navigation.sh` par
+un seul appel Bash. Quinze contrôles locaux réussis, puis CI 38387999387
+verte sur 6e4f819 et reprise Android 38387998670 réussie sur cette branche :
+**7/7**, dont `06-deconnexion` (ouvrir Profil depuis le bas du tableau de bord,
+puis se déconnecter). Navigation trois boutons confirmée par la sortie réelle
+du script ; JUnit vérifié, écriture métier et captures désactivées.
+Preuve `recette/lot-16/profil-marchand-maestro.json`.
+
+APK testé : [marchand 4bd04f43](https://expo.dev/artifacts/eas/yPQ0nocQcffz5PbX5GjnzPUEA1AYGmQbjNP_cRuqg2c.apk),
+source b1f2f28, compilé avant la correction du script de recette. Le script
+et les preuves ne modifient pas le code embarqué ; ce même APK contient le
+SafeAreaView de la PR #246. Source/config/projet/sha256 archivés dans le rapport.
+
+Le **2026-10-13**, le porteur confirme après installation de cet APK :
+« Oui, le profil est accessible », en réponse au contrôle du défilement et
+du toucher Profil au-dessus des trois boutons Android. Preuve
+`recette/lot-16/profil-telephone.json`. **Anomalie Profil close** ; aucune autre
+ligne terrain (SMS, R1–R8, photo/signature, paiements, GPS/push) n'est validée
+par cette seule confirmation. Claude S149 et D1–D16 conservés.
