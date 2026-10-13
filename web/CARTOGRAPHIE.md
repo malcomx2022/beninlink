@@ -10225,3 +10225,13 @@ Préparation technique livrée ; avis comptable C1–C3, relecture comptes D16 C
 `docs/guides/recette-pilote/lot-17-suivi.csv`. Le PDF fictif d'une page inspecté
 ne valide ni les écrans Android, ni l'opposabilité, ni les données de recette.
 Lot 16 terrain et lot 18 cinq PME/DAT ouverts ; aucune S150 attribuée.
+
+## Correction terrain marchand — profil sous la barre Android (2026-10-13)
+
+Capture du porteur : le dernier lien du tableau de bord, Profil, est derrière
+les boutons Android. Le tableau de bord n'utilisait pas de zone sûre en bas.
+Plan avant modification dans `docs/LOT_16_RECETTE_TERRAIN.md` ; SafeAreaView
+sur le bord inférieur uniquement avec flex: 1, haut conservé au Stack.
+Aucun service, endpoint ni décision modifié, dernière session Claude S149.
+Le parcours existant 06-deconnexion ouvre ce lien ; nouveau build marchand,
+reprise Maestro et confirmation sur le téléphone à trois boutons nécessaires.

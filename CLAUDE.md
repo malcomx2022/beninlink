@@ -56,6 +56,7 @@ Le module **FedaPay** vit **entièrement dans `web/`**. Les apps ouvrent seuleme
 l'`payment_url` renvoyée par le backend ; elles n'accèdent jamais aux clés.
 
 ## Travailler avec Claude Code
+- Correction terrain marchand (2026-10-13) : tableau de bord protégé en bas par SafeAreaView, pour rendre « Profil » accessible au-dessus des boutons Android. Plan dans `docs/LOT_16_RECETTE_TERRAIN.md` ; nouveau build marchand et reprise Maestro nécessaires, confirmation sur le téléphone encore ouverte. Claude S149 et D1–D16 inchangés.
 - Lot 17, préparation technique (2026-10-13) : `docs/LOT_17_CONTROLE_METIER_VISUEL.md` ; 89 tests comptables/pilote et 450 assertions réussis, PDF/CSV fictifs concordants dans `docs/recette/lot-17/`. Suivi humain C1–C4/V1–V4/L6 à exécuter ; lot 16 terrain ouvert, aucune nouvelle session Claude ni décision D1–D16.
 - Contrôle des comptes de recette (lot 15, PR #240) : run 38224560693 tentative 2, READY pour les deux paires après actualisation des secrets confirmée ; preuve `docs/recette/lot-15/comptes-reprise.json`. Tentative 1 refusée conservée. Validation Laravel en lecture seule autorisée, aucun compte modifié ; Claude S149 inchangé.
 - Historique recette (lot 15) : `docs/LOT_15_BUILDS_RECETTE.md` ; c1b34ff validé 6/6 marchand et 4/4 livreur. Tentative 1 livreur bloquée avant formulaire, cause non établie ; preuve historique `docs/recette/lot-15/maestro-c1b34ff.json`. Les versions courantes sont celles du lot 16 ci-dessous.
