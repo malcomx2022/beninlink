@@ -96,3 +96,7 @@ Suivi cinq PME : `docs/guides/recette-pilote/lot-18-pme-suivi.csv`.
 Disponibilités à organiser (porteur) ; installation livreur non confirmée.
 Huit cas terrain, neuf contrôles humains et cinq PME restent ouverts ;
 aucune réception finale prononcée. Profil marchand confirmé et clos.
+
+Suite lot 18 : `docs/guides/recette-pilote/SEANCE.md` organise les parcours
+et les preuves. Plan préalable `docs/LOT_18_SEANCE_PLAN.md`. Date et
+disponibilités à convenir ; aucun résultat terrain ajouté.

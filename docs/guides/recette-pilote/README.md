@@ -8,6 +8,12 @@
 > **S149** : avant de remettre un APK, ses parcours d'écran se rejouent sur un vrai Android
 > avec Maestro — voir `MAESTRO.md`.
 
+## Séance finale organisée
+
+La [fiche de séance](SEANCE.md) fournit les APK courants, l’ordre des parcours
+et les liens vers les suivis des lots 16–18. Disponibilités encore à organiser ;
+aucun résultat terrain déduit de cette préparation.
+
 ## 0. Répétition générale — ce que la suite prouve avant qu'un téléphone soit allumé
 
 Chaque scénario du §4 a deux moitiés : ce que l'app **affiche** (un humain, un
