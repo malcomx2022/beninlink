@@ -9,6 +9,14 @@ config/ CLAUDE_monorepo_ReactNative.zip
         CLAUDE.md (racine + web/ + mobile/ + mobile-livreur/) + .claude/rules/
         -> décompresser à la racine du dépôt GitHub.
 
-Démarrage : décompresser config/ à la racine ; lancer Claude Code ; prompt A1
-(cartographie) ; puis prompts B (backend) -> C (app marchand) -> D (thème web).
-Dépôt privé (licence Envato) · app livreur = fenêtre Création · maquettes non contractuelles.
+Reprise du projet existant — actualisation du 2026-10-13 :
+Lire CLAUDE.md et docs/POINT_CHANTIER_2026_10_11.md, puis les CLAUDE.md locaux.
+L'archive config/ et les anciens prompts sont des références de conception ;
+ne pas les décompresser sur la mémoire actuelle ni réinitialiser les apps.
+L'app livreur React Native est déjà livrée ; Flutter reste déprécié.
+
+Clôture : docs/LOT_18_CLOTURE_PILOTE.md et docs/DOSSIER_CLOTURE.md.
+Suivis : docs/guides/recette-pilote/lot-4-suivi.csv, lot-17-suivi.csv et
+lot-18-pme-suivi.csv. Recette terrain, avis métier et réception restent ouverts.
+DAT actualisé avec Claude S149 et D1-D16 ; maquettes et prompts historiques
+non contractuels. Licence We Courier conservée ; aucune décision métier changée.

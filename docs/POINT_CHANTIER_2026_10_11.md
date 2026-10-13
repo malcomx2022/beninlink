@@ -126,3 +126,15 @@ La partie automatisée du lot 15 est validée ; prochaines étapes : **16, 17
 et 18**, avec l'installation des APK à attester avant la recette terrain.
 La clôture reste fondée sur les résultats observés et les défauts effectivement
 traités, pas sur les seules suites automatisées.
+
+## Lot 18 — préparation documentaire livrée, réception ouverte
+
+DAT resynchronisé avec S149/D1–D16 ; anciens prompts identifiés comme archives.
+Dossier : `DOSSIER_CLOTURE.md` ; plan : `LOT_18_CLOTURE_PILOTE.md`.
+Suivi ajouté pour les cinq PME, chacune avec colis réel complet et recharge
+sandbox créditée une seule fois. Le porteur indique le 2026-10-13 :
+« Disponibilité encore à organiser ». Installation livreur non confirmée.
+Restent les huit cas terrain du lot 16, neuf contrôles humains du lot 17,
+les cinq PME et la réception du lot 18. Les preuves peuvent se recouper.
+E6 resynchronisation du DAT traitée pour cet état du code ; ni le pilote
+ni la réception globale ne sont clos par cette préparation.

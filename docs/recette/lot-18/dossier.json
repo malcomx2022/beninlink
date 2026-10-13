@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-13",
+  "base_sha": "c14aede4e5af0b81d6007b0f8dfba6b24e66c6e3",
+  "claude_session": "S149",
+  "decisions": "D1–D16 inchangées",
+  "scope": "Préparation documentaire ; réception ouverte",
+  "availability": "Disponibilité encore à organiser (réponse du porteur)",
+  "courier_physical_installation": "non_confirmee",
+  "pending_rows": {
+    "lot-4-suivi.csv": 8,
+    "lot-17-suivi.csv": 9,
+    "lot-18-pme-suivi.csv": 5
+  },
+  "dat_sha256": "d281c005edbceb125275ca485c9e42433c56ce2d7f0240f077593e5fee127432",
+  "checks": [
+    "DOCX relu : trois tableaux conservés",
+    "ZIP intègre et XML analysables",
+    "CSV : colonnes cohérentes ; huit/neuf/cinq lignes à exécuter",
+    "Index Claude racine sous 200 lignes"
+  ],
+  "visual_rendering": "non_effectue"
+}

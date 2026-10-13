@@ -632,3 +632,8 @@ multi-tenancy par `company_id`, **absence d'abstraction de paiement**,
 `WalletRepository::approved()` seul point de crédit du wallet, abonnement Stripe codé
 en dur, `ParcelStatus`, API `/api/v10`. Il contient aussi les constats de sécurité et
 les routes mortes relevés au passage.
+
+Lot 18 (2026-10-13) : DAT resynchronisé et dossier préparé dans
+`docs/DOSSIER_CLOTURE.md` (chemin depuis la racine du dépôt). S149/D1–D16
+inchangées ; huit cas terrain, neuf contrôles humains et cinq PME ouverts.
+Disponibilités à organiser ; réception non prononcée.
