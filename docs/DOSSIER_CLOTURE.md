@@ -59,3 +59,7 @@ par la seule publication de ce dossier.
 Disponibilité au 2026-10-13 : le porteur répond « Disponibilité encore à organiser ».
 Les cinq PME et le téléphone livreur restent à mobiliser ; installation livreur
 non confirmée. Cette réponse ne vaut pas exécution des essais.
+
+Organisation pratique : [fiche de séance](guides/recette-pilote/SEANCE.md).
+Date à convenir ; versions, ordre des opérations et preuves à relever y sont
+regroupés. Les suivis existants restent la source des résultats observés.
