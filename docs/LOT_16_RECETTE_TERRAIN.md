@@ -204,6 +204,8 @@ Plan avant correction :
    ses zones tactiles restent au-dessus de la barre Android, sans marge fixe.
 2. Vérifier typage, lint et suites existantes. Le parcours Maestro
    `06-deconnexion` ouvre déjà le profil depuis le bas du tableau de bord ;
+   activer et confirmer la navigation à trois boutons sur l'émulateur marchand
+   avant de jouer les parcours, sans changer la navigation de l'app livreur.
    conserver les sélecteurs S149. Aucun test de style ne remplace la mesure
    réelle sur Android.
 3. Ouvrir la PR, fusionner après contrôle, compiler l'app marchand depuis le
