@@ -40,7 +40,9 @@ class PushNotificationController extends Controller
         ]);
 
         if ($validation->fails()) {
-            return $this->responseWithError(__('push.invalid_token'), $validation->errors(), 422);
+            // Revue 2026-10-13 : les erreurs par champ sous `data.message`, la
+            // forme que les autres 422 de l'API donnent et que les apps lisent.
+            return $this->responseWithError(__('push.invalid_token'), ['message' => $validation->errors()], 422);
         }
 
         $jeton = (string) $request->input('token');
@@ -76,7 +78,7 @@ class PushNotificationController extends Controller
     {
         $validation = Validator::make($request->all(), ['token' => 'required|string|max:255']);
         if ($validation->fails()) {
-            return $this->responseWithError(__('push.invalid_token'), $validation->errors(), 422);
+            return $this->responseWithError(__('push.invalid_token'), ['message' => $validation->errors()], 422);
         }
 
         // Seulement ses propres appareils : un jeton d'autrui n'est pas à

@@ -82,6 +82,8 @@ describe('en-têtes', () => {
     expect(init.method).toBe('POST');
     expect(init.headers.apiKey).toBe('cle-de-test');
     expect(init.headers.Accept).toBe('application/json');
+    // S90 : la langue se négocie ; l'app est française.
+    expect(init.headers['Accept-Language']).toBe('fr');
     expect(init.headers.Authorization).toBeUndefined();
   });
 

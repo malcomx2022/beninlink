@@ -4,6 +4,7 @@
 > Garder < 200 lignes. Aucun secret ici (les clés vivent dans web/.env).
 
 ## Rôle
+- Revue backend ↔ apps (2026-10-13, `../docs/REVUE_BACKEND_MOBILE_2026_10_13.md`) : les trois issues du livreur ne s'écrivent que depuis « confié » (7) ou « reprogrammé » (8) — `ParcelRepository::COURIER_OUTCOME_FROM`, `deliveryManMayConclude()` après S7, 422 `parcel.courier_outcome_refused` ; la fiche livreur suit la course (`deliveryManDetails()`), pas l'agence. `cash_collection` entier ≥ 0 à la création ; un colis hors « En attente » ne se modifie plus (dépôt + API) ; `wallet/history` et `dashboard/filter` gardent leurs `OR` en fermeture ; le suivi public ne rend plus de ligne `users` ; les retraits en attente comptent dans le solde (`montantEnAttente()`), la modification vise l'URL, une recharge FedaPay ne s'approuve pas à la main. `BackendMobileAlignmentTest`.
 - Lot 17 (2026-10-13) : revue comptable technique, 89 tests/450 assertions et exemple PDF/CSV fictif concordants ; services/contrat/plan inchangés. `../docs/LOT_17_CONTROLE_METIER_VISUEL.md`, preuves `../docs/recette/lot-17/` ; avis comptable, D16 et E5 restent humains.
 - Lot 10 : les refus 422 du profil et du mot de passe utilisent `auth.validation_error` ; erreurs par champ et règles conservées. Voir `../docs/LOT_10_VALIDATION_COMPTE.md`.
 **Lot 3 (2026-10-09)** : détail API des relevés via `SettlementStatement`, comme PDF/export ; COD/TVA partiels

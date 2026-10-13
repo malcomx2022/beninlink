@@ -78,6 +78,15 @@ class WalletController extends Controller
     public function approve($id){
         $this->proprieteVerifiee($id);
 
+        // Revue 2026-10-13 — une recharge FedaPay en attente est une transaction que
+        // le marchand n'a PAS payée (ou pas encore) : seul le webhook signé la crédite
+        // (« seule source de vérité »). Le bouton « Approuver » de la liste la
+        // créditait pourtant sans argent, comme une recharge hors ligne.
+        if (Wallet::companywise()->whereKey($id)->where('source', 'FedaPay')->exists()):
+            Toastr::error(__('parcel.wallet_fedapay_manual_approval_refused'),__('message.error'));
+            return redirect()->back();
+        endif;
+
         if($this->repo->approved($id)):
             Toastr::success(__('parcel.wallet_request_approved_successfully'));
             return redirect()->route('wallet.request.index');

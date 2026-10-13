@@ -10,7 +10,7 @@ import { Button, Card, ErrorText, Muted, Title } from '../../../../src/component
 import { colors } from '../../../../src/theme/colors';
 import { fonts, fontSizes, radii, spacing } from '../../../../src/theme/typography';
 import { formatAmount } from '../../../../src/domain/money';
-import { TAB_STAGES, toMerchantStage } from '../../../../src/domain/parcelStatus';
+import { courierCanConclude, toMerchantStage } from '../../../../src/domain/parcelStatus';
 import { stageLabel, t } from '../../../../src/i18n';
 
 /** Coordonnées si le colis en porte, sinon recherche par adresse. */
@@ -60,8 +60,10 @@ export default function ParcelDetailScreen() {
   );
 
   const stage = parcel ? toMerchantStage(parcel.status) : null;
-  // Le statut ne se change que sur une course encore en cours.
-  const canChange = stage !== null && TAB_STAGES.ongoing.includes(stage);
+  // L'issue ne se déclare que sur une course confiée ou reprogrammée (statuts 7 et 8),
+  // jamais sur un colis encore au ramassage ou à l'entrepôt : le serveur le
+  // refuserait (422). Un livreur aussi ramasseur arrive ici par le push d'affectation.
+  const canChange = parcel !== null && courierCanConclude(parcel.status);
 
   return (
     <ScrollView contentContainerStyle={styles.page}>

@@ -138,3 +138,21 @@ export const TAB_STAGES: Record<'ongoing' | 'delivered' | 'returns', readonly Me
   delivered: ['delivered', 'partial'],
   returns: ['returned'],
 };
+
+/**
+ * Statuts depuis lesquels un livreur conclut SA course (livré, partiel, retour) :
+ * confié (7) ou livraison reprogrammée (8). Même liste que
+ * `ParcelRepository::COURIER_OUTCOME_FROM` côté web/, qui refuse (422) tout le
+ * reste — un colis encore au ramassage ou à l'entrepôt n'est pas « en cours de
+ * livraison », même quand le livreur en est aussi le ramasseur (revue 2026-10-13).
+ */
+export const COURIER_OUTCOME_FROM: readonly number[] = [
+  BackendParcelStatus.DELIVERY_MAN_ASSIGN,
+  BackendParcelStatus.DELIVERY_RE_SCHEDULE,
+];
+
+/** Le livreur peut-il déclarer l'issue de ce colis ? */
+export function courierCanConclude(code: unknown): boolean {
+  const n = typeof code === 'number' ? code : Number(code);
+  return COURIER_OUTCOME_FROM.includes(n);
+}

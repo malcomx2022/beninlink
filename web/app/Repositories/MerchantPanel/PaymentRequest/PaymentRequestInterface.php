@@ -8,4 +8,6 @@ interface PaymentRequestInterface {
     public function edit($id);
     public function update($request);
     public function delete($id);
+    /** Somme des retraits en attente du marchand connecté, hors `$sauf` (revue 2026-10-13). */
+    public function montantEnAttente(?int $sauf = null): float;
 }

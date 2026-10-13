@@ -103,6 +103,8 @@ return array (
     'delivered_cancel'                   => 'Livraison du colis annulée avec succès',
     'partial_delivered_success'          => 'Livraison partielle réussie',
     'partial_delivered_cancel'           => 'Livraison partielle annulée avec succès',
+    // Revue 2026-10-13 : refus des trois issues du livreur hors « en cours de livraison ».
+    'courier_outcome_refused'            => 'Ce colis n\'est pas en cours de livraison : son statut ne permet pas de conclure la course.',
 
 'transfer_to_hub_success'          => 'Colis transféré avec succès vers le hub',
 'delivery_man_assign_success'      => 'Affectation du livreur réussie.',
@@ -113,6 +115,10 @@ return array (
 'feild_required'                   => 'Ce champ est requis.',
 'edit_error_message'               => "Vous ne pouvez pas modifier cela !",
 'delete_error_message'             => "Vous ne pouvez pas supprimer cela !",
+// Revue 2026-10-13 : modification refusée hors « En attente » (API et panneau marchand).
+'update_error_message'             => "Un colis déjà pris en charge ne se modifie plus.",
+// Revue 2026-10-13 : une recharge FedaPay ne se crédite que par le webhook signé.
+'wallet_fedapay_manual_approval_refused' => "Une recharge FedaPay ne s'approuve pas à la main : seul le retour signé de FedaPay la crédite.",
 'total_cash_collection'            => 'Collecte totale en espèces',
 'delivery_man'                     => 'Livreur',
 'transfered_hub'                   => 'Hub de transfert',

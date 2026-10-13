@@ -61,6 +61,8 @@ describe('en-têtes', () => {
     const call = singleCall(fetchMock);
     expect(call.headers.apiKey).toBe(TEST_API_KEY);
     expect(call.headers.Accept).toBe('application/json');
+    // S90 : la langue se négocie ; l'app est française.
+    expect(call.headers['Accept-Language']).toBe('fr');
     expect(call.headers.Authorization).toBeUndefined();
   });
 

@@ -27,6 +27,7 @@ return [
     'credentials_msg'   => 'Credentials not match',
     'resend_otp_msg'    => 'Resend OTP',
     'invalid_otp'       =>  'Invalid OTP',
+    'otp_unknown_mobile' => 'No pending registration for this number.',
     'error_msg'         => 'Something went wrong.',
     'password_reset_link'   => 'Password Reset Link',
     'password_reset'   => 'Password Reset',
