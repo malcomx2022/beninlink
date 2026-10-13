@@ -1,0 +1,71 @@
+{
+    "schema_version": 1,
+    "synthetic": true,
+    "currency": "XOF",
+    "fixture": "SettlementStatementTest::genererReleve",
+    "number": "CO-2026-000001",
+    "issued_on": "2026-10-13",
+    "paid_on": "2026-10-14",
+    "totals": {
+        "collected": 80000,
+        "delivery_fee": 900,
+        "cod_fee": 360,
+        "return_fee": 500,
+        "fees_ht": 1760,
+        "vat": 317,
+        "fees_ttc": 2077,
+        "net": 77923,
+        "net_recorded": 77923,
+        "consistent": true
+    },
+    "lines": [
+        {
+            "tracking_id": "BL-1",
+            "customer_name": "Client BL-1",
+            "date": "13\/10\/2026",
+            "status": "Livré",
+            "collected": 50000,
+            "delivery_fee": 500,
+            "cod_fee": 60,
+            "return_fee": 0,
+            "fees_ht": 560,
+            "vat": 101,
+            "fees_ttc": 661,
+            "net": 49339
+        },
+        {
+            "tracking_id": "BL-2",
+            "customer_name": "Client BL-2",
+            "date": "13\/10\/2026",
+            "status": "Livré",
+            "collected": 30000,
+            "delivery_fee": 400,
+            "cod_fee": 300,
+            "return_fee": 0,
+            "fees_ht": 700,
+            "vat": 126,
+            "fees_ttc": 826,
+            "net": 29174
+        },
+        {
+            "tracking_id": "BL-3",
+            "customer_name": "Client BL-3",
+            "date": "13\/10\/2026",
+            "status": "Retour au coursier",
+            "collected": 0,
+            "delivery_fee": 0,
+            "cod_fee": 0,
+            "return_fee": 500,
+            "fees_ht": 500,
+            "vat": 90,
+            "fees_ttc": 590,
+            "net": -590
+        }
+    ],
+    "balance": {
+        "debit": 82077,
+        "credit": 82077,
+        "pieces": 3,
+        "desequilibrees": []
+    }
+}

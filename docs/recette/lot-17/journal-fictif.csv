@@ -1,0 +1,8 @@
+﻿date;journal;piece;compte;libelle_compte;libelle_ecriture;debit;credit;tiers_ifu;reference
+2026-10-13;VE;CO-2026-000001;4111DEMO017;Clients;"Relevé CO-2026-000001 — prestations de livraison — PME EXEMPLE FICTIF";2077;0;0000000000002;CO-2026-000001
+2026-10-13;VE;CO-2026-000001;7061;"Prestations de services de livraison";"Relevé CO-2026-000001 — prestations de livraison — PME EXEMPLE FICTIF";0;1760;0000000000002;CO-2026-000001
+2026-10-13;VE;CO-2026-000001;4431;"État, TVA facturée sur ventes";"Relevé CO-2026-000001 — prestations de livraison — PME EXEMPLE FICTIF";0;317;0000000000002;CO-2026-000001
+2026-10-13;OD;CO-2026-000001;4712DEMO017;"COD encaissé pour compte de marchands (compte dédié — numéro à valider)";"Relevé CO-2026-000001 — compensation frais / COD — PME EXEMPLE FICTIF";2077;0;0000000000002;CO-2026-000001
+2026-10-13;OD;CO-2026-000001;4111DEMO017;Clients;"Relevé CO-2026-000001 — compensation frais / COD — PME EXEMPLE FICTIF";0;2077;0000000000002;CO-2026-000001
+2026-10-14;BQ;CO-2026-000001;4712DEMO017;"COD encaissé pour compte de marchands (compte dédié — numéro à valider)";"Relevé CO-2026-000001 — reversement du net — PME EXEMPLE FICTIF";77923;0;0000000000002;CO-2026-000001
+2026-10-14;BQ;CO-2026-000001;521;"Banques locales";"Relevé CO-2026-000001 — reversement du net — PME EXEMPLE FICTIF";0;77923;0000000000002;CO-2026-000001

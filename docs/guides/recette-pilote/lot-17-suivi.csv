@@ -1,0 +1,10 @@
+id;controle;responsable;statut;date;sha_serveur;build_marchand;build_livreur;appareil_resolution;reference_preuve;attendu;observe;anomalie;decision
+C1;Concordance relevé app web PDF journal;Expert-comptable et transporteur;a_executer;;;;;;;FCFA entiers et montants figés concordants;;;
+C2;Plan de comptes et journaux D2;Expert-comptable;a_executer;;;;;;;Plan de travail confirmé ou préférence consignée;;;
+C3;Mentions archivage opposabilité du PDF;Expert-comptable;a_executer;;;;;;;Avis identifié sur le PDF officiel;;;
+C4;Opérateurs et banques des comptes antérieurs à S117 D16;Transporteur;a_executer;;;;;;;Chaque compte correspond à son opérateur et sa banque réels;;;
+V1;Pages publiques bureau et téléphone E5;Porteur;a_executer;;;;;;;Charte français et mise en page lisibles;;;
+V2;Back-office relevé comptes affectation E5;Transporteur;a_executer;;;;;;;Dialogues tableaux textes et boutons utilisables;;;
+V3;Panneau et app marchand avec ouverture PDF E5 M7;PME et porteur;a_executer;;;;;;;Parcours et PDF lisibles sur la version identifiée;;;
+V4;App livreur course preuves gains;Livreur et porteur;a_executer;;;;;;;Rendu et permissions utilisables sur la version identifiée;;;
+L6;Retour avec et sans signature facultative S106;PME pilotes et livreur;a_executer;;;;;;;Parcours observés et besoin métier recueilli;;;
