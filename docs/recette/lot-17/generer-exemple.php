@@ -22,14 +22,18 @@ require $root . '/web/vendor/autoload.php';
 $fixture = new class('test_le_releve_genere_porte_un_numero_conforme_et_le_net_attendu') extends Tests\Feature\SettlementStatementTest {
     public function createApplication(): Illuminate\Foundation\Application
     {
-        $app = parent::createApplication();
-        $connection = $app->make('db')->connection();
-        // Vérifier la configuration résolue avant la migration du décor,
-        // y compris une éventuelle DATABASE_URL qui remplacerait DB_DATABASE.
-        if (! $app->environment('testing') || $connection->getConfig('driver') !== 'sqlite'
-            || $connection->getConfig('database') !== ':memory:') {
-            throw new RuntimeException('La connexion effective doit être SQLite en mémoire.');
-        }
+        $app = require dirname(__DIR__, 3) . '/web/bootstrap/app.php';
+        // Après lecture de la configuration, avant les providers et leur accès DB.
+        $app->beforeBootstrapping(Illuminate\Foundation\Bootstrap\RegisterProviders::class,
+            static function (Illuminate\Foundation\Application $app): void {
+                $config = $app->make('config');
+                $database = $config->get('database.connections.' . $config->get('database.default'));
+                if (! $app->environment('testing') || ($database['driver'] ?? null) !== 'sqlite'
+                    || ($database['database'] ?? null) !== ':memory:' || ! empty($database['url'])) {
+                    throw new RuntimeException('La connexion effective doit être SQLite en mémoire sans URL.');
+                }
+            });
+        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
         return $app;
     }

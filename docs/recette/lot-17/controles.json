@@ -81,7 +81,8 @@
     "bank_date": "2026-10-14",
     "generator_php_lint": true,
     "generator_rejects_production": true,
-    "generator_rejects_persistent_database": true
+    "generator_rejects_persistent_database": true,
+    "generator_rejects_persistent_database_url": true
   },
   "human_review_status": "a_executer",
   "files": [

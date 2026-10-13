@@ -64,7 +64,9 @@ SESSION_DRIVER=array
 
 La clé ci-dessus est un paramètre public du test jetable, à ne pas utiliser
 sur une installation. Le générateur refuse tout environnement autre que
-testing/SQLite en mémoire et toute configuration Laravel en cache.
+testing/SQLite en mémoire et toute configuration Laravel en cache. La
+configuration effective est contrôlée avant providers et migration ; toute
+DATABASE_URL est refusée.
 
 Depuis `web/`, créer les dossiers éphémères `storage/framework/cache/data`,
 `storage/framework/sessions`, `storage/framework/views`, `storage/logs`,
