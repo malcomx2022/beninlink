@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-10-13",
+  "evidenceType": "user_confirmation_in_chat",
+  "app": "mobile",
+  "buildId": "4bd04f43-81f3-4cbf-b289-79f16c99a25b",
+  "apkSourceSha": "b1f2f2890188be3a2bf8cb515f9f9343ba1fec48",
+  "scenario": "dashboard_scroll_then_open_profile_above_android_three_button_navigation",
+  "result": "success",
+  "statement": "Oui, le profil est accessible",
+  "scope": "profile_access_only",
+  "remainingTerrainCases": "not_validated_by_this_confirmation"
+}

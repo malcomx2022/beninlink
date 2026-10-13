@@ -65,14 +65,16 @@ terrain confirmé donne lieu à une correction ciblée avant de clore l'étape.
 Capture terrain du 2026-10-13 : le lien Profil du tableau de bord marchand est
 recouvert par les trois boutons Android. Correction ciblée SafeAreaView sur
 le bord inférieur, plan avant code dans `LOT_16_RECETTE_TERRAIN.md` ; APK
-marchand corrigé et confirmation sur ce téléphone à consigner. Aucun changement
+marchand 4bd04f43 livré, Maestro 7/7 en mode trois boutons et confirmation
+du porteur sur ce téléphone consignés. Cette anomalie est close. Aucun changement
 de l'API, de l'app livreur ou des décisions Claude.
 
 - Installer et identifier les APK courants sur les deux Android disponibles :
   marchand 4bd04f43-81f3-4cbf-b289-79f16c99a25b depuis b1f2f28 (correction
   du Profil sous la barre Android, PR #246), livreur
   da6298ae-cbf7-4e25-ade7-937ee798e6eb depuis 541d2a4. Leurs rapports de build et checksums
-  sont archivés ; leur installation sur les téléphones n'est pas attestée.
+  sont archivés ; marchand installé et accès au Profil confirmé par le porteur
+  le 2026-10-13. Installation/disponibilité livreur encore à confirmer.
 - Contrôler le démarrage livreur à froid : première tentative 0/4 avant
   formulaire, seconde 4/4 sur le même APK. Cause non établie ; consigner et
   diagnostiquer si le défaut réapparaît. Ancienne preuve `maestro-c1b34ff.json` ;

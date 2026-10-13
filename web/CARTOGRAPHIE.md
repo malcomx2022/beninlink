@@ -10235,3 +10235,16 @@ sur le bord inférieur uniquement avec flex: 1, haut conservé au Stack.
 Aucun service, endpoint ni décision modifié, dernière session Claude S149.
 Le parcours existant 06-deconnexion ouvre ce lien ; nouveau build marchand,
 reprise Maestro et confirmation sur le téléphone à trois boutons nécessaires.
+
+Correction terrain Profil livrée et confirmée (2026-10-13) : PR #246/#247
+fusionnées ; APK marchand 4bd04f43 depuis b1f2f28, rapport source/config/sha256
+vérifié. Le premier run 38386983490 est arrêté avant installation : le runner
+exécute chaque ligne séparément, son bloc if/case était incomplet. Préparation
+déplacée dans `ci/maestro-navigation.sh`, 15 contrôles locaux puis CI
+38387999387 verte ; reprise Android 38387998670, 7/7 avec trois boutons
+confirmés, dont ouverture du Profil et déconnexion. Écriture/captures désactivées.
+
+Le porteur confirme le Profil accessible sur son téléphone après installation
+du build 4bd04f43 ; preuves `docs/recette/lot-16/profil-marchand-maestro.json`
+et `profil-telephone.json`, première tentative conservée. Anomalie close,
+autres cas terrain toujours ouverts ; aucune décision ni session Claude ajoutée.
