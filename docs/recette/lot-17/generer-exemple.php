@@ -30,7 +30,8 @@ $fixture = new class('test_le_releve_genere_porte_un_numero_conforme_et_le_net_a
                 $database = $config->get('database.connections.' . $config->get('database.default'));
                 if (! $app->environment('testing') || ($database['driver'] ?? null) !== 'sqlite'
                     || ($database['database'] ?? null) !== ':memory:' || ! empty($database['url'])) {
-                    throw new RuntimeException('La connexion effective doit être SQLite en mémoire sans URL.');
+                    fwrite(STDERR, "Exemple refusé : SQLite en mémoire sans URL requis.\n");
+                    exit(1);
                 }
             });
         $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();

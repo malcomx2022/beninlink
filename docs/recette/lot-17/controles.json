@@ -82,7 +82,9 @@
     "generator_php_lint": true,
     "generator_rejects_production": true,
     "generator_rejects_persistent_database": true,
-    "generator_rejects_persistent_database_url": true
+    "generator_rejects_persistent_database_url": true,
+    "generator_url_rejection_exit_code": 1,
+    "generator_success_exit_code": 0
   },
   "human_review_status": "a_executer",
   "files": [
@@ -99,7 +101,7 @@
     {
       "path": "releve-fictif.pdf",
       "bytes": 882129,
-      "sha256": "70eeee2922da488460c64f611be0c71a62498d007bee3146cea2f2172a75ed4f"
+      "sha256": "631202a7cb1dfc86ec72e324681b5403df6eea59b6470174728433e5e49d2b0e"
     },
     {
       "path": "journal-fictif.csv",
