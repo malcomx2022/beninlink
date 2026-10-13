@@ -214,3 +214,16 @@ Plan avant correction :
 4. Fournir le nouvel APK ; confirmer ensuite sur le téléphone à trois boutons
    que « Profil » se touche après défilement. L'essai physique reste distinct
    du passage automatisé ; les autres lignes terrain restent ouvertes.
+
+PR #246 fusionnée : source b1f2f2890188be3a2bf8cb515f9f9343ba1fec48.
+CI 38381791374 verte (242 tests et doctor 21/21/app, Laravel 1457/52038,
+répétition réussie). Build EAS 38384777410 réussi : marchand 4bd04f43 depuis
+ce source, rapport `recette/lot-16/profil-marchand-build.json` vérifié.
+
+Premier passage 38386983490 : arrêt avant installation de l'APK et avant
+Maestro. L'action émulateur exécute chaque ligne de script séparément ; le
+bloc if/case ajouté dans le workflow est donc incomplet à l'exécution.
+Plan de reprise avant modification : déplacer ce bloc dans un script Bash
+appelé en une seule ligne, vérifier refus/confirmation et isolation livreur,
+puis rejouer le même APK sur la branche avant fusion. Aucun rebuild nécessaire
+pour cette correction de l'orchestration ; aucun résultat d'app tiré de cet arrêt.

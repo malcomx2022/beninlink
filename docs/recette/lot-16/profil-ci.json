@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-10-13",
+  "phase": "code_checks_before_corrected_apk",
+  "pullRequest": 246,
+  "headSha": "5ec4b5f1a9a3425c61a7d4d373e9abc33b622392",
+  "mergedSourceSha": "b1f2f2890188be3a2bf8cb515f9f9343ba1fec48",
+  "runId": 38381791374,
+  "runAttempt": 1,
+  "conclusion": "success",
+  "laravel": {
+    "passed": 1457,
+    "assertions": 52038
+  },
+  "merchant": {
+    "testsPassed": 242,
+    "doctorPassed": 21,
+    "doctorTotal": 21
+  },
+  "courier": {
+    "testsPassed": 242,
+    "doctorPassed": 21,
+    "doctorTotal": 21
+  },
+  "deploymentRehearsal": "success",
+  "localOrchestrationTests": {
+    "passed": 11,
+    "total": 11
+  },
+  "claudeSession": "S149",
+  "physicalPhoneValidation": "a_executer"
+}

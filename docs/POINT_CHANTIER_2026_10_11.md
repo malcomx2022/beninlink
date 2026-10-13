@@ -68,9 +68,10 @@ le bord inférieur, plan avant code dans `LOT_16_RECETTE_TERRAIN.md` ; APK
 marchand corrigé et confirmation sur ce téléphone à consigner. Aucun changement
 de l'API, de l'app livreur ou des décisions Claude.
 
-- Installer et identifier les APK 541d2a4 sur les deux Android disponibles :
-  marchand c9d81960-cae5-45c3-8ad0-833ca4d1c363, livreur
-  da6298ae-cbf7-4e25-ade7-937ee798e6eb. Leurs rapports de build et checksums
+- Installer et identifier les APK courants sur les deux Android disponibles :
+  marchand 4bd04f43-81f3-4cbf-b289-79f16c99a25b depuis b1f2f28 (correction
+  du Profil sous la barre Android, PR #246), livreur
+  da6298ae-cbf7-4e25-ade7-937ee798e6eb depuis 541d2a4. Leurs rapports de build et checksums
   sont archivés ; leur installation sur les téléphones n'est pas attestée.
 - Contrôler le démarrage livreur à froid : première tentative 0/4 avant
   formulaire, seconde 4/4 sur le même APK. Cause non établie ; consigner et
