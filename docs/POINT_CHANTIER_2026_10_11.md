@@ -1,4 +1,4 @@
-# Point du chantier — actualisation du 2026-10-12
+# Point du chantier — actualisation du 2026-10-13
 
 État établi depuis main `a2d9e8483ba9069937f74b18760970346f9df7b7`, les
 fichiers Claude (dernière session S149), les décisions D1–D16 et les preuves
@@ -26,6 +26,12 @@ Preuves actuelles distinctes des anciens refus ; plan du lot 16 prêt.
 
 ## Lots réalisés et validation encore ouverte
 
+Actualisation lot 17 depuis main 1963f2b (2026-10-13), dernière session Claude
+S149 : 89 tests comptables/pilote et 450 assertions réussis localement, exemple
+PDF/CSV fictif concordant. Aucun service/API ni décision modifié. Plan et
+preuves dans `LOT_17_CONTROLE_METIER_VISUEL.md` et `recette/lot-17/` ; les neuf
+contrôles humains restent à exécuter dans `guides/recette-pilote/lot-17-suivi.csv`.
+
 | Lots | État du code / des livrables | Ce qui reste à valider |
 |---|---|---|
 | 0–2 | Cartographie et revue d'alignement des trois applications réalisées. | Les constats F01–F08 sont corrigés au lot 3, pas un arriéré à rouvrir. |
@@ -39,6 +45,7 @@ Preuves actuelles distinctes des anciens refus ; plan du lot 16 prêt.
 | 14 | Liste des boutiques corrigée ; PR #234 fusionnée, tests et déploiements SSH réussis, build c1b34ff disponible. | Recette boutique sur téléphone ouverte. Voir `LOT_14_LISTE_BOUTIQUES.md`. |
 | 15 | PR #235/#237/#240 fusionnées ; deux builds c1b34ff vérifiés, comptes READY. Maestro récent 6/6 marchand et 4/4 livreur (tentative 2), preuves archivées. | **Partie automatisée validée** ; installation à attester, démarrage livreur à surveiller (tentative 1 bloquée, cause inconnue). Terrain au lot 16. |
 | 16 | PR #243 fusionnée ; refus d'inscription vide, défilement après erreurs et correctifs SDK 57 validés. Deux nouveaux builds FINISHED sur 541d2a4, Maestro 7/7 marchand et 4/4 livreur, preuves archivées. | **Tranche automatisée livrée** ; installation, inscription/SMS complète, caméra/signature/GPS/push et huit cas terrain encore à observer. |
+| 17 | Revue technique comptable réalisée : 89 tests / 450 assertions, exemple PDF/CSV officiel fictif, journal équilibré ; source et checksums archivés. | **Préparation technique livrée** ; avis expert-comptable C1–C3, comptes D16 C4, écrans V1–V4 et retour PME L6 ouverts. Aucun avis humain déduit des tests. |
 
 ## Séquence restante proposée
 

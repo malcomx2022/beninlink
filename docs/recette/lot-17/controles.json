@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-10-13",
+  "application_source_sha": "1963f2be9a62d87be9f8f522a960cdc3f63bcf45",
+  "claude_session": "S149",
+  "environment": {
+    "php": "8.3",
+    "database": "sqlite :memory:",
+    "network": "none",
+    "real_data": false
+  },
+  "tests": {
+    "total": 89,
+    "passed": 89,
+    "failed": 0,
+    "assertions": 450,
+    "suites": [
+      {
+        "name": "Tests\\Feature\\InvoiceScopeTest",
+        "tests": 3,
+        "assertions": 4
+      },
+      {
+        "name": "Tests\\Feature\\InvoiceSettlementAccountingTest",
+        "tests": 9,
+        "assertions": 27
+      },
+      {
+        "name": "Tests\\Feature\\MerchantInvoiceScopeTest",
+        "tests": 7,
+        "assertions": 18
+      },
+      {
+        "name": "Tests\\Feature\\MerchantStatementBackfillTest",
+        "tests": 4,
+        "assertions": 6
+      },
+      {
+        "name": "Tests\\Feature\\MerchantVatStatusTest",
+        "tests": 5,
+        "assertions": 24
+      },
+      {
+        "name": "Tests\\Feature\\PlanDeComptesSigneTest",
+        "tests": 10,
+        "assertions": 55
+      },
+      {
+        "name": "Tests\\Feature\\RecettePiloteRepetitionTest",
+        "tests": 25,
+        "assertions": 163
+      },
+      {
+        "name": "Tests\\Feature\\ReturnVatTest",
+        "tests": 9,
+        "assertions": 47
+      },
+      {
+        "name": "Tests\\Feature\\SettlementStatementTest",
+        "tests": 9,
+        "assertions": 66
+      },
+      {
+        "name": "Tests\\Feature\\StatementEmailTest",
+        "tests": 6,
+        "assertions": 14
+      },
+      {
+        "name": "Tests\\Feature\\VatRoundingTest",
+        "tests": 2,
+        "assertions": 26
+      }
+    ]
+  },
+  "checks": {
+    "pdf_text_totals_match": true,
+    "csv_lines": 7,
+    "debit": 82077,
+    "credit": 82077,
+    "journal_pieces_balanced": true,
+    "bank_date": "2026-10-14",
+    "generator_php_lint": true,
+    "generator_rejects_production": true,
+    "generator_rejects_persistent_database": true
+  },
+  "human_review_status": "a_executer",
+  "files": [
+    {
+      "path": "comptabilite.junit.xml",
+      "bytes": 27831,
+      "sha256": "79e8ae60114d486e30adb8d53e21a972af71fcab6970bb7bc50767f97ca4cdb7"
+    },
+    {
+      "path": "exemple.json",
+      "bytes": 1840,
+      "sha256": "0f1a980aafa67c9dafdbcb914e5e65c6c0688aaac317990990ca2b16b0dcccbd"
+    },
+    {
+      "path": "releve-fictif.pdf",
+      "bytes": 882129,
+      "sha256": "70eeee2922da488460c64f611be0c71a62498d007bee3146cea2f2172a75ed4f"
+    },
+    {
+      "path": "journal-fictif.csv",
+      "bytes": 1408,
+      "sha256": "231f2bcab805a352f58ef7a6e7e377f39091619161188c79c5fee4e4432b5d4a"
+    }
+  ]
+}

@@ -4,6 +4,7 @@
 > Garder < 200 lignes. Aucun secret ici.
 
 ## Rôle & financement
+- Lot 17 (2026-10-13) : exemple comptable PDF/CSV validé côté serveur ; ouverture du PDF sur Android, rendu des écrans et avis métier encore à exécuter. `../docs/LOT_17_CONTROLE_METIER_VISUEL.md`. Aucun code d'app changé, builds lot 16 conservés.
 Application **marchand (PME)**, React Native / Expo. **Financée — ligne 11 / TDR-L8**
 (livrable : app mobile-first React Native + APK Android pour les tests des 5 PME pilotes).
 Elle **consomme l'API de `web/`** ; aucune logique de paiement propre.

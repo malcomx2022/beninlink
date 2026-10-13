@@ -4,6 +4,7 @@
 > Garder < 200 lignes. Aucun secret ici (les clés vivent dans web/.env).
 
 ## Rôle
+- Lot 17 (2026-10-13) : revue comptable technique, 89 tests/450 assertions et exemple PDF/CSV fictif concordants ; services/contrat/plan inchangés. `../docs/LOT_17_CONTROLE_METIER_VISUEL.md`, preuves `../docs/recette/lot-17/` ; avis comptable, D16 et E5 restent humains.
 - Lot 10 : les refus 422 du profil et du mot de passe utilisent `auth.validation_error` ; erreurs par champ et règles conservées. Voir `../docs/LOT_10_VALIDATION_COMPTE.md`.
 **Lot 3 (2026-10-09)** : détail API des relevés via `SettlementStatement`, comme PDF/export ; COD/TVA partiels
 arrondis au franc et validation commune `PartialDeliveryRequest` (web/API/repository). Retraits : entier positif.

@@ -11,6 +11,7 @@ d'app). Ne pas imputer ce temps
 à la ligne 11.
 
 ## Rôle
+- Lot 17 (2026-10-13) : contrôle technique comptable livré ; rendu sur Android et avis PME L6 sur la signature facultative des retours encore à exécuter. `../docs/LOT_17_CONTROLE_METIER_VISUEL.md`. Aucun code d'app changé, build lot 16 conservé.
 Application **livreur (coursier)**, React Native / Expo. **Consomme l'API de `web/`**
 (tag « Livreur » de `GET /api/v10/openapi.json`, lisible sur `/api/docs`).
 
