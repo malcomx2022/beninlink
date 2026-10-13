@@ -8,11 +8,11 @@ les résultats terrain manquants restent à obtenir.
 
 | Élément | Référence vérifiable |
 |---|---|
-| Marchand courant | Build 4bd04f43-81f3-4cbf-b289-79f16c99a25b, source b1f2f28 ; `recette/lot-16/profil-marchand-build.json` contient URL et SHA-256 |
-| Marchand Android | 7/7 sur l'APK courant avec trois boutons ; `recette/lot-16/profil-marchand-maestro.json` |
-| Confirmation physique marchand | Installation et accès au Profil confirmés par le porteur ; `recette/lot-16/profil-telephone.json` — accès Profil uniquement |
-| Livreur courant | Build da6298ae-cbf7-4e25-ade7-937ee798e6eb, source 541d2a4 ; `recette/lot-16/livreur-build.json` |
-| Livreur Android | 4/4 sur cet APK ; historique et résultats dans `recette/lot-16/maestro-resultats.json` ; installation physique à confirmer |
+| Marchand courant | Build 24a31c53-618c-4de8-b97f-08d185cadd2c, source 334fd3c ; `recette/revue-2026-10-13/marchand-build.json` contient URL et SHA-256 ; Maestro et installation à confirmer |
+| Marchand Android historique | 7/7 sur l’APK 4bd04f43 avec trois boutons ; `recette/lot-16/profil-marchand-maestro.json` |
+| Confirmation physique marchand historique | Sur 4bd04f43, installation et accès au Profil confirmés par le porteur ; `recette/lot-16/profil-telephone.json` — accès Profil uniquement |
+| Livreur courant | Build b97b5fce-71c9-471b-b879-942c68ef4460, source 334fd3c ; `recette/revue-2026-10-13/livreur-build.json` ; Maestro et installation à confirmer |
+| Livreur Android historique | 4/4 sur da6298ae ; historique et résultats dans `recette/lot-16/maestro-resultats.json` ; installation physique à confirmer |
 | Contrôles de code | CI de la correction Profil et de l'orchestration vertes ; `recette/lot-16/profil-ci.json` et PR #246/#247 |
 | Comptabilité technique | 89 tests / 450 assertions ; PDF/CSV fictifs concordants ; `recette/lot-17/README.md` et `controles.json` |
 | DAT | `BeninLink_Documentation_maitre_DAT.docx`, version documentaire actualisée au 2026-10-13 ; décisions et état du pilote resynchronisés |
@@ -63,3 +63,10 @@ non confirmée. Cette réponse ne vaut pas exécution des essais.
 Organisation pratique : [fiche de séance](guides/recette-pilote/SEANCE.md).
 Date à convenir ; versions, ordre des opérations et preuves à relever y sont
 regroupés. Les suivis existants restent la source des résultats observés.
+
+Revue finale après PR #251–253 : `REVUE_FINALE_CLAUDE_2026_10_13.md`.
+P1 à traiter avant réception : données internes des événements livreur et
+atomicité des transitions/retraits concurrents. D17 proposée, non actée.
+Les constats de concurrence sont issus de lecture, non reproduits sous MySQL.
+Le DAT reste un instantané antérieur à cette revue ; le présent complément
+et les rapports EAS décrivent les versions courantes.
