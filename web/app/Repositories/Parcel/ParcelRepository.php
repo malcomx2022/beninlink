@@ -123,6 +123,61 @@ class ParcelRepository implements ParcelInterface {
         return $this->deliveryManParcels()->whereKey($id)->with('merchant', 'merchant.user','merchantShop','deliveryCategory','packaging')->first();
     }
 
+    /**
+     * Revue finale 2026-10-13 (P1) — l'historique d'une course pour l'app livreur :
+     * les clés que l'app lit (`id`, `parcel_id`, `parcel_status`, `note`,
+     * `created_at`), les preuves et des NOMS. `parcelEvents()` embarquait les
+     * relations `users` entières de chaque évènement (courriel, mobile, salaire,
+     * et jusqu'à la revue finale : code SMS, jetons d'appareil des collègues).
+     */
+    public function deliveryManParcelEvents($id) {
+        return ParcelEvent::with(['deliveryMan.user', 'pickupman.user', 'transferDeliveryman.user', 'hub', 'user'])
+            ->where('parcel_id', $id)->orderBy('created_at', 'desc')->get()
+            ->map(fn ($event) => [
+                'id'                    => $event->id,
+                'parcel_id'             => $event->parcel_id,
+                'parcel_status'         => $event->parcel_status === null ? null : (int) $event->parcel_status,
+                'parcel_status_name'    => __('parcelLogs.' . $event->parcel_status),
+                'note'                  => $event->note,
+                'created_at'            => $event->created_at,
+                'delivered_image'       => $event->delivered_image ? static_asset($event->delivered_image) : null,
+                'signature_image'       => $event->signature_image ? static_asset($event->signature_image) : null,
+                'hub'                   => $event->hub?->name,
+                'delivery_man'          => $event->deliveryMan?->user?->name,
+                'pickup_man'            => $event->pickupman?->user?->name,
+                'transfer_delivery_man' => $event->transferDeliveryman?->user?->name,
+                'created_by'            => $event->user?->name,
+            ])->values();
+    }
+
+    /**
+     * Revue finale 2026-10-13 (P1) — la ligne du colis, VERROUILLÉE dans la
+     * transaction qui va l'écrire, et son statut relu sous ce verrou.
+     *
+     * Les gardes des contrôleurs (`deliveryManMayConclude()`, « déjà livré »)
+     * se jouent avant la transaction : deux requêtes simultanées les passaient
+     * toutes deux, puis écrivaient toutes deux. Ici, la seconde attend le verrou
+     * de la première, relit un statut déjà changé, et renonce — l'exception fait
+     * tomber la transaction, rien n'est écrit (SQLite ignore `lockForUpdate`,
+     * MySQL le tient).
+     *
+     * @param  int[]|null  $depuis    statuts admis (null : seuls `$interdits` comptent)
+     * @param  int[]       $interdits statuts qui scellent le colis, quoi qu'il arrive
+     */
+    private function colisVerrouille($id, ?array $depuis, array $interdits): Parcel
+    {
+        $parcel = Parcel::companywise()->whereKey($id)->lockForUpdate()->first();
+        if (blank($parcel)) {
+            throw new \RuntimeException("Colis {$id} introuvable sous verrou.");
+        }
+        $statut = (int) $parcel->status;
+        if (in_array($statut, $interdits, true) || ($depuis !== null && !in_array($statut, $depuis, true))) {
+            throw new \RuntimeException("Colis {$id} : statut {$statut} refusé pour cette transition.");
+        }
+
+        return $parcel;
+    }
+
     public function deliveryTypes(){
         $types=[
             'same_day',
@@ -1731,7 +1786,7 @@ class ParcelRepository implements ParcelInterface {
 
 
 
-    public function returntoQourier($id,$request){
+    public function returntoQourier($id,$request, ?array $depuis = null){
 
         // Le colis doit etre chez nous. Le socle lisait `Parcel::find($id)` nu :
         // un administrateur faisait avancer le colis d'un autre transporteur —
@@ -1741,6 +1796,10 @@ class ParcelRepository implements ParcelInterface {
             return false;
         }
         try {
+            // Revue finale 2026-10-13 (P1) — l'évènement et le statut s'écrivent
+            // ensemble, sous le verrou du colis, après relecture de son statut.
+            return DB::transaction(function () use ($id, $request, $depuis) {
+            $parcel = $this->colisVerrouille($id, $depuis, []);
 
             $returntocourier                = new ParcelEvent();
             $returntocourier->parcel_id     = $id;
@@ -1759,12 +1818,12 @@ class ParcelRepository implements ParcelInterface {
             $returntocourier->parcel_status = ParcelStatus::RETURN_TO_COURIER;
             $returntocourier->created_by    = Auth::user()->id;
             $returntocourier->save();
-            $parcel         = Parcel::find($id);
             $parcel->status = ParcelStatus::RETURN_TO_COURIER;
             $parcel->return_to_courier    = BooleanStatus::YES;
             $parcel->save();
 
             return true;
+            });
         } catch (\Throwable $th) {
 
             return false;
@@ -2360,7 +2419,7 @@ class ParcelRepository implements ParcelInterface {
      * panne ne doit pas defaire une livraison qui a eu lieu — c'est deja la
      * regle posee pour la validation des recharges.
      */
-    public function parcelDelivered($id,$request){
+    public function parcelDelivered($id,$request, ?array $depuis = null){
 
         // Le colis doit etre chez nous, et ne pas etre deja livre.
         $colis = Parcel::companywise()->find($id);
@@ -2369,7 +2428,11 @@ class ParcelRepository implements ParcelInterface {
         }
 
         try {
-            $parcel = DB::transaction(function () use ($id, $request) {
+            $parcel = DB::transaction(function () use ($id, $request, $depuis) {
+
+            // Revue finale 2026-10-13 (P1) — statut relu sous verrou : deux
+            // livraisons simultanées ne passent plus toutes deux le garde ci-dessus.
+            $this->colisVerrouille($id, $depuis, [ParcelStatus::DELIVERED]);
 
             $parcelDelivered                = new ParcelEvent();
             $parcelDelivered->parcel_id     = $id;
@@ -2897,7 +2960,7 @@ class ParcelRepository implements ParcelInterface {
      * la relance etait meme plus perverse — elle recalculait les frais sur le
      * montant DEJA reduit.
      */
-    public function parcelPartialDelivered($id,$request){
+    public function parcelPartialDelivered($id,$request, ?array $depuis = null){
         // Toutes les entrées, même une invocation directe du repository, portent la même règle XOF.
         if (Validator::make($request->all(), (new PartialDeliveryRequest())->rules())->fails()) {
             return false;
@@ -2910,7 +2973,10 @@ class ParcelRepository implements ParcelInterface {
         }
 
         try {
-            $parcel = DB::transaction(function () use ($id, $request) {
+            $parcel = DB::transaction(function () use ($id, $request, $depuis) {
+
+            // Revue finale 2026-10-13 (P1) — statut relu sous verrou (voir `parcelDelivered`).
+            $this->colisVerrouille($id, $depuis, [ParcelStatus::PARTIAL_DELIVERED, ParcelStatus::DELIVERED]);
 
             // Parcel Event
             $parcelPartialDelivered                     = new ParcelEvent();

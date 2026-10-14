@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Backend\MerchantPanel;
 
+use App\Exceptions\InsufficientMerchantBalance;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MerchantPanel\PaymentRequest\StoreRequest;
 use App\Models\Backend\Merchant;
@@ -42,7 +43,14 @@ class PaymentRequestController extends Controller
             return back();
         }
 
-        if($this->repo->store($request)){
+        try {
+            $enregistre = $this->repo->store($request);
+        } catch (InsufficientMerchantBalance $e) {
+            // Le disponible a changé entre la comparaison ci-dessus et le verrou (revue finale, P1).
+            Toastr::warning(__('merchantmanage.not_enough_balance'),__('message.warning'));
+            return back();
+        }
+        if($enregistre){
             Toastr::success(__('paymentrequest.added_msg'),__('message.success'));
             return redirect()->route('merchant-panel.payment-request.index');
         }else{
@@ -82,7 +90,13 @@ class PaymentRequestController extends Controller
                 return back();
             }
 
-            if($this->repo->update($request)){
+            try {
+                $modifie = $this->repo->update($request);
+            } catch (InsufficientMerchantBalance $e) {
+                Toastr::warning(__('merchantmanage.not_enough_balance'),__('message.warning'));
+                return back();
+            }
+            if($modifie){
                 Toastr::success(__('paymentrequest.update_msg'),__('message.success'));
                 return redirect()->route('merchant-panel.payment-request.index');
             }else{

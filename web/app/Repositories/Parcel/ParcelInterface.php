@@ -6,6 +6,12 @@ interface ParcelInterface {
     public function all();
     public function deliveryManParcel();
     public function deliveryManOwns($id);
+    /** Revue 2026-10-13 : le colis est confié au livreur ET en cours de livraison (`COURIER_OUTCOME_FROM`). */
+    public function deliveryManMayConclude($id);
+    /** Revue 2026-10-13 : la fiche d'une course, bornée par la course confiée, pas par l'agence. */
+    public function deliveryManDetails($id);
+    /** Revue finale 2026-10-13 (P1) : les évènements d'une course sans les lignes `users`. */
+    public function deliveryManParcelEvents($id);
     public function filter($request);
     public function get($id);
     public function parcelEvents($id);
@@ -38,7 +44,8 @@ interface ParcelInterface {
     public function deliverymanAssignCancel($id,$request);
     public function deliveryReschedule($id,$request);
     public function deliveryReScheduleCancel($id,$request);
-    public function returntoQourier($id,$request);
+    /** `$depuis` : statuts admis au moment de l'écriture, revérifiés sous verrou (revue finale 2026-10-13, P1). */
+    public function returntoQourier($id,$request, ?array $depuis = null);
     public function returntoQourierCancel($id,$request);
     public function returnAssignToMerchant($id,$request);
     public function returnAssignToMerchantCancel($id,$request);
@@ -46,9 +53,9 @@ interface ParcelInterface {
     public function returnAssignToMerchantRescheduleCancel($id,$request);
     public function returnReceivedByMerchant($id,$request);
     public function returnReceivedByMerchantCancel($id,$request);
-    public function parcelDelivered($id,$request);
+    public function parcelDelivered($id,$request, ?array $depuis = null);
     public function parcelDeliveredCancel($id,$request);
-    public function parcelPartialDelivered($id,$request);
+    public function parcelPartialDelivered($id,$request, ?array $depuis = null);
     public function parcelPartialDeliveredCancel($id,$request);
     public function search($data);
     public function searchDeliveryManAssingMultipleParcel($data);
