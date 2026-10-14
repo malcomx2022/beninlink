@@ -1,7 +1,7 @@
 {{-- Page de consultation de l'API (Swagger UI, chantier 7). La spécification
      vient de {{ $specUrl }}, générée depuis le routeur. --}}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

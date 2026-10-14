@@ -17,12 +17,13 @@ class DeliverycategorySeeder extends Seeder
     public function run()
     {
         $deliverycategorys = [
-            'KG',
-            'Mobile',
-            'Laptop',
-            'Tabs',
-            'Gaming Kybord',
-            'Cosmetices',];
+            // S150 — six catégories de démonstration, en français (la grille D4 crée les siennes).
+            'Poids (kg)',
+            'Téléphone',
+            'Ordinateur portable',
+            'Tablette',
+            'Clavier de jeu',
+            'Cosmétiques',];
         $i = 0;
         for($n = 0; $n < sizeof($deliverycategorys); $n++)
         {

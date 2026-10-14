@@ -162,11 +162,11 @@
                                         <a href="{{ route('parcel.parcel-bulkassign-print', ['parcels' => $parcelsPrint->pluck('id')->toArray(), 'delivery_man_id' => $request->parcel_deliveryman_id]) }}"
                                             class="btn btn-sm btn-primary ml-1 mb-1" target="_blank"
                                             data-toggle="tooltip" data-placement="top"
-                                            title="Print">{{ __('parcel.print') }}</a>
+                                            title="{{ __('levels.print') }}">{{ __('parcel.print') }}</a>
                                     @endif
                                     <a href="{{ route('parcel.parcelDeliveryMan') }}" target="_blank"
                                         class="btn btn-sm btn-secondary mr-1 " data-toggle="tooltip" data-placement="top"
-                                        title="Parcel Map"><i class="fa fa-map-location"></i> {{ __('parcel.map') }}</a>
+                                        title="{{ __('parcel.map') }}"><i class="fa fa-map-location"></i> {{ __('parcel.map') }}</a>
 
                                     <select class="input p-2 select2 select-bulk-type" id="selectAssignType">
                                         <option>{{ __('levels.select_bulk_type') }}</option>
@@ -181,10 +181,10 @@
                                         </option>
                                     </select>
                                     <a href="{{ route('parcel.parcel-import') }}" class="btn btn-sm btn-success ml-1 "
-                                        data-toggle="tooltip" data-placement="top" title="Parcel Import"><i
+                                        data-toggle="tooltip" data-placement="top" title="{{ __('parcel.import_parcel') }}"><i
                                             class="fa fa-plus"></i> {{ __('parcel.import_parcel') }}</a>
                                     <a href="{{ route('parcel.create') }}" class="btn btn-sm btn-primary ml-1 "
-                                        data-toggle="tooltip" data-placement="top" title="Add"><i
+                                        data-toggle="tooltip" data-placement="top" title="{{ __('levels.add') }}"><i
                                             class="fa fa-plus"></i> {{ __('levels.add') }}</a>
                                 </div>
                             </div>
@@ -370,7 +370,7 @@
                                                 @if ($parcel->status == \App\Enums\ParcelStatus::DELIVERED)
                                                     <a href="{{ route('parcel.deliveredInfo', $parcel->id) }}"
                                                         class="btn btn-sm btn-warning ml-1 " data-toggle="tooltip"
-                                                        data-placement="top" title="View">{{ __('View') }}</a>
+                                                        data-placement="top" title="{{ __('levels.view') }}">{{ __('View') }}</a>
                                                 @endif
                                             </td>
                                         </tr>

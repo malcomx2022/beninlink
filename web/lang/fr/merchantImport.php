@@ -8,4 +8,9 @@ return[
     '04'   => 'Catégorie',
     '05'   => 'Type de livraison',
     '06'   => 'cash_collection=0,00 et selling_price=0,00 doivent être numériques.',
+    // S150 : listes déroulantes du fichier modèle (ParcelSampleExport).
+    'sample_error_title' => 'Valeur refusée',
+    'sample_merchant_not_listed' => 'Ce marchand n\'est pas dans la liste.',
+    'sample_prompt_title' => 'Choisir dans la liste',
+    'sample_prompt' => 'Choisissez une valeur dans la liste déroulante.',
 ];

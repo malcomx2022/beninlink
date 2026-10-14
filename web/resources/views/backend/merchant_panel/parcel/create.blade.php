@@ -451,7 +451,7 @@
 @push('scripts')
     <script type="text/javascript" src="{{ static_asset('backend/js/parcel/map-current.js') }}"></script>
     <script async
-        src="https://maps.googleapis.com/maps/api/js?key={{ googleMapSettingKey() }}&libraries=places&callback=initMap">
+        src="https://maps.googleapis.com/maps/api/js?key={{ googleMapSettingKey() }}&language={{ app()->getLocale() }}&region=BJ&libraries=places&callback=initMap">
     </script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>

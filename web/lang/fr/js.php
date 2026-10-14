@@ -34,4 +34,18 @@ return [
     'select_account'          => 'Choisir un compte',
     'days_of_week'            => ['Di', 'Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa'],
     'month_names'             => ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
+    // S150 — les bibliothèques du pied de page (sélecteur de date, Select2, carte) lisent ici (libs/js/i18n/langue.js).
+    'days_long'               => ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
+    'days_short'              => ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
+    'months_short'            => ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'],
+    'select2_no_results'      => 'Aucun résultat',
+    'select2_searching'       => 'Recherche…',
+    'select2_loading_more'    => 'Chargement de résultats supplémentaires…',
+    'select2_input_too_short' => 'Saisissez au moins :n caractère(s)',
+    'select2_input_too_long'  => 'Supprimez :n caractère(s)',
+    'select2_maximum_selected' => 'Vous ne pouvez sélectionner que :n élément(s)',
+    'select2_error_loading'   => 'Impossible de charger les résultats.',
+    'select2_remove_all'      => 'Tout retirer',
+    'select2_remove_item'     => 'Retirer',
+    'delivery'                => 'Livraison',
 ];

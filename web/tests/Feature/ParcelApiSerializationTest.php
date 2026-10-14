@@ -110,12 +110,13 @@ class ParcelApiSerializationTest extends TestCase
         $this->assertArrayNotHasKey('current_balance', $data['parcel']['merchant']);
         $event = $data['parcelEvents'][0];
         $this->assertSame('Preuve fictive', $event['note']);
-        $this->assertSame(['name' => $this->merchant->user->name], $event['user']);
-        foreach (['delivery_man', 'pickupman', 'transfer_deliveryman'] as $relation) {
-            $this->assertSame([
-                'id' => $this->courier->deliveryman->id,
-                'user' => ['name' => 'Livreur test', 'mobile' => '2290197000001'],
-            ], $event[$relation]);
+        $this->assertSame($this->merchant->user->name, $event['created_by']);
+        foreach (['delivery_man', 'pickup_man', 'transfer_delivery_man'] as $relation) {
+            $this->assertSame($this->courier->name, $event[$relation]);
+        }
+        $history = json_encode($data['parcelEvents'], JSON_THROW_ON_ERROR);
+        foreach (['"user"', '"mobile"', '"email"'] as $field) {
+            $this->assertStringNotContainsString($field, $history);
         }
         $this->assertSame(static_asset('uploads/test-photo.jpg'), $event['delivered_image']);
         $this->assertSame(static_asset('uploads/test-signature.png'), $event['signature_image']);

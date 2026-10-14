@@ -8,4 +8,8 @@ return[
     '04'   => 'Category',
     '05'   => 'DeliverType',
     '06'   => 'cash_collection=0.00 and selling_price=0.00 must be numeric.',
+    'sample_error_title' => 'Input error',
+    'sample_merchant_not_listed' => 'Merchant is not in list.',
+    'sample_prompt_title' => 'Select from list',
+    'sample_prompt' => 'Please select a value from the drop-down list.',
 ];

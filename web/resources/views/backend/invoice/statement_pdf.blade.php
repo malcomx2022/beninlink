@@ -4,7 +4,7 @@
 @php($fmt = fn ($v) => number_format((int) $v, 0, ',', ' ') . ' FCFA')
 @php($or = fn ($v) => $v !== '' ? $v : __('statement.missing'))
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <title>{{ __('statement.title') }} {{ $s['number'] }}</title>

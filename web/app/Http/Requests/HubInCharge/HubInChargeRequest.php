@@ -47,11 +47,11 @@ class HubInChargeRequest extends FormRequest
         $validator->after(function ($validator) {
             if(request('status') == Status::ACTIVE)
             if ($this->userUniqueCheck()) {
-                $validator->errors()->add('user_id', trans('validation.attributes.user_assigned'));
+                $validator->errors()->add('user_id', trans('validation.user_already_assigned'));
             }
 
             if ($this->userHubUniqueCheck()) {
-                $validator->errors()->add('user_id', trans('validation.attributes.user_exists'));
+                $validator->errors()->add('user_id', trans('validation.user_already_exists'));
             }
 
         });

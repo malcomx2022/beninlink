@@ -20,17 +20,20 @@ class RoleSeeder extends Seeder
     {
  
 
+        // S150 — le NOM se lit en français ; le SLUG, que le code compare (`where('slug', 'user')`),
+        // reste celui du socle.
         $roles = [
-            'Super Admin',
-            'Admin',
-            'User'
+            'Super administrateur' => 'super-admin',
+            'Administrateur' => 'admin',
+            'Utilisateur' => 'user',
         ];
 
-        for($n = 0; $n < sizeof($roles); $n++)
+        $n = 0;
+        foreach ($roles as $nom => $slug)
         {
             $role              = new Role();
-            $role->name        = $roles[$n]; 
-            $role->slug        = str_replace(' ', '-',  strtolower($roles[$n]));
+            $role->name        = $nom;
+            $role->slug        = $slug;
             if($n == 0){
                 $role->permissions =  $this->superadminPermission(); 
                 $role->company_id  = 1;
@@ -42,6 +45,7 @@ class RoleSeeder extends Seeder
                 $role->permissions=$this->userPermissions();
             } 
             $role->save();
+            $n++;
         }
 
     }

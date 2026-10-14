@@ -35,7 +35,7 @@
                                 <input type="text" name="phone" type="number" placeholder="{{ __('merchantPlaceholder.fraud_check') }}">
                                 <button type="submit" class="btn btn-primary btn-sm ml-1"data-toggle="tooltip" data-placement="top" title="{{ __('levels.search') }}"><i class="fas fa-search"></i></button>
                             </form>
-                            <div class="btn-group" role="group" aria-label="Basic example">
+                            <div class="btn-group" role="group" aria-label="{{ __('levels.actions') }}">
                                 <div style="margin-top: 1px;">
                                     <a href="{{route('merchant-panel.fraud.filter')}}" class="btn btn-primary btn-sm mx-2" data-toggle="tooltip" data-placement="top" title="{{ __('levels.my_list') }}"><i class="fas fa-clipboard-list"></i></a>
                                     <a href="{{route('merchant-panel.fraud.create')}}" class="btn btn-primary btn-sm" data-toggle="tooltip" data-placement="top" title="{{ __('levels.add') }}"><i class="fa fa-plus"></i></a>
@@ -55,7 +55,7 @@
                             </div>
                             @if ($fraud->created_by == Auth::user()->id)
                                 <div class="col-6 text-right">
-                                    <div class="btn-group" role="group" aria-label="Basic example">
+                                    <div class="btn-group" role="group" aria-label="{{ __('levels.actions') }}">
                                         <a class="dropdown-item p-0 mr-3" href="{{route('merchant-panel.fraud.edit',$fraud->id)}}"><i class="fas fa-edit" aria-hidden="true"></i></a>
                                         <form id="delete" action="{{route('merchant-panel.fraud.delete',$fraud->id)}}" method="POST" data-title="{{ __('delete.fraud') }}">
                                             @method('DELETE')

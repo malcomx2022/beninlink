@@ -16,13 +16,14 @@ class DepartmentSeeder extends Seeder
     public function run()
     {
         $departments = [
-            'General Management',
+            // S150 — en français.
+            'Direction générale',
             'Marketing',
-            'Operations',
-            'Finance',
-            'Sales',
-            'Human Resource',
-            'Purchase'];
+            'Opérations',
+            'Finances',
+            'Ventes',
+            'Ressources humaines',
+            'Achats'];
 
         for($n = 0; $n < sizeof($departments); $n++)
         {

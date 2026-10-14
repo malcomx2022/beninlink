@@ -3,6 +3,7 @@ namespace App\Repositories\MerchantPanel\PaymentRequest;
 
 use App\Enums\ApprovalStatus;
 use App\Enums\UserType;
+use App\Exceptions\InsufficientMerchantBalance;
 use App\Models\Backend\Payment;
 use App\Models\Backend\Merchant;
 use App\Models\MerchantPayment;
@@ -95,8 +96,10 @@ class PaymentRequestRepository implements PaymentRequestInterface {
             if (filter_var($request->amount, FILTER_VALIDATE_INT) === false || (int) $request->amount < 1) {
                 return false;
             }
-            if ((int) $request->amount + $service->pendingAmount($merchant, $paymentId) > (float) $merchant->current_balance) {
-                throw ValidationException::withMessages(['amount' => __('merchantmanage.not_enough_balance')]);
+            $pending = $service->pendingAmount($merchant, $paymentId);
+            $available = (float) $merchant->current_balance - $pending;
+            if ((int) $request->amount > $available) {
+                throw new InsufficientMerchantBalance((int) $merchant->id, (float) $request->amount, $available);
             }
 
             $payment->company_id = $merchant->company_id;

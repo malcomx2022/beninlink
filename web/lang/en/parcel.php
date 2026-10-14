@@ -7,6 +7,7 @@ return array (
   'merchant'            => 'Merchant',
   'delivery_charge'     => 'Delivery Charge',
   'vat'                 => 'Vat',
+  'total_charge'        => 'Total Charge',
     'priority'            => 'Priority',
     'normal'               => 'Normal',
     'high'                 => 'High',

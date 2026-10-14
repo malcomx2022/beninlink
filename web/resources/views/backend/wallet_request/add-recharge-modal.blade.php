@@ -5,7 +5,7 @@
             <div class="panel panel-color panel-primary">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modal-title">{{ __('parcel.wallet_recharge') }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}">
                     </button>
                 </div>
                 <div class="modal-body">

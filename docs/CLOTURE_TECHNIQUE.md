@@ -67,3 +67,21 @@ colis dans l'app, volume des listes, choix explicite du second transporteur)
 restent des observations à mesurer/décider ; aucun défaut reproduit n'est réputé
 résolu par une déclaration générale. L'inscription actuelle reste cohérente avec
 la société déterminée par le mécanisme tenant existant, sans nouveau champ API.
+
+## Intégration de la PR Claude #255
+
+La branche reprend main 044be4f et conserve les nouveaux tests P1 de Claude.
+Les événements livreur exposent les noms et preuves, sans `user`, `mobile` ni
+`email` ; les coordonnées utiles restent sur la fiche colis. Les trois issues
+acceptent les statuts de départ explicites du contrat Claude, revérifiés sous
+verrou. L'exception `InsufficientMerchantBalance` garde ses propriétés et
+s'intègre aux erreurs de validation 422. `User::$hidden` est conservé.
+
+Les preuves locales ci-dessus précèdent cette intégration. La CI de la PR
+revérifie l'ensemble, dont les huit essais concurrents, avant fusion. Le
+terminal cloud est indisponible ; aucun contrôle distant n'est réputé passé
+sans lecture de son résultat.
+
+L'intégration conserve aussi la PR Claude #257, session S150 : français du
+back-office par défaut, attributs, bibliothèques et semences, et les trois
+guides utilisateur. Les tests S150 restent présents et sont rejoués par la CI.

@@ -4,7 +4,7 @@
 > Garder < 200 lignes. Aucun secret ici (les clés vivent dans web/.env).
 
 ## Rôle
-- Revue backend ↔ apps (2026-10-13, `../docs/REVUE_BACKEND_MOBILE_2026_10_13.md`) : les trois issues du livreur ne s'écrivent que depuis « confié » (7) ou « reprogrammé » (8) — `ParcelRepository::COURIER_OUTCOME_FROM`, `deliveryManMayConclude()` après S7, 422 `parcel.courier_outcome_refused` ; la fiche livreur suit la course (`deliveryManDetails()`), pas l'agence. `cash_collection` entier ≥ 0 à la création ; un colis hors « En attente » ne se modifie plus (dépôt + API) ; `wallet/history` et `dashboard/filter` gardent leurs `OR` en fermeture ; le suivi public ne rend plus de ligne `users` ; les retraits en attente comptent dans le solde (`montantEnAttente()`), la modification vise l'URL, une recharge FedaPay ne s'approuve pas à la main. `BackendMobileAlignmentTest`.
+- Revue backend ↔ apps (2026-10-13, `../docs/REVUE_BACKEND_MOBILE_2026_10_13.md`) : les trois issues du livreur ne s'écrivent que depuis « confié » (7) ou « reprogrammé » (8) — `ParcelRepository::COURIER_OUTCOME_FROM`, `deliveryManMayConclude()` après S7, 422 `parcel.courier_outcome_refused` ; la fiche livreur suit la course (`deliveryManDetails()`), pas l'agence. `cash_collection` entier ≥ 0 à la création ; un colis hors « En attente » ne se modifie plus (dépôt + API) ; `wallet/history` et `dashboard/filter` gardent leurs `OR` en fermeture ; le suivi public ne rend plus de ligne `users` ; les retraits en attente comptent dans le solde (`montantEnAttente()`), la modification vise l'URL, une recharge FedaPay ne s'approuve pas à la main. `BackendMobileAlignmentTest`. **Suite 2026-10-14 (P1 de #254)** : la fiche livreur sert `deliveryManParcelEvents()` (charge utile limitée, `User::$hidden` masque OTP et jetons) ; les trois issues relisent le colis **sous verrou** dans la transaction (`colisVerrouille()`) ; un retrait réserve le disponible sous verrou marchand (`reserverLeDisponible()`, `InsufficientMerchantBalance`, 422 / Toastr). SQLite ignore le verrou, MySQL le tient.
 - Lot 17 (2026-10-13) : revue comptable technique, 89 tests/450 assertions et exemple PDF/CSV fictif concordants ; services/contrat/plan inchangés. `../docs/LOT_17_CONTROLE_METIER_VISUEL.md`, preuves `../docs/recette/lot-17/` ; avis comptable, D16 et E5 restent humains.
 - Lot 10 : les refus 422 du profil et du mot de passe utilisent `auth.validation_error` ; erreurs par champ et règles conservées. Voir `../docs/LOT_10_VALIDATION_COMPTE.md`.
 **Lot 3 (2026-10-09)** : détail API des relevés via `SettlementStatement`, comme PDF/export ; COD/TVA partiels
@@ -402,6 +402,17 @@ avant les apps.
   Un **numéro de téléphone** saisi entre au format rangé `2290197010007` (**S133**, `App\Support\BeninPhone`,
   middleware global `NormalizePhoneNumbers` sur les écritures) : une règle valide cette forme, une recherche en `GET`
   garde ce qu'on tape, un champ téléphone neuf s'ajoute à `NormalizePhoneNumbers::CHAMPS` (`BeninPhoneNumbersTest`).
+  Le back-office est **français par défaut jusque dans ses attributs, scripts et bibliothèques** (**S150**,
+  `../docs/LOT_19_BACK_OFFICE_FRANCAIS.md`) : un attribut affiché (`title`, `data-title`, `aria-label`, `placeholder`)
+  passe par `__()`, une page servie déclare `lang="{{ … app()->getLocale() }}"`, un script de vue lit `trad.*` ou
+  `(__())`, une carte Google se charge avec `&language={{ app()->getLocale() }}&region=BJ`
+  (`BackOfficeAttributesSpeakFrenchTest`). Les bibliothèques (moment, Select2, datepicker, Summernote) prennent leur
+  langue dans `public/backend/libs/js/i18n/langue.js`, appelé par le pied de page avant **et après** `('scripts')`
+  — jamais le format d'une date, lu côté serveur. Tout champ validé a son libellé dans `validation.attributes`, `fr` et
+  `en` (`ValidationAttributesSpeakFrenchTest`) ; un libellé nomme le champ, un message a sa clé. Une semence écrit le
+  français et garde ses **slugs** ; un libellé d'usine anglais d'une base déjà amorcée est rattrapé par la migration
+  `translate_seeded_labels_to_french`, valeurs d'usine seules (`SeededLabelsSpeakFrenchTest`). Une session neuve est
+  française quoi que dise le navigateur (`FreshSessionSpeaksFrenchTest`).
 - **Le livreur voit l'alerte douanière de sa course, en lecture seule** (**S95**).
   `deliveryman/parcel/details/{id}` porte `customs_alerts` (même `CustomsAlertResource` que S82)
   sur le colis déjà vérifié par `notOwned()` ; un domestique rend `[]`, la course d'un collègue
@@ -649,3 +660,7 @@ Numéros export internationaux préservés, indicatif exigé ; filtres date en42
 429 français, FedaPay limité sans changer webhook signé/idempotent.
 Concurrence réelle MySQL vérifiée séparément et requise avant déploiement.
 D1–D16 et D17 réversible conservées ; aucune nouvelle session Claude inventée.
+
+Intégration de Claude PR #255 : contrat d’événements sans comptes utilisateurs,
+`User::$hidden`, statuts de départ explicites et exception de solde conservés.
+Compléments de clôture technique et tests de concurrence à revérifier dans la CI.

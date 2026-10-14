@@ -48,6 +48,9 @@ class BackOfficeScriptsSpeakFrenchTest extends TestCase
                 $scripts[$chemin] = $fichier->getContents();
             }
         }
+        // S150 — le script qui fait parler les bibliothèques lit `trad` lui aussi (les fichiers de
+        // langue vendus à côté, moment et Summernote, sont des tiers servis tels quels).
+        $scripts['libs/js/i18n/langue.js'] = file_get_contents(public_path('backend/libs/js/i18n/langue.js'));
 
         return $scripts;
     }
@@ -81,6 +84,14 @@ class BackOfficeScriptsSpeakFrenchTest extends TestCase
             foreach ($cles[1] as $cle) {
                 $lues[$cle] = true;
                 $this->assertArrayHasKey($cle, $fr, "{$chemin} lit trad.{$cle}, absente de lang/fr/js.php");
+            }
+        }
+        // S150 — une page sans pied de page (carte du livreur) lit une clé par `__('js.…')` dans sa vue.
+        foreach (Finder::create()->files()->in(resource_path('views'))->name('*.blade.php') as $vue) {
+            preg_match_all('/__\(\s*\'js\.([a-z0-9_]+)\'/', $vue->getContents(), $cles);
+            foreach ($cles[1] as $cle) {
+                $lues[$cle] = true;
+                $this->assertArrayHasKey($cle, $fr, $vue->getRelativePathname() . " lit js.{$cle}, absente de lang/fr/js.php");
             }
         }
         $this->assertSame([], array_values(array_diff(array_keys($fr), array_keys($lues))), 'clé de js.php que plus aucun script ne lit');

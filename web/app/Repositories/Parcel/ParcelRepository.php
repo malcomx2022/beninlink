@@ -124,6 +124,15 @@ class ParcelRepository implements ParcelInterface {
         return $this->deliveryManParcels()->whereKey($id)->with('merchant', 'merchant.user','merchantShop','deliveryCategory','packaging')->first();
     }
 
+    /** Historique livreur limité aux noms et preuves (contrat Claude #255). */
+    public function deliveryManParcelEvents($id)
+    {
+        return \App\Http\Resources\v10\ParcelCourseEventResource::collection(
+            ParcelEvent::with(['deliveryMan.user', 'pickupman.user', 'transferDeliveryman.user', 'hub', 'user'])
+                ->where('parcel_id', $id)->orderByDesc('created_at')->get()
+        )->resolve();
+    }
+
     private function currentCourierAssignment($id): ?ParcelEvent
     {
         return ParcelEvent::where('parcel_id', $id)->whereIn('parcel_status', self::COURIER_OUTCOME_FROM)
@@ -143,13 +152,16 @@ class ParcelRepository implements ParcelInterface {
     }
 
     /** Relecture courante sous verrou : l'état contrôlé est celui qui sera écrit. */
-    private function lockOutcomeParcel($id, string $outcome): ?Parcel
+    private function lockOutcomeParcel($id, string $outcome, ?array $depuis = null): ?Parcel
     {
         $parcel = Parcel::companywise()->whereKey($id)->lockForUpdate()->first();
         if (!$parcel) {
             return null;
         }
         $status = (int) $parcel->status;
+        if ($depuis !== null && !in_array($status, $depuis, true)) {
+            return null;
+        }
         $cancel = in_array($outcome, ['cancel-delivered', 'cancel-partial'], true);
         if (($outcome === 'cancel-delivered' && $status !== ParcelStatus::DELIVERED)
             || ($outcome === 'cancel-partial' && $status !== ParcelStatus::PARTIAL_DELIVERED)
@@ -1795,7 +1807,7 @@ class ParcelRepository implements ParcelInterface {
 
 
 
-    public function returntoQourier($id,$request){
+    public function returntoQourier($id,$request, ?array $depuis = null){
 
         // Le colis doit etre chez nous. Le socle lisait `Parcel::find($id)` nu :
         // un administrateur faisait avancer le colis d'un autre transporteur —
@@ -1805,8 +1817,8 @@ class ParcelRepository implements ParcelInterface {
             return false;
         }
         try {
-            return DB::transaction(function () use ($id, $request) {
-                if (!$this->lockOutcomeParcel($id, 'return')) {
+            return DB::transaction(function () use ($id, $request, $depuis) {
+                if (!$this->lockOutcomeParcel($id, 'return', $depuis)) {
                     return false;
                 }
 
@@ -2429,7 +2441,7 @@ class ParcelRepository implements ParcelInterface {
      * panne ne doit pas defaire une livraison qui a eu lieu — c'est deja la
      * regle posee pour la validation des recharges.
      */
-    public function parcelDelivered($id,$request){
+    public function parcelDelivered($id,$request, ?array $depuis = null){
 
         // Le colis doit etre chez nous, et ne pas etre deja livre.
         $colis = Parcel::companywise()->find($id);
@@ -2438,8 +2450,8 @@ class ParcelRepository implements ParcelInterface {
         }
 
         try {
-            $parcel = DB::transaction(function () use ($id, $request) {
-            $lockedParcel = $this->lockOutcomeParcel($id, 'delivered');
+            $parcel = DB::transaction(function () use ($id, $request, $depuis) {
+            $lockedParcel = $this->lockOutcomeParcel($id, 'delivered', $depuis);
             if (!$lockedParcel) {
                 return false;
             }
@@ -2996,7 +3008,7 @@ class ParcelRepository implements ParcelInterface {
      * la relance etait meme plus perverse — elle recalculait les frais sur le
      * montant DEJA reduit.
      */
-    public function parcelPartialDelivered($id,$request){
+    public function parcelPartialDelivered($id,$request, ?array $depuis = null){
         // Toutes les entrées, même une invocation directe du repository, portent la même règle XOF.
         if (Validator::make($request->all(), (new PartialDeliveryRequest())->rules())->fails()) {
             return false;
@@ -3009,8 +3021,8 @@ class ParcelRepository implements ParcelInterface {
         }
 
         try {
-            $parcel = DB::transaction(function () use ($id, $request) {
-            $lockedParcel = $this->lockOutcomeParcel($id, 'partial');
+            $parcel = DB::transaction(function () use ($id, $request, $depuis) {
+            $lockedParcel = $this->lockOutcomeParcel($id, 'partial', $depuis);
             if (!$lockedParcel) {
                 return false;
             }

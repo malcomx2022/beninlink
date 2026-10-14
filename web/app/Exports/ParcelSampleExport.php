@@ -47,11 +47,12 @@ class ParcelSampleExport implements FromCollection, WithHeadings,WithEvents,With
                 [
                     'merchant_id'     => 'select',
                     'shop_id'          => 'select',
-                    'pickup_address'   => 'Dhaka',
-                    'pickup_phone'     => '015654455555',
-                    'customer_name'    => 'Customer Name',
-                    'customer_phone'   => '12345',
-                    'customer_address' => 'Dhaka',
+                    // S150 — un exemple béninois (S92), plus Dhaka.
+                    'pickup_address'   => 'Carré 123, Cadjèhoun, Cotonou',
+                    'pickup_phone'     => '0197000001',
+                    'customer_name'    => 'Afi Hounkpatin',
+                    'customer_phone'   => '0197000002',
+                    'customer_address' => 'Quartier Fidjrossè, Cotonou',
                     'invoice_no'       => '12345',
                     'category_id'      => 'select',
                     'weight'           => 'select',
@@ -60,7 +61,7 @@ class ParcelSampleExport implements FromCollection, WithHeadings,WithEvents,With
                     'selling_price'    => '100',
                     'packaging_id'     => 'select',
                     'liquid_fragile'   => 'select',
-                    'note'             => 'lkasdfkj'
+                    'note'             => 'Appeler avant la livraison'
                 ]
         ];
 
@@ -81,12 +82,7 @@ class ParcelSampleExport implements FromCollection, WithHeadings,WithEvents,With
                 $merchants  = array_map('strtolower', $merchants);
 
                 //delivery types
-                $delivery_types = [
-                    'Same Day',
-                    'Next Day',
-                    'Sub City',
-                    'Outside City'
-                ];
+                $delivery_types = array_values(__('deliveryType')); // S150
 
 
 
@@ -99,10 +95,10 @@ class ParcelSampleExport implements FromCollection, WithHeadings,WithEvents,With
                 $validation->setShowInputMessage(true);
                 $validation->setShowErrorMessage(true);
                 $validation->setShowDropDown(true);
-                $validation->setErrorTitle('Input error');
-                $validation->setError('Merchant is not in list.');
-                $validation->setPromptTitle('Select from list');
-                $validation->setPrompt('Please select a value from the drop-down list.');
+                $validation->setErrorTitle(__('merchantImport.sample_error_title'));
+                $validation->setError(__('merchantImport.sample_merchant_not_listed'));
+                $validation->setPromptTitle(__('merchantImport.sample_prompt_title'));
+                $validation->setPrompt(__('merchantImport.sample_prompt'));
                 $validation->setFormula1(sprintf('"%s"',implode(',',$merchants)));
 
                 // // clone validation to remaining rows

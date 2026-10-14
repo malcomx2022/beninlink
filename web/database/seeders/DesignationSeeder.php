@@ -16,12 +16,13 @@ class DesignationSeeder extends Seeder
     public function run()
     {
         $designations = [
-            'Chief Executive Officer (CEO)',
-            'Chief Operating Officer (COO)',
-            'Chief Financial Officer (CFO)',
-            'Chief Technology Officer (CTO)',
-            'Chief Legal Officer (CLO)',
-            'Chief Marketing Officer (CMO)'];
+            // S150 — en français.
+            'Directeur général (DG)',
+            'Directeur des opérations',
+            'Directeur administratif et financier (DAF)',
+            'Directeur technique',
+            'Directeur juridique',
+            'Directeur marketing'];
 
         for($n = 0; $n < sizeof($designations); $n++)
         {

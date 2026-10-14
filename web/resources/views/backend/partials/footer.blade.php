@@ -1,6 +1,8 @@
 </div>
     <script src="{{static_asset('backend')}}/vendor/jquery/jquery-3.3.1.min.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    {{-- S150 : la locale française de moment (daterangepicker, sélecteur du tableau de bord) --}}
+    <script src="{{static_asset('backend')}}/libs/js/i18n/moment-fr.js"></script>
 
     <script src="{{static_asset('backend')}}/vendor/bootstrap-five/bootstrap.min.js"></script>
     <script src="{{static_asset('backend')}}/vendor/bootstrap/js/bootstrap.bundle.js"></script>
@@ -36,6 +38,8 @@
         function montantFcfa(n) { return Math.round(Number(n) || 0).toLocaleString('fr-FR') + '\u00a0FCFA'; }
         // S121 : relit un montant affiché (« 15 000 FCFA » comme « 15000.00 ») ; les décimales du socle sont ignorées
         function montantLu(texte) { var n = parseInt(String(texte).split(/[.,]\d{1,2}(?!\d)/)[0].replace(/[^\d-]/g, ''), 10); return isNaN(n) ? 0 : n; }</script>
+    {{-- S150 : moment, Select2, datepicker et Summernote parlent la langue de la page (lu dans trad) --}}
+    <script src="{{static_asset('backend')}}/libs/js/i18n/langue.js"></script>
 
     <script type="text/javascript">
         "use strict";
@@ -53,6 +57,9 @@
         });
     </script>
 @stack('scripts')
+{{-- S150 : rejoué après les scripts empilés — une vue qui recharge Select2 ou charge Summernote remet les défauts --}}
+<script src="{{static_asset('backend')}}/libs/js/i18n/summernote-fr-FR.js"></script>
+<script>appliquerLangue();</script>
 
 {{-- S22 — le push navigateur du back-office est retiré (décision D12).
 

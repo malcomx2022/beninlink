@@ -22,7 +22,7 @@ return [
   'income'               => 'Revenu',
   'user_role'            => 'Utilisateurs et rôles',
   'parcel_bank'          => 'Banque de colis',
-  'account_heads'        => 'Têtes de compte',
+  'account_heads'        => 'Rubriques de compte',
   'account'              => 'Compte',
   'bank_transaction'     => 'Transactions bancaires',
   'salary'               => 'Salaire',

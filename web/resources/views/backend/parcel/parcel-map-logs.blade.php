@@ -59,7 +59,7 @@
     <script type="text/javascript" src="{{ static_asset('backend/js/parcel/map/typed.js') }}"></script>
 
     <script
-        src="https://maps.googleapis.com/maps/api/js?key={{googleMapSettingKey()}}&libraries=places&callback=initAutocomplete">
+        src="https://maps.googleapis.com/maps/api/js?key={{googleMapSettingKey()}}&language={{ app()->getLocale() }}&region=BJ&libraries=places&callback=initAutocomplete">
     </script>
     <script type="text/javascript" src="{{static_asset('backend/js/parcel/map/infobox.min.js')}}"></script>
     <script type="text/javascript" src="{{static_asset('backend/js/parcel/map/markerclusterer.js')}}"></script>
@@ -71,7 +71,7 @@
 <html>
   <head>
     <title>Optimize Route</title>
-    <script src="https://maps.googleapis.com/maps/api/js?key={{googleMapSettingKey()}}"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key={{googleMapSettingKey()}}&language={{ app()->getLocale() }}&region=BJ"></script>
     <script>
       function initMap() {
         var directionsService = new google.maps.DirectionsService();

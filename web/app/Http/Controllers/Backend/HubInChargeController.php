@@ -133,7 +133,7 @@ class HubInChargeController extends Controller
         $hubInCharge                = HubInCharge::where($queryArray)->where('id', '!=', $id)->first();
 
         if(!blank($hubInCharge)){
-            Toastr::error(__('validation.attributes.user_assigned'),__('message.error'));
+            Toastr::error(__('validation.user_already_assigned'),__('message.error'));
             return redirect()->back();
         }
         $queryHubArray['user_id']      = $inCharge->user_id;
@@ -141,7 +141,7 @@ class HubInChargeController extends Controller
         $userHubUnique = HubInCharge::where($queryHubArray)->where('id', '!=', $id)->first();
 
         if(!blank($userHubUnique)){
-            Toastr::error(__('validation.attributes.user_exists'),__('message.error'));
+            Toastr::error(__('validation.user_already_exists'),__('message.error'));
             return redirect()->back();
         }
 

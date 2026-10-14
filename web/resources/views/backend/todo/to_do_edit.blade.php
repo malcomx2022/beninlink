@@ -3,7 +3,7 @@
     <div class="modal-content" id="data-modal">
         <div class="modal-header">
         <h5 class="modal-title" id="exampleModalLabel">{{ __('to_do.to_do_edit')}}</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
             <span aria-hidden="true">&times;</span>
         </button>
         </div>
