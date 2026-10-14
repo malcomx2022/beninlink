@@ -125,3 +125,7 @@ Intégration de Claude PR #255 : contrat d’événements sans comptes utilisate
 Contrôles intégrés réussis. Reprise livraison : `docs/PLAN_CLOTURE_LIVRAISON.md` ;
 builds EAS38599497717 échoués, diagnostic fermé en cours avant reprise et Maestro.
 Huit cas terrain, neuf contrôles humains et cinq PME restent à réceptionner.
+
+Preuve CI de PR conservée (#258) : `docs/recette/cloture-technique/ci.json`,
+complétée par la preuve de main. `lockOutcomeParcel` et
+`MerchantWithdrawalService` portent les transactions communes.

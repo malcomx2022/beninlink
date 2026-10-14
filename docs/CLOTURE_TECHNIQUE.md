@@ -99,3 +99,12 @@ contrôles d'accès et Doctor réussis. Le journal publié masque les détails p
 la cause n'est pas encore identifiée. Un diagnostic à codes fermés est préparé
 avant nouvelle tentative. Aucun APK de clôture ni nouveau résultat Maestro
 n'est déduit de cette tentative. La réception humaine reste ouverte.
+
+## Preuve CI de PR conservée (#258)
+
+PR #256 fusionnée après [CI38592851179](https://github.com/malcomx2022/beninlink/actions/runs/38592851179)
+entièrement verte sur bdfcd4e. Preuve de PR : [ci.json](recette/cloture-technique/ci.json),
+complétée ci-dessus par la CI de main et ses déploiements. Le décor S53
+d'annulation porte les frais inscrits ; un cas protège l'absence de cette
+écriture (refus sans changement), sans masquer le contrôle de périmètre.
+Les réussites incluent les tests Claude #255 et les filets S150.

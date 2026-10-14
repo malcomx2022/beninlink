@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "pr": 256,
+  "sourceSha": "bdfcd4e2f264f8256a8cf57a7ff76ab56d35a842",
+  "mergeSha": "bd3805d7b24ebde938d0e644d6efd87e416f75e2",
+  "claudeSession": "S150",
+  "claudeIntegratedPullRequests": [
+    255,
+    257
+  ],
+  "ciRun": {
+    "id": 38592851179,
+    "url": "https://github.com/malcomx2022/beninlink/actions/runs/38592851179",
+    "result": "success"
+  },
+  "checks": {
+    "laravel": {
+      "tests": 1543,
+      "assertions": 54492
+    },
+    "marchand": {
+      "tests": 252,
+      "expoDoctor": "21/21",
+      "typecheck": "success",
+      "lint": "success"
+    },
+    "livreur": {
+      "tests": 247,
+      "expoDoctor": "21/21",
+      "typecheck": "success",
+      "lint": "success"
+    },
+    "concurrency": {
+      "tests": 8,
+      "assertions": 140,
+      "engine": "MariaDB 11, service CI jetable",
+      "snapshotIsolation": "OFF",
+      "twoConnectionsLockWaitObserved": true
+    },
+    "deploymentRehearsal": "success",
+    "maestroOrchestration": "success",
+    "nativeMaestroOnNewApks": "not_run"
+  },
+  "remaining": {
+    "newApks": "required",
+    "knownApksBeforeClosureChanges": [
+      "24a31c53",
+      "b97b5fce"
+    ],
+    "terrainCases": 8,
+    "humanControls": 9,
+    "pilotCompanies": 5,
+    "reception": "open",
+    "D17": "confirmed"
+  },
+  "limits": [
+    "La preuve ne remplace ni essais sur téléphone ni avis humains.",
+    "Le mode MariaDB snapshot ON et la configuration réelle du serveur ne sont pas déduits de la CI."
+  ],
+  "D17Confirmation": {
+    "date": "2026-10-14",
+    "source": "Porteur : « Confirmer cette règle ».",
+    "codeChanged": false
+  }
+}
