@@ -114,10 +114,15 @@ Maestro et terrain à rejouer. D17 proposée, non actée.
 ## Clôture technique après revue finale
 Plan : `docs/PLAN_CLOTURE_TECHNIQUE.md`. Sérialisation, transitions/retraits
 verrouillés, OTP par société, pagination imbriquée, export et dates corrigés.
-Tests de concurrence MariaDB dédiés ; code et pipeline attendent leurs preuves
-finales. Nouveaux APK requis : 24a31c53/b97b5fce sont antérieurs à ce chantier.
+CI définitive 38592851179 : 1543 tests / 54492 assertions Laravel, 252/247
+Jest, Doctor 21/21/app, 8 tests concurrents / 140 assertions et répétition verts. Nouveaux APK requis : 24a31c53/b97b5fce sont antérieurs à ce chantier.
 D1–D16 et D17 réversible conservées ; réception terrain non prononcée.
 
 Intégration de Claude PR #255 : contrat d’événements sans comptes utilisateurs,
 `User::$hidden`, statuts de départ explicites et exception de solde conservés.
 Compléments de clôture technique et tests de concurrence à revérifier dans la CI.
+
+Clôture technique : PR #256 fusionnée après intégration Claude #255 et S150/#257.
+Preuves `docs/recette/cloture-technique/ci.json` ; transactions via
+`lockOutcomeParcel` et `MerchantWithdrawalService`, contrats de #255 conservés.
+Nouveaux APK et Maestro requis ; huit cas terrain, neuf avis, cinq PME ouverts.

@@ -147,3 +147,16 @@ réservations, OTP tenant, pagination, export et robustesse. Concurrence MariaDB
 jetable : huit tests / 140 assertions. Les APK doivent être recompilés ; les
 preuves finales CI/builds/Maestro seront rattachées à leurs versions exactes.
 D1–D16 inchangées, D17 réversible proposée ; réception terrain ouverte.
+
+## Clôture technique validée
+
+PR #256 fusionnée, Claude #255 et S150/#257 intégrés. CI 38592851179 verte :
+1543 tests / 54492 assertions Laravel, Jest 252/247, typage/lint et Doctor
+21/21/app ; huit cas concurrents / 140 assertions et répétition de déploiement.
+Référence : `recette/cloture-technique/ci.json` et `CLOTURE_TECHNIQUE.md`.
+
+Les helpers historiques #255 sont relayés par les transactions communes de
+`lockOutcomeParcel` et `MerchantWithdrawalService` ; son contrat public et
+ses tests sont conservés. Nouveaux APK et Maestro requis : 24a31c53/b97b5fce
+précèdent ces corrections. Les huit cas terrain, neuf contrôles humains,
+cinq PME et la décision de réception restent ouverts, avec D17 proposée.

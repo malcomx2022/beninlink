@@ -46,9 +46,10 @@ métier nouvelle. Ce chantier ne prononce pas la réception terrain.
 - Jest complets : **252 tests marchand**, **247 tests livreur**, typage et lint réussis.
 - Ciblés : sérialisation/OTP/profil, réservations/comptabilité, affectations,
   pagination, dates et FedaPay réussis ; nouvelles assertions sur les défauts reproduits.
-- Suites complètes et CI : résultats définitifs à consigner après validation de la PR.
-  Expo Doctor local : 19/21, deux requêtes externes indisponibles (Expo/React Native
-  Directory), aucun contournement ajouté ; contrôle réseau à reprendre dans la CI.
+- Suites définitives : **1543 tests / 54492 assertions Laravel**, typage/lint,
+  Jest 252/247 et **Expo Doctor 21/21/app**, répétition de déploiement réussis
+  sur la version intégrée. Le premier Doctor local 19/21 (réseau externe)
+  est dépassé par les deux contrôles CI complets ; aucun contournement ajouté.
 
 ## Livraison et réception
 
@@ -85,3 +86,15 @@ sans lecture de son résultat.
 L'intégration conserve aussi la PR Claude #257, session S150 : français du
 back-office par défaut, attributs, bibliothèques et semences, et les trois
 guides utilisateur. Les tests S150 restent présents et sont rejoués par la CI.
+
+## Validation finale
+
+PR [#256](https://github.com/malcomx2022/beninlink/pull/256) fusionnée après
+[CI 38592851179](https://github.com/malcomx2022/beninlink/actions/runs/38592851179)
+entièrement verte sur bdfcd4e. Preuves dans [ci.json](recette/cloture-technique/ci.json).
+Le décor S53 d'annulation porte désormais les frais inscrits ; un cas protège
+l'absence de cette écriture (refus sans changement), sans masquer le contrôle
+de périmètre. Les réussites incluent les tests Claude #255 et les filets S150.
+
+Le code corrigé est livré ; sa validation native et la réception terrain
+restent ouvertes. Les anciens APK ne contiennent pas la clôture technique.
