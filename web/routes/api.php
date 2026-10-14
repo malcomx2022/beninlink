@@ -179,7 +179,7 @@ Route::prefix('v10')->group(function() {
                 // Sous auth:sanctum : seul un marchand connecté initie une recharge.
                 // Le webhook, lui, est PUBLIC (FedaPay n'a pas de jeton) et se
                 // protège par la signature — voir routes/web.php.
-                Route::post('fedapay/initiate',                              [FedaPayController::class, 'initiate']);
+                Route::post('fedapay/initiate',                              [FedaPayController::class, 'initiate'])->middleware('throttle:fedapay-initiate');
                 Route::get('fedapay/status/{reference}',                     [FedaPayController::class, 'status']);
                 // Mouvements du porte-monnaie prépayé (recharges FedaPay, crédits
                 // manuels, dépenses). Le solde, lui, arrive avec `/profile`.

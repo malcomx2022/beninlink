@@ -19,7 +19,7 @@ import {
   fetchPaymentRequests,
   fetchWalletHistory,
 } from './wallet';
-import { installFetch, ok, singleCall } from '../testing/fetchMock';
+import { fetchCalls, installFetch, jsonResponse, ok, singleCall } from '../testing/fetchMock';
 
 jest.mock('./config', () => ({
   API_BASE_URL: 'https://example.test/api/v10',
@@ -81,12 +81,37 @@ describe('historique du porte-monnaie', () => {
 });
 
 describe('comptes et demandes de retrait', () => {
+  it.each([
+    ['comptes', 'accounts', 'payment-accounts/index', fetchPaymentAccounts],
+    ['retraits', 'payments', 'payment-request/index', fetchPaymentRequests],
+  ] as const)('parcourt toutes les pages de %s en lisant les compteurs du serveur', async (_nom, cle, route, lire) => {
+    fetchMock
+      .mockResolvedValueOnce(ok({ [cle]: [{ id: 12 }] }, { page: { current: 1, per_page: 10, last: 2, total: 2 } }))
+      .mockResolvedValueOnce(ok({ [cle]: [{ id: 11 }] }, { page: { current: 2, per_page: 10, last: 2, total: 2 } }));
+
+    await expect(lire()).resolves.toEqual([{ id: 12 }, { id: 11 }]);
+    expect(fetchCalls(fetchMock).map(({ path }) => path)).toEqual([`${route}?page=1`, `${route}?page=2`]);
+  });
+
+  it.each([
+    ['comptes', 'accounts', fetchPaymentAccounts],
+    ['retraits', 'payments', fetchPaymentRequests],
+  ] as const)('garde le repli d’avant S78 pour les %s et remonte un échec de seconde page', async (_nom, cle, lire) => {
+    const pleine = Array.from({ length: 10 }, (_, i) => ({ id: i }));
+    fetchMock.mockResolvedValueOnce(ok({ [cle]: pleine })).mockResolvedValueOnce(ok({ [cle]: [{ id: 10 }] }));
+    await expect(lire()).resolves.toHaveLength(11);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    fetchMock.mockResolvedValueOnce(ok({ [cle]: pleine })).mockResolvedValueOnce(jsonResponse(500, { success: false, message: 'Réessayer.', data: [] }));
+    await expect(lire()).rejects.toThrow('Réessayer.');
+  });
+
   it('lit les comptes de règlement, et une liste vide si la clé manque', async () => {
     fetchMock.mockResolvedValueOnce(ok({ accounts: [{ id: 4 }] })).mockResolvedValueOnce(ok({}));
 
     await expect(fetchPaymentAccounts()).resolves.toEqual([{ id: 4 }]);
     await expect(fetchPaymentAccounts()).resolves.toEqual([]);
-    expect(fetchMock.mock.calls[0]![0]).toBe('https://example.test/api/v10/payment-accounts/index');
+    expect(fetchMock.mock.calls[0]![0]).toBe('https://example.test/api/v10/payment-accounts/index?page=1');
   });
 
   it('envoie un compte Mobile Money avec les champs `mobile_*` du backend', async () => {
@@ -109,7 +134,7 @@ describe('comptes et demandes de retrait', () => {
   it('lit les demandes de retrait sous `payments`', async () => {
     fetchMock.mockResolvedValueOnce(ok({ payments: [{ id: 9, amount: 5000 }] }));
     await expect(fetchPaymentRequests()).resolves.toEqual([{ id: 9, amount: 5000 }]);
-    expect(singleCall(fetchMock).path).toBe('payment-request/index');
+    expect(singleCall(fetchMock).path).toBe('payment-request/index?page=1');
   });
 
   it('demande un retrait en FCFA entiers et omet une description vide', async () => {

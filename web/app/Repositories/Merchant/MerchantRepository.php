@@ -270,7 +270,11 @@ class MerchantRepository implements MerchantInterface{
     public function resendOTP($request) {
         try {
             $otp                                = random_int(10000, 99999);
-            $merchantUser = User::companywise()->where('mobile', $request->mobile)->first(); 
+            $merchantUser = User::companywise()->where('mobile', $request->mobile)
+                ->where('user_type', UserType::MERCHANT)->where('status', Status::ACTIVE)->first();
+            if (!$merchantUser) {
+                return false;
+            }
             $merchantUser->otp                  = $otp;
             $merchantUser->save();
 
@@ -288,21 +292,24 @@ class MerchantRepository implements MerchantInterface{
     // OTP verification
     public function otpVerification($request) {
         try {
-
-            // S137 — un code sert une fois et pas plus de User::OTP_TTL_MINUTES : par l'API, il ouvre
-            // une session ; le socle le laissait valable sans limite, rejouable après usage.
-            $merchantUser     = User::where('mobile', $request->mobile)->where('otp', $request->otp)
-                ->whereNotNull('otp_expires_at')->where('otp_expires_at', '>', now())
-                ->first();
-            if($merchantUser != null){
+            // S137 — lecture et consommation sous le même verrou : deux validations
+            // simultanées du code ne doivent pas ouvrir deux accès. Le compte reste
+            // marchand, actif et dans la société du site (repli historique société 1).
+            return DB::transaction(function () use ($request) {
+                $merchantUser = User::companywise()->where('mobile', $request->mobile)
+                    ->where('user_type', UserType::MERCHANT)->where('status', Status::ACTIVE)
+                    ->where('otp', $request->otp)->whereNotNull('otp_expires_at')
+                    ->where('otp_expires_at', '>', now())->lockForUpdate()->first();
+                // L'attente du verrou peut dépasser l'échéance qui était vraie
+                // au départ de la requête : on la vérifie aussi après acquisition.
+                if (!$merchantUser || !$merchantUser->otp_expires_at->isFuture()) {
+                    return 0;
+                }
                 $merchantUser->verification_status = Status::ACTIVE;
-                $merchantUser->otp                 = null;
+                $merchantUser->otp = null;
                 $merchantUser->save();
                 return $merchantUser;
-            }
-            else
-                return 0;
-
+            });
         }
         catch (\Exception $e) {
             return false;

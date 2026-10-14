@@ -147,3 +147,32 @@ it('permet une demande entière sur un compte chargé du marchand', async () => 
   expect(writes()).toHaveLength(1);
   expect(writes()[0]).toMatchObject({ path: 'payment-request/store', body: { amount: 1000, merchant_account: 11 } });
 });
+
+it('affiche le onzième retrait et permet de choisir un compte situé sur la seconde page', async () => {
+  const original = fetchMock.getMockImplementation()!;
+  const premiers = Array.from({ length: 10 }, (_, i) => ({ ...account, id: i + 1, mobile_no: `22901970000${i}` }));
+  const derniers = { ...account, mobile_no: '2290197111111' };
+  fetchMock.mockImplementation((url: string) => {
+    const page = url.includes('page=2') ? 2 : 1;
+    const compteurs = { page: { current: page, per_page: 10, last: 2, total: 11 } };
+    if (url.includes('payment-accounts/index')) {
+      return Promise.resolve(ok({ accounts: page === 1 ? premiers : [derniers] }, compteurs));
+    }
+    if (url.includes('payment-request/index')) {
+      const payments = page === 1
+        ? premiers.map(({ id }) => ({ id, amount: 1000, statusName: 'En attente' }))
+        : [{ id: 11, amount: 1100, statusName: 'Ancien retrait réglé' }];
+      return Promise.resolve(ok({ payments }, compteurs));
+    }
+    return original(url);
+  });
+
+  await ouvrir();
+  expect(await screen.findByText('Ancien retrait réglé')).toBeTruthy();
+  await fireEvent.press(screen.getByText('MTN MoMo · 2290197111111'));
+  await fireEvent.changeText(champ(t('wallet.withdrawAmount')), '1000');
+  await fireEvent.press(screen.getByRole('button', { name: t('wallet.withdrawAction') }));
+  expect(await screen.findByText(t('wallet.requestSent'))).toBeTruthy();
+  expect(writes()).toHaveLength(1);
+  expect(writes()[0]).toMatchObject({ path: 'payment-request/store', body: { amount: 1000, merchant_account: 11 } });
+});

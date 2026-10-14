@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Enums\BooleanStatus;
 use App\Enums\ParcelStatus;
 use App\Enums\Status;
+use App\Enums\StatementType;
 use App\Enums\UserType;
 use App\Models\Backend\CourierStatement;
 use App\Models\Backend\DeliveryMan;
+use App\Models\Backend\DeliverymanStatement;
 use App\Models\Backend\Merchant;
 use App\Models\Backend\MerchantStatement;
 use App\Models\Backend\Parcel;
@@ -103,6 +105,21 @@ class ParcelCancelScopeTest extends TestCase
         $this->assertSame(1, VatStatement::where('parcel_id', $mien->id)->count());
     }
 
+    public function test_a_partial_delivery_without_its_original_fee_is_left_unchanged(): void
+    {
+        $colis = $this->colisComplet((int) settings()->id, ParcelStatus::PARTIAL_DELIVERED);
+        DeliverymanStatement::where('parcel_id', $colis->id)->delete();
+        $events = ParcelEvent::where('parcel_id', $colis->id)->count();
+        $cash = $colis->cash_collection;
+
+        $this->assertFalse((bool) app(ParcelInterface::class)->parcelPartialDeliveredCancel($colis->id, new Request([])));
+        $this->assertSame(ParcelStatus::PARTIAL_DELIVERED, (int) $colis->fresh()->status);
+        $this->assertEquals($cash, $colis->fresh()->cash_collection);
+        $this->assertSame($events, ParcelEvent::where('parcel_id', $colis->id)->count());
+        $this->assertSame(0, VatStatement::where('parcel_id', $colis->id)->count());
+        $this->assertSame(0, DeliverymanStatement::where('parcel_id', $colis->id)->count());
+    }
+
     /**
      * Le retour rendu au marchand fait avancer le colis et débite son marchand.
      * Sur le colis d'en face, ni l'un ni l'autre.
@@ -178,6 +195,16 @@ class ParcelCancelScopeTest extends TestCase
         $this->evenement($colis, ParcelStatus::DELIVERY_MAN_ASSIGN, $livreur->id);
         // Et l'evenement du statut courant, que l'annulation supprime.
         $this->evenement($colis, $statut, $livreur->id);
+
+        // D8 : une annulation inverse le montant inscrit, pas le tarif courant.
+        // Le décor partiellement livré doit donc porter son écriture d'origine.
+        if ($statut === ParcelStatus::PARTIAL_DELIVERED) {
+            DeliverymanStatement::forceCreate([
+                'company_id' => $societe, 'parcel_id' => $colis->id,
+                'delivery_man_id' => $livreur->id, 'amount' => 500,
+                'type' => StatementType::INCOME, 'date' => now(), 'note' => 'S53 course',
+            ]);
+        }
 
         return $colis;
     }

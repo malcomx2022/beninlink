@@ -96,8 +96,13 @@
                                         "type": "string",
                                         "description": "Plage « AAAA-MM-JJ To AAAA-MM-JJ »"
                                     },
-                                    "merchant_account": {
-                                        "type": "integer"
+                                    "account": {
+                                        "type": "integer",
+                                        "description": "Identifiant du compte de règlement"
+                                    },
+                                    "type": {
+                                        "type": "integer",
+                                        "description": "Statut de la demande"
                                     }
                                 }
                             }
@@ -157,14 +162,7 @@
                         "description": "Compte d'un autre type (merchant attendu) ou jeton émis pour un autre type"
                     },
                     "422": {
-                        "description": "Erreurs de validation",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationError"
-                                }
-                            }
-                        }
+                        "description": "Date ou plage invalide"
                     }
                 },
                 "security": [
@@ -888,10 +886,10 @@
                 "summary": "Compteurs filtrés par période",
                 "parameters": [
                     {
-                        "name": "filter_date",
+                        "name": "date",
                         "in": "query",
                         "required": false,
-                        "description": "Plage « AAAA-MM-JJ To AAAA-MM-JJ »",
+                        "description": "Date « AAAA-MM-JJ » ou plage « AAAA-MM-JJ To AAAA-MM-JJ », dans cet ordre",
                         "schema": {
                             "type": "string"
                         }
@@ -928,6 +926,9 @@
                     },
                     "403": {
                         "description": "Compte d'un autre type (merchant attendu) ou jeton émis pour un autre type"
+                    },
+                    "422": {
+                        "description": "Date ou plage invalide"
                     }
                 },
                 "security": [
@@ -2286,6 +2287,9 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Cadence dépassée : cinq initiations par minute et utilisateur, trente par société ; attendre avant de réessayer"
+                    },
                     "502": {
                         "description": "FedaPay injoignable"
                     },
@@ -2303,7 +2307,8 @@
                     "api",
                     "CheckApiKey",
                     "auth:sanctum",
-                    "userType:merchant"
+                    "userType:merchant",
+                    "throttle:fedapay-initiate"
                 ],
                 "x-user-type": [
                     "merchant"
@@ -2390,6 +2395,17 @@
                     "Relation"
                 ],
                 "summary": "Vérifier un numéro avant de créer un colis",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "description": "Numéro de page (10 ou 20 éléments par page selon l'endpoint). Depuis S78 la réponse porte un bloc `page` à la racine (`current`, `per_page`, `last`, `total`) : c'est lui qui dit où finit la liste.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2410,7 +2426,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Succès",
+                        "description": "Succès (paginé)",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2422,9 +2438,23 @@
                                             "type": "object",
                                             "properties": {
                                                 "data": {
-                                                    "type": "object"
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "frauds": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/Fraud"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "page": {
+                                                    "$ref": "#/components/schemas/Page"
                                                 }
-                                            }
+                                            },
+                                            "required": [
+                                                "page"
+                                            ]
                                         }
                                     ]
                                 }
@@ -4090,9 +4120,19 @@
                     "Colis"
                 ],
                 "summary": "Colis filtrés",
+                "description": "10 par page ; compteurs S78 à la racine.",
                 "parameters": [
                     {
-                        "name": "status",
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "description": "Numéro de page (10 ou 20 éléments par page selon l'endpoint). Depuis S78 la réponse porte un bloc `page` à la racine (`current`, `per_page`, `last`, `total`) : c'est lui qui dit où finit la liste.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "parcel_status",
                         "in": "query",
                         "required": false,
                         "description": "Statut (App\\Enums\\ParcelStatus)",
@@ -4101,19 +4141,37 @@
                         }
                     },
                     {
-                        "name": "date",
+                        "name": "parcel_date",
                         "in": "query",
                         "required": false,
-                        "description": "Plage de dates",
+                        "description": "Plage « AAAA-MM-JJ To AAAA-MM-JJ »",
                         "schema": {
                             "type": "string"
                         }
                     },
                     {
-                        "name": "search",
+                        "name": "parcel_customer",
                         "in": "query",
                         "required": false,
-                        "description": "Recherche libre",
+                        "description": "Nom du destinataire",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "parcel_customer_phone",
+                        "in": "query",
+                        "required": false,
+                        "description": "Téléphone du destinataire",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "invoice_id",
+                        "in": "query",
+                        "required": false,
+                        "description": "Référence du colis",
                         "schema": {
                             "type": "string"
                         }
@@ -4121,7 +4179,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Succès",
+                        "description": "Succès (paginé)",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4142,8 +4200,14 @@
                                                             }
                                                         }
                                                     }
+                                                },
+                                                "page": {
+                                                    "$ref": "#/components/schemas/Page"
                                                 }
-                                            }
+                                            },
+                                            "required": [
+                                                "page"
+                                            ]
                                         }
                                     ]
                                 }
@@ -4367,7 +4431,8 @@
                                         "type": "string"
                                     },
                                     "customer_phone": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "description": "Numéro national béninois accepté en domestique. Pour un export, indicatif international obligatoire (+228, +233, +234, +225, +226 selon le pays) ; les séparateurs sont retirés sans inventer un indicatif."
                                     },
                                     "cash_collection": {
                                         "type": "integer",
@@ -4514,7 +4579,8 @@
                                         "type": "string"
                                     },
                                     "customer_phone": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "description": "Numéro national béninois accepté en domestique. Pour un export, indicatif international obligatoire (+228, +233, +234, +225, +226 selon le pays) ; les séparateurs sont retirés sans inventer un indicatif."
                                     },
                                     "cash_collection": {
                                         "type": "integer",
@@ -4735,7 +4801,8 @@
                                         "type": "string"
                                     },
                                     "customer_phone": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "description": "Numéro national béninois accepté en domestique. Pour un export, indicatif international obligatoire (+228, +233, +234, +225, +226 selon le pays) ; les séparateurs sont retirés sans inventer un indicatif."
                                     },
                                     "cash_collection": {
                                         "type": "integer",
@@ -5516,9 +5583,21 @@
                     "Retraits"
                 ],
                 "summary": "Comptes de règlement du marchand",
+                "description": "10 par page ; compteurs S78 à la racine.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "description": "Numéro de page (10 ou 20 éléments par page selon l'endpoint). Depuis S78 la réponse porte un bloc `page` à la racine (`current`, `per_page`, `last`, `total`) : c'est lui qui dit où finit la liste.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
-                        "description": "Succès",
+                        "description": "Succès (paginé)",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5539,8 +5618,14 @@
                                                             }
                                                         }
                                                     }
+                                                },
+                                                "page": {
+                                                    "$ref": "#/components/schemas/Page"
                                                 }
-                                            }
+                                            },
+                                            "required": [
+                                                "page"
+                                            ]
                                         }
                                     ]
                                 }
@@ -5809,9 +5894,21 @@
                     "Retraits"
                 ],
                 "summary": "Demandes de retrait du marchand",
+                "description": "10 par page ; compteurs S78 à la racine.",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "description": "Numéro de page (10 ou 20 éléments par page selon l'endpoint). Depuis S78 la réponse porte un bloc `page` à la racine (`current`, `per_page`, `last`, `total`) : c'est lui qui dit où finit la liste.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
-                        "description": "Succès",
+                        "description": "Succès (paginé)",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5832,8 +5929,14 @@
                                                             }
                                                         }
                                                     }
+                                                },
+                                                "page": {
+                                                    "$ref": "#/components/schemas/Page"
                                                 }
-                                            }
+                                            },
+                                            "required": [
+                                                "page"
+                                            ]
                                         }
                                     ]
                                 }
@@ -7675,6 +7778,15 @@
                 "summary": "Colis d'un statut donné",
                 "parameters": [
                     {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "description": "Numéro de page (10 ou 20 éléments par page selon l'endpoint). Depuis S78 la réponse porte un bloc `page` à la racine (`current`, `per_page`, `last`, `total`) : c'est lui qui dit où finit la liste.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
                         "name": "status",
                         "in": "path",
                         "required": true,
@@ -7686,7 +7798,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Succès",
+                        "description": "Succès (paginé)",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7698,17 +7810,18 @@
                                             "type": "object",
                                             "properties": {
                                                 "data": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "parcels": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "$ref": "#/components/schemas/StatusWiseParcel"
-                                                            }
-                                                        }
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/StatusWiseParcel"
                                                     }
+                                                },
+                                                "page": {
+                                                    "$ref": "#/components/schemas/Page"
                                                 }
-                                            }
+                                            },
+                                            "required": [
+                                                "page"
+                                            ]
                                         }
                                     ]
                                 }
@@ -8596,6 +8709,15 @@
                         "schema": {
                             "type": "integer"
                         }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "description": "Date « AAAA-MM-JJ » ou plage « AAAA-MM-JJ To AAAA-MM-JJ »",
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 ],
                 "responses": {
@@ -8643,6 +8765,9 @@
                     },
                     "403": {
                         "description": "Compte d'un autre type (merchant attendu) ou jeton émis pour un autre type"
+                    },
+                    "422": {
+                        "description": "Date ou plage invalide"
                     }
                 },
                 "security": [

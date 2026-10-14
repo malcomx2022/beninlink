@@ -91,6 +91,14 @@ class MerchantAppCustomsContractTest extends TestCase
                 'WALLET_HISTORY_PER_PAGE', 'src/api/wallet.ts',
                 'app/Repositories/Wallet/WalletRepository.php', 'get',
             ],
+            'comptes de règlement' => [
+                'PAYMENT_ACCOUNTS_PER_PAGE', 'src/api/wallet.ts',
+                'app/Repositories/MerchantPanel/PaymentAccount/PaymentAccountRepository.php', 'all',
+            ],
+            'demandes de retrait' => [
+                'PAYMENT_REQUESTS_PER_PAGE', 'src/api/wallet.ts',
+                'app/Repositories/MerchantManage/Payment/PaymentRepository.php', 'getSingleMerchantPayments',
+            ],
         ];
 
         foreach ($paires as $nom => [$constante, $fichierTs, $fichierPhp, $methode]) {
@@ -156,14 +164,16 @@ class MerchantAppCustomsContractTest extends TestCase
         $this->assertStringContainsString('received >= perPage', $regle, 'le repli d’avant S78');
 
         $modules = [
-            'src/api/customs.ts' => 'fetchCustomsAlerts',
-            'src/api/notifications.ts' => 'fetchNotifications',
-            'src/api/merchant.ts' => 'fetchInvoices',
-            'src/api/wallet.ts' => 'fetchWalletHistory',
+            ['src/api/customs.ts', 'fetchCustomsAlerts'],
+            ['src/api/notifications.ts', 'fetchNotifications'],
+            ['src/api/merchant.ts', 'fetchInvoices'],
+            ['src/api/wallet.ts', 'fetchWalletHistory'],
+            ['src/api/wallet.ts', 'fetchPaymentAccountsPage'],
+            ['src/api/wallet.ts', 'fetchPaymentRequestsPage'],
             // S78 : les boutiques paginaient par leur dépôt sans le dire ; l'app lit toutes les pages.
-            'src/api/shops.ts' => 'fetchShopsPage',
+            ['src/api/shops.ts', 'fetchShopsPage'],
         ];
-        foreach ($modules as $fichier => $fonction) {
+        foreach ($modules as [$fichier, $fonction]) {
             $source = $this->source($fichier);
             $depart = strpos($source, "function {$fonction}(");
             $this->assertNotFalse($depart, "{$fichier} : {$fonction}() introuvable");
@@ -179,6 +189,10 @@ class MerchantAppCustomsContractTest extends TestCase
         // Les boutiques s'affichent entières : la liste parcourt toutes les pages.
         $this->assertStringContainsString('fetchAllPages(fetchShopsPage)', $this->source('src/api/shops.ts'),
             'fetchShops() ne lit plus toutes les pages : un marchand à onze boutiques en verrait dix');
+        foreach (['fetchPaymentAccountsPage', 'fetchPaymentRequestsPage'] as $fonction) {
+            $this->assertStringContainsString("fetchAllPages({$fonction})", $this->source('src/api/wallet.ts'),
+                'les comptes et retraits affichés entiers doivent lire toutes les pages');
+        }
 
         // Et le client garde `page` seulement s'il a la forme attendue.
         $client = $this->source('src/api/client.ts');

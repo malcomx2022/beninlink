@@ -22,6 +22,22 @@ final class BeninPhone
 {
     public static function normalize(mixed $valeur): mixed
     {
+        $chiffres = self::international($valeur);
+        if (! is_string($chiffres) || ! ctype_digit($chiffres)) {
+            return $chiffres;
+        }
+
+        return match (true) {
+            strlen($chiffres) === 8                                     => '22901' . $chiffres,
+            strlen($chiffres) === 10 && str_starts_with($chiffres, '01') => '229' . $chiffres,
+            strlen($chiffres) === 11 && str_starts_with($chiffres, '229') => '22901' . substr($chiffres, 3),
+            default                                                     => $chiffres,
+        };
+    }
+
+    /** Retirer les séparateurs sans déduire un pays d'un numéro local. */
+    public static function international(mixed $valeur): mixed
+    {
         if (! is_string($valeur) || ! preg_match('/^\s*(\+|00)?[\d\s.\-()]+$/', $valeur)) {
             return $valeur;
         }
@@ -31,11 +47,6 @@ final class BeninPhone
             return $valeur;
         }
 
-        return match (true) {
-            strlen($chiffres) === 8                                     => '22901' . $chiffres,
-            strlen($chiffres) === 10 && str_starts_with($chiffres, '01') => '229' . $chiffres,
-            strlen($chiffres) === 11 && str_starts_with($chiffres, '229') => '22901' . substr($chiffres, 3),
-            default                                                     => $chiffres,
-        };
+        return $chiffres;
     }
 }

@@ -155,16 +155,9 @@ class DashboardController extends Controller
 
 
     public function filter(Request $request){
+        [$from, $to] = \App\Support\DateRange::parse($request->date)
+            ?? \App\Support\DateRange::parse(date('Y-m-d'));
      try{
-        $from = date('Y-m-d');
-        $to   = date('Y-m-d');
-        if($request->date) {
-            $date = explode('To', $request->date);
-            if(is_array($date)) {
-                $from   = Carbon::parse(trim($date[0]))->startOfDay()->toDateTimeString();
-                $to     = Carbon::parse(trim($date[1]))->endOfDay()->toDateTimeString();
-            }
-        }
 
         $merchant       = Merchant::where('id',auth()->user()->merchant->id)->first();
         $t_fraud        = Fraud::where('created_by',auth()->user()->id)->count();

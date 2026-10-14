@@ -21,7 +21,7 @@ Elle **consomme l'API de `web/`** ; aucune logique de paiement propre.
 
 ## FedaPay côté marchand
 - L'app **n'accède jamais** aux clés FedaPay.
-- Recharge wallet = `POST /fedapay/initiate` → récupérer `payment_url` → **WebView**
+- Recharge wallet = `POST /fedapay/initiate` → récupérer `payment_url` → **navigateur sécurisé (`expo-web-browser`)**
   (le client choisit MTN/Moov, valide par USSD).
 - Le solde n'est à jour **qu'après confirmation serveur** (webhook) : rafraîchir via
   l'endpoint de solde, pas sur le retour de WebView.
@@ -172,3 +172,9 @@ Rien de tout ceci ne peut être versionné — ce sont des secrets et des liens 
   parcours, c'est mettre le parcours à jour dans le même commit. Aucun identifiant dans les
   parcours : `${MAESTRO_IDENTIFIANT}` / `${MAESTRO_MOT_DE_PASSE}`. Le tag `ecriture` (création de
   colis, livraison) est exclu par `config.yaml`.
+
+## Clôture technique après revue Claude (2026-10-13)
+Comptes/retraits : toutes les pages servies S78 sont parcourues (pas seulement
+les dix premiers). Numéro export : indicatif requis, jamais préfixé en béninois.
+Plan et preuves : `../docs/PLAN_CLOTURE_TECHNIQUE.md`. Nouveau build requis ;
+24a31c53 est antérieur à ces corrections, preuves terrain toujours ouvertes.

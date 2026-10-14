@@ -91,7 +91,8 @@ export type DashboardData = {
 };
 
 /**
- * Colis **brut** (modèle Eloquent + relations) tel que le sert
+ * Fiche de course (`ParcelCourseResource`) : mêmes champs métier bruts,
+ * contacts limités aux noms/téléphones, sans le compte utilisateur interne.
  * `deliveryman/parcel/details/{id}` : ni libellé de statut ni date formatée.
  */
 export type ParcelDetails = {
@@ -138,7 +139,7 @@ export type ParcelDetails = {
   created_at: string | null;
 };
 
-/** Événement de suivi brut (`parcel_events`). */
+/** Événement de suivi (`ParcelCourseEventResource`), sans comptes utilisateur bruts. */
 export type ParcelEvent = {
   id: number;
   parcel_id: number;

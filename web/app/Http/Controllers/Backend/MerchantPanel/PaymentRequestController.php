@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Backend\MerchantPanel;
 
-use App\Exceptions\InsufficientMerchantBalance;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MerchantPanel\PaymentRequest\StoreRequest;
 use App\Models\Backend\Merchant;
@@ -14,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Enums\ApprovalStatus;
 use Brian2694\Toastr\Facades\Toastr;
+use Illuminate\Validation\ValidationException;
 class PaymentRequestController extends Controller
 {
     protected $repo;
@@ -35,22 +35,14 @@ class PaymentRequestController extends Controller
     }
 
     public function store(StoreRequest $request){
-        $account = Auth::user()->merchant;
-        $balance = (double) $account->current_balance;
-        // Revue 2026-10-13 — les retraits encore en attente comptent (jumeau de l'API).
-        if((double) $request->amount + $this->repo->montantEnAttente() > $balance){
+        try {
+            $stored = $this->repo->store($request);
+        } catch (ValidationException $exception) {
             Toastr::warning(__('merchantmanage.not_enough_balance'),__('message.warning'));
             return back();
         }
 
-        try {
-            $enregistre = $this->repo->store($request);
-        } catch (InsufficientMerchantBalance $e) {
-            // Le disponible a changé entre la comparaison ci-dessus et le verrou (revue finale, P1).
-            Toastr::warning(__('merchantmanage.not_enough_balance'),__('message.warning'));
-            return back();
-        }
-        if($enregistre){
+        if($stored){
             Toastr::success(__('paymentrequest.added_msg'),__('message.success'));
             return redirect()->route('merchant-panel.payment-request.index');
         }else{
@@ -83,20 +75,14 @@ class PaymentRequestController extends Controller
         abort_if(blank($payment), 404); // S7
         if($payment->status == ApprovalStatus::PENDING){
 
-            $account=Auth::user()->merchant;
-            $balance=(double) $account->current_balance;
-            if((double) $request->amount + $this->repo->montantEnAttente((int) $payment->id) > $balance){
+            try {
+                $updated = $this->repo->update($request);
+            } catch (ValidationException $exception) {
                 Toastr::warning(__('merchantmanage.not_enough_balance'),__('message.warning'));
                 return back();
             }
 
-            try {
-                $modifie = $this->repo->update($request);
-            } catch (InsufficientMerchantBalance $e) {
-                Toastr::warning(__('merchantmanage.not_enough_balance'),__('message.warning'));
-                return back();
-            }
-            if($modifie){
+            if($updated){
                 Toastr::success(__('paymentrequest.update_msg'),__('message.success'));
                 return redirect()->route('merchant-panel.payment-request.index');
             }else{
@@ -114,8 +100,7 @@ class PaymentRequestController extends Controller
     public function delete($id){
         $payment = $this->repo->get($id);
         abort_if(blank($payment), 404); // S7
-        if($payment->status == ApprovalStatus::PENDING){
-            $this->repo->delete($id);
+        if($payment->status == ApprovalStatus::PENDING && $this->repo->delete($id)){
             Toastr::success(__('paymentrequest.deleted_msg'),__('message.success'));
         }
         else{

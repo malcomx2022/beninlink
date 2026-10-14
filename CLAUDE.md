@@ -110,3 +110,14 @@ Relecture après PR #251–253 : `docs/REVUE_FINALE_CLAUDE_2026_10_13.md`.
 internes fiche livreur et concurrence transitions/retraits restent à traiter ;
 concurrence non reproduite sous MySQL. APK courants 24a31c53/b97b5fce,
 Maestro et terrain à rejouer. D17 proposée, non actée.
+
+## Clôture technique après revue finale
+Plan : `docs/PLAN_CLOTURE_TECHNIQUE.md`. Sérialisation, transitions/retraits
+verrouillés, OTP par société, pagination imbriquée, export et dates corrigés.
+Tests de concurrence MariaDB dédiés ; code et pipeline attendent leurs preuves
+finales. Nouveaux APK requis : 24a31c53/b97b5fce sont antérieurs à ce chantier.
+D1–D16 et D17 réversible conservées ; réception terrain non prononcée.
+
+Intégration de Claude PR #255 : contrat d’événements sans comptes utilisateurs,
+`User::$hidden`, statuts de départ explicites et exception de solde conservés.
+Compléments de clôture technique et tests de concurrence à revérifier dans la CI.

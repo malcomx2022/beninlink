@@ -26,6 +26,7 @@ class WalletController extends Controller
 
     public function history(Request $request)
     {
+        \App\Support\DateRange::parse($request->date);
         try {
             $page = $this->repo->get($request);
             return $this->responseWithPage(__('wallet.history'), ['entries' => WalletResource::collection($page)], $page);

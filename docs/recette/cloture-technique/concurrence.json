@@ -1,0 +1,41 @@
+{
+  "verified_at_utc": "2026-10-13T19:07:55.981971+00:00",
+  "checkout_base_sha": "ab703e76b9ffeeaa019bb5aca66d36be740a033e",
+  "tested_working_tree": true,
+  "environment": "Docker local isolé, fixtures fictives ; aucun serveur réel",
+  "database_engine": "11.8.9-MariaDB-ubu2404",
+  "database_configuration": {
+    "innodb_snapshot_isolation": "OFF",
+    "transaction_isolation": "REPEATABLE-READ",
+    "tables": {
+      "users": "InnoDB",
+      "parcels": "InnoDB",
+      "payments": "InnoDB",
+      "merchants": "InnoDB"
+    }
+  },
+  "runtime": "PHP 8.3.35",
+  "tests": 8,
+  "assertions": 140,
+  "failures": 0,
+  "errors": 0,
+  "duration_seconds": 26.016744,
+  "lock_proof": "SHOW ENGINE INNODB STATUS : 2 LOCK WAIT sur la table/DB du cas, IDs comparés aux 2 connexions ouvrières avant libération du verrou parent",
+  "tests_passed": [
+    "test_two_deliveries_credit_and_write_once_after_the_lock",
+    "test_two_partial_deliveries_do_not_recalculate_and_credit_twice",
+    "test_distinct_parcels_add_both_credits_to_the_shared_balances",
+    "test_return_and_delivery_cannot_both_conclude_the_same_course",
+    "test_two_settlements_of_one_withdrawal_pay_once",
+    "test_simultaneous_requests_cannot_reserve_more_than_the_balance",
+    "test_two_confirmations_consume_the_same_signup_code_once",
+    "test_concurrent_changes_to_pending_requests_keep_the_combined_limit"
+  ],
+  "limits": [
+    "MariaDB 11.8 snapshot OFF (sémantique MySQL), mode ON non validé",
+    "Configuration réelle recette/production non déduite",
+    "Aucun essai terrain ni avis humain remplacé"
+  ],
+  "junit_sha256": "1e1f2a6a88ad802c5cc50bcb305932c9cfb1a0f6ea277cd2117b9372030c5427",
+  "command": "php tests/MySql/configure-mariadb.php && php vendor/bin/phpunit --configuration phpunit.mysql.xml --log-junit /proof/mysql-concurrency-junit.xml"
+}

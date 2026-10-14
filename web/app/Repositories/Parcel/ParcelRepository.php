@@ -9,6 +9,7 @@ use App\Enums\DeliveryTime;
 use App\Enums\SmsSendStatus;
 use App\Enums\StatementType;
 use App\Enums\Status;
+use App\Enums\UserType;
 use App\Exceptions\InsufficientWalletBalance;
 use App\Http\Resources\MerchantParcelExportResource;
 use App\Http\Services\PushNotificationService;
@@ -123,58 +124,68 @@ class ParcelRepository implements ParcelInterface {
         return $this->deliveryManParcels()->whereKey($id)->with('merchant', 'merchant.user','merchantShop','deliveryCategory','packaging')->first();
     }
 
-    /**
-     * Revue finale 2026-10-13 (P1) — l'historique d'une course pour l'app livreur :
-     * les clés que l'app lit (`id`, `parcel_id`, `parcel_status`, `note`,
-     * `created_at`), les preuves et des NOMS. `parcelEvents()` embarquait les
-     * relations `users` entières de chaque évènement (courriel, mobile, salaire,
-     * et jusqu'à la revue finale : code SMS, jetons d'appareil des collègues).
-     */
-    public function deliveryManParcelEvents($id) {
-        return ParcelEvent::with(['deliveryMan.user', 'pickupman.user', 'transferDeliveryman.user', 'hub', 'user'])
-            ->where('parcel_id', $id)->orderBy('created_at', 'desc')->get()
-            ->map(fn ($event) => [
-                'id'                    => $event->id,
-                'parcel_id'             => $event->parcel_id,
-                'parcel_status'         => $event->parcel_status === null ? null : (int) $event->parcel_status,
-                'parcel_status_name'    => __('parcelLogs.' . $event->parcel_status),
-                'note'                  => $event->note,
-                'created_at'            => $event->created_at,
-                'delivered_image'       => $event->delivered_image ? static_asset($event->delivered_image) : null,
-                'signature_image'       => $event->signature_image ? static_asset($event->signature_image) : null,
-                'hub'                   => $event->hub?->name,
-                'delivery_man'          => $event->deliveryMan?->user?->name,
-                'pickup_man'            => $event->pickupman?->user?->name,
-                'transfer_delivery_man' => $event->transferDeliveryman?->user?->name,
-                'created_by'            => $event->user?->name,
-            ])->values();
+    /** Historique livreur limité aux noms et preuves (contrat Claude #255). */
+    public function deliveryManParcelEvents($id)
+    {
+        return \App\Http\Resources\v10\ParcelCourseEventResource::collection(
+            ParcelEvent::with(['deliveryMan.user', 'pickupman.user', 'transferDeliveryman.user', 'hub', 'user'])
+                ->where('parcel_id', $id)->orderByDesc('created_at')->get()
+        )->resolve();
     }
 
-    /**
-     * Revue finale 2026-10-13 (P1) — la ligne du colis, VERROUILLÉE dans la
-     * transaction qui va l'écrire, et son statut relu sous ce verrou.
-     *
-     * Les gardes des contrôleurs (`deliveryManMayConclude()`, « déjà livré »)
-     * se jouent avant la transaction : deux requêtes simultanées les passaient
-     * toutes deux, puis écrivaient toutes deux. Ici, la seconde attend le verrou
-     * de la première, relit un statut déjà changé, et renonce — l'exception fait
-     * tomber la transaction, rien n'est écrit (SQLite ignore `lockForUpdate`,
-     * MySQL le tient).
-     *
-     * @param  int[]|null  $depuis    statuts admis (null : seuls `$interdits` comptent)
-     * @param  int[]       $interdits statuts qui scellent le colis, quoi qu'il arrive
-     */
-    private function colisVerrouille($id, ?array $depuis, array $interdits): Parcel
+    private function currentCourierAssignment($id): ?ParcelEvent
+    {
+        return ParcelEvent::where('parcel_id', $id)->whereIn('parcel_status', self::COURIER_OUTCOME_FROM)
+            ->orderByDesc('id')->lockForUpdate()->first();
+    }
+
+    private function bookedDeliveryFee(int $parcelId, int $driverId): ?float
+    {
+        // La livraison courante a écrit le dernier revenu de cette course.
+        // cash_collection ne peut pas filtrer : le socle le met aussi à 1
+        // sur le revenu de course d'une livraison partielle.
+        $line = DeliverymanStatement::companywise()->where('parcel_id', $parcelId)
+            ->where('delivery_man_id', $driverId)->where('type', StatementType::INCOME)
+            ->orderByDesc('id')->lockForUpdate()->first();
+
+        return $line ? (float) $line->amount : null;
+    }
+
+    /** Relecture courante sous verrou : l'état contrôlé est celui qui sera écrit. */
+    private function lockOutcomeParcel($id, string $outcome, ?array $depuis = null): ?Parcel
     {
         $parcel = Parcel::companywise()->whereKey($id)->lockForUpdate()->first();
-        if (blank($parcel)) {
-            throw new \RuntimeException("Colis {$id} introuvable sous verrou.");
+        if (!$parcel) {
+            return null;
         }
-        $statut = (int) $parcel->status;
-        if (in_array($statut, $interdits, true) || ($depuis !== null && !in_array($statut, $depuis, true))) {
-            throw new \RuntimeException("Colis {$id} : statut {$statut} refusé pour cette transition.");
+        $status = (int) $parcel->status;
+        if ($depuis !== null && !in_array($status, $depuis, true)) {
+            return null;
         }
-
+        $cancel = in_array($outcome, ['cancel-delivered', 'cancel-partial'], true);
+        if (($outcome === 'cancel-delivered' && $status !== ParcelStatus::DELIVERED)
+            || ($outcome === 'cancel-partial' && $status !== ParcelStatus::PARTIAL_DELIVERED)
+            || ($outcome === 'delivered' && $status === ParcelStatus::DELIVERED)
+            || ($outcome === 'partial' && in_array($status, [ParcelStatus::DELIVERED, ParcelStatus::PARTIAL_DELIVERED], true))) {
+            return null;
+        }
+        if (!$cancel && (int) Auth::user()->user_type === UserType::DELIVERYMAN
+            && (!in_array($status, self::COURIER_OUTCOME_FROM, true) || !$this->deliveryManOwns($id))) {
+            return null;
+        }
+        // Deux colis distincts peuvent partager les mêmes soldes. Les verrous
+        // marchand puis livreur évitent aussi les mises à jour perdues.
+        Merchant::companywise()->whereKey($parcel->merchant_id)->lockForUpdate()->firstOrFail();
+        if (!$cancel && (int) Auth::user()->user_type === UserType::DELIVERYMAN) {
+            $assignment = $this->currentCourierAssignment($id);
+            if (!$assignment || (int) $assignment->delivery_man_id !== (int) Auth::user()->deliveryman?->id) {
+                return null;
+            }
+        }
+        $driverIds = ParcelEvent::where('parcel_id', $id)->whereIn('parcel_status', [
+            ParcelStatus::DELIVERY_MAN_ASSIGN, ParcelStatus::DELIVERY_RE_SCHEDULE,
+        ])->whereNotNull('delivery_man_id')->pluck('delivery_man_id')->unique()->sort();
+        DeliveryMan::whereIn('id', $driverIds)->orderBy('id')->lockForUpdate()->get();
         return $parcel;
     }
 
@@ -1343,7 +1354,6 @@ class ParcelRepository implements ParcelInterface {
             if(blank(DeliveryMan::companywise()->find($request->delivery_man_id))){
                 return false;
             }
-            $deliveryUser  = DeliveryMan::find($request->delivery_man_id);
             foreach($request->parcel_ids_ as $id){
                 // S38 — le colis venait d'une LISTE portee par le corps de la requete.
                 // Aucune route a parametre ne porte ces identifiants : le filet ne
@@ -1352,36 +1362,15 @@ class ParcelRepository implements ParcelInterface {
                 // client. Un identifiant hors perimetre est simplement ignore : le
                 // reste du lot, lui, passe.
                 $parcel = Parcel::companywise()->find($id);
-                if(blank($parcel)){
+                if(blank($parcel) || in_array((int) $parcel->status, [ParcelStatus::DELIVERED, ParcelStatus::PARTIAL_DELIVERED,
+                    ParcelStatus::RETURNED_MERCHANT, ParcelStatus::RETURN_RECEIVED_BY_MERCHANT], true)){
                     continue;
                 }
-                $deliveryMan                           = new ParcelEvent();
-                $deliveryMan->parcel_id                = $id;
-                $deliveryMan->delivery_man_id          = $request->delivery_man_id;
-                $deliveryMan->note                     = $request->note;
-                $deliveryMan->delivery_lat             = $deliveryUser->delivery_lat;
-                $deliveryMan->delivery_long            = $deliveryUser->delivery_long;
-                $deliveryMan->parcel_status            = ParcelStatus::DELIVERY_MAN_ASSIGN;
-                $deliveryMan->created_by               = Auth::user()->id;
-                $deliveryMan->save();
-                $parcel->status                            = ParcelStatus::DELIVERY_MAN_ASSIGN;
-                $parcel->save();
-
-                if($request->send_sms == 'on'){
-                    $sms = SmsTemplate::forCompany($parcel->company_id);
-                    $msg = $sms->render('deliveryman_assigned_customer', [
-                        'customer'    => $parcel->customer_name,
-                        'tracking'    => $parcel->tracking_id,
-                        'merchant'    => $parcel->merchant->business_name,
-                        'agent'       => $deliveryMan->deliveryMan->user->name,
-                        'agent_phone' => $deliveryMan->deliveryMan->user->mobile,
-                        'url'         => url('/'),
-                        'amount'      => $sms->amount($parcel->cash_collection),
-                    ]);
-                    $response =  app(SmsService::class)->sendSms($parcel->customer_phone,$msg);
+                // Même verrou et même course unique que l'affectation simple.
+                // Le lot garde son SMS, sans ajouter le push réservé au simple.
+                if (!$this->deliverymanAssign($id, $request, false)) {
+                    return false;
                 }
-
-
             }
 
             return true;
@@ -1434,7 +1423,7 @@ class ParcelRepository implements ParcelInterface {
         }
     }
  
-    public function deliverymanAssign($id,$request){
+    public function deliverymanAssign($id,$request, bool $notifyPush = true){
 
         // Le colis doit etre chez nous. Le socle lisait `Parcel::find($id)` nu :
         // un administrateur faisait avancer le colis d'un autre transporteur —
@@ -1451,7 +1440,16 @@ class ParcelRepository implements ParcelInterface {
         }
 
         try {
-            $deliveyrman = DeliveryMan::find($request->delivery_man_id);
+            return DB::transaction(function () use ($id, $request, $notifyPush) {
+            $parcel = Parcel::companywise()->whereKey($id)->lockForUpdate()->first();
+            if (!$parcel || in_array((int) $parcel->status, [ParcelStatus::DELIVERED, ParcelStatus::PARTIAL_DELIVERED,
+                ParcelStatus::RETURNED_MERCHANT, ParcelStatus::RETURN_RECEIVED_BY_MERCHANT], true)) {
+                return false;
+            }
+            $deliveyrman = DeliveryMan::companywise()->lockForUpdate()->find($request->delivery_man_id);
+            if (!$deliveyrman) {
+                return false;
+            }
 
             // ⚠️ Un seul pretendant a la course. Le socle empilait les
             // affectations, alors que la reprogrammation, elle, effacait la
@@ -1471,9 +1469,10 @@ class ParcelRepository implements ParcelInterface {
             $deliverymanAssign->parcel_status   = ParcelStatus::DELIVERY_MAN_ASSIGN;
             $deliverymanAssign->created_by      = Auth::user()->id;
             $deliverymanAssign->save();
-            $parcel         = Parcel::find($id);
             $parcel->status = ParcelStatus::DELIVERY_MAN_ASSIGN;
             $parcel->save();
+            DB::afterCommit(function () use ($request, $parcel, $deliverymanAssign, $notifyPush) {
+            try {
             if($request->send_sms == 'on'){
 
                 $sms = SmsTemplate::forCompany($parcel->company_id);
@@ -1489,14 +1488,21 @@ class ParcelRepository implements ParcelInterface {
                 $response =  app(SmsService::class)->sendSms($parcel->customer_phone,$msg);
             }
 
+            if ($notifyPush) {
             try{
                 $msgNotification = 'Dear '.$deliverymanAssign->deliveryMan->user->name.', your  parcel with ID '.$parcel->tracking_id .' Track here: '.url('/').' -'.settings()->name;
                 app(PushNotificationService::class)->sendStatusPushNotification($parcel,$deliverymanAssign->deliveryMan->user->email,$msgNotification,'deliveryMan');
             }catch (\Exception $exception){
 
             }
+            }
+            } catch (\Throwable $exception) {
+                Log::warning('Notification affectation livreur échouée', ['parcel_id' => $parcel->id]);
+            }
+            });
 
             return true;
+            });
         } catch (\Throwable $th) {
 
             return false;
@@ -1520,6 +1526,15 @@ class ParcelRepository implements ParcelInterface {
             return false;
         }
         try {
+            return DB::transaction(function () use ($id, $request) {
+            $parcel = Parcel::companywise()->whereKey($id)->lockForUpdate()->first();
+            if (!$parcel || in_array((int) $parcel->status, [ParcelStatus::DELIVERED, ParcelStatus::PARTIAL_DELIVERED,
+                ParcelStatus::RETURNED_MERCHANT, ParcelStatus::RETURN_RECEIVED_BY_MERCHANT], true)) {
+                return false;
+            }
+            if (!DeliveryMan::companywise()->lockForUpdate()->find($request->delivery_man_id)) {
+                return false;
+            }
 
             $deliveryManStatement                = ParcelEvent::where('parcel_id',$id)->whereIn('parcel_status',[parcelStatus::DELIVERY_MAN_ASSIGN,parcelStatus::DELIVERY_RE_SCHEDULE])->delete();
 
@@ -1530,10 +1545,11 @@ class ParcelRepository implements ParcelInterface {
             $deliveryReschedule->parcel_status   = ParcelStatus::DELIVERY_RE_SCHEDULE;
             $deliveryReschedule->created_by      = Auth::user()->id;
             $deliveryReschedule->save();
-            $parcel                = Parcel::find($id);
             $parcel->delivery_date = $request->date;
             $parcel->status        = ParcelStatus::DELIVERY_RE_SCHEDULE;
             $parcel->save();
+            DB::afterCommit(function () use ($request, $parcel, $deliveryReschedule) {
+            try {
             if($request->send_sms == 'on'){
                 $sms = SmsTemplate::forCompany($parcel->company_id);
                 $msg = $sms->render('delivery_rescheduled_customer', [
@@ -1553,7 +1569,12 @@ class ParcelRepository implements ParcelInterface {
             }catch (\Exception $exception){
 
             }
+            } catch (\Throwable $exception) {
+                Log::warning('Notification reprogrammation livreur échouée', ['parcel_id' => $parcel->id]);
+            }
+            });
             return true;
+            });
         } catch (\Throwable $th) {
 
             return false;
@@ -1796,10 +1817,10 @@ class ParcelRepository implements ParcelInterface {
             return false;
         }
         try {
-            // Revue finale 2026-10-13 (P1) — l'évènement et le statut s'écrivent
-            // ensemble, sous le verrou du colis, après relecture de son statut.
             return DB::transaction(function () use ($id, $request, $depuis) {
-            $parcel = $this->colisVerrouille($id, $depuis, []);
+                if (!$this->lockOutcomeParcel($id, 'return', $depuis)) {
+                    return false;
+                }
 
             $returntocourier                = new ParcelEvent();
             $returntocourier->parcel_id     = $id;
@@ -1818,12 +1839,13 @@ class ParcelRepository implements ParcelInterface {
             $returntocourier->parcel_status = ParcelStatus::RETURN_TO_COURIER;
             $returntocourier->created_by    = Auth::user()->id;
             $returntocourier->save();
+            $parcel         = Parcel::find($id);
             $parcel->status = ParcelStatus::RETURN_TO_COURIER;
             $parcel->return_to_courier    = BooleanStatus::YES;
             $parcel->save();
 
             return true;
-            });
+            }, 3);
         } catch (\Throwable $th) {
 
             return false;
@@ -2429,10 +2451,15 @@ class ParcelRepository implements ParcelInterface {
 
         try {
             $parcel = DB::transaction(function () use ($id, $request, $depuis) {
+            $lockedParcel = $this->lockOutcomeParcel($id, 'delivered', $depuis);
+            if (!$lockedParcel) {
+                return false;
+            }
+            $assignment = $this->currentCourierAssignment($id);
+            if (!$assignment) {
+                return false;
+            }
 
-            // Revue finale 2026-10-13 (P1) — statut relu sous verrou : deux
-            // livraisons simultanées ne passent plus toutes deux le garde ci-dessus.
-            $this->colisVerrouille($id, $depuis, [ParcelStatus::DELIVERED]);
 
             $parcelDelivered                = new ParcelEvent();
             $parcelDelivered->parcel_id     = $id;
@@ -2464,9 +2491,9 @@ class ParcelRepository implements ParcelInterface {
 
             $parcelDelivered->created_by    = Auth::user()->id;
             $parcelDelivered->save();
-            $parcel                         = Parcel::find($id);
+            $parcel                         = Parcel::lockForUpdate()->find($id);
             //delivery charge
-            $reSceduleDeliveryman           = ParcelEvent::Where('parcel_id',$id)->where('parcel_status',ParcelStatus::DELIVERY_RE_SCHEDULE)->get()->last();
+            $reSceduleDeliveryman           = (int) $assignment->parcel_status === ParcelStatus::DELIVERY_RE_SCHEDULE ? $assignment : null;
 
             if($reSceduleDeliveryman){
                 $deliveryManStatement                       = new DeliverymanStatement();
@@ -2480,7 +2507,7 @@ class ParcelRepository implements ParcelInterface {
                 $deliveryManStatement->save();
                 //delivery man balance add
                 if($deliveryManStatement){
-                    $deliveryMan                        = DeliveryMan::find($reSceduleDeliveryman->deliveryMan->id);
+                    $deliveryMan                        = DeliveryMan::lockForUpdate()->find($reSceduleDeliveryman->deliveryMan->id);
                     $deliveryMan->current_balance       = $deliveryMan->current_balance + $deliveryManStatement->amount;
                     $deliveryMan->save();
                 }
@@ -2512,7 +2539,7 @@ class ParcelRepository implements ParcelInterface {
                 $deliveryManBalance->save();
             }else{
 
-                $deliveryManAssign=ParcelEvent::where('parcel_id',$id)->where('parcel_status',ParcelStatus::DELIVERY_MAN_ASSIGN)->first();
+                $deliveryManAssign=$assignment;
 
                 $deliveryManStatement                       = new DeliverymanStatement();
                 $deliveryManStatement->company_id           = settings()->id;
@@ -2525,7 +2552,7 @@ class ParcelRepository implements ParcelInterface {
                 $deliveryManStatement->save();
                 //delivery man balance add
                 if($deliveryManStatement){
-                    $deliveryMan                            = DeliveryMan::find($deliveryManAssign->deliveryMan->id);
+                    $deliveryMan                            = DeliveryMan::lockForUpdate()->find($deliveryManAssign->deliveryMan->id);
                     $deliveryMan->current_balance           = $deliveryMan->current_balance + $deliveryManStatement->amount;
                     $deliveryMan->save();
                 }
@@ -2571,7 +2598,7 @@ class ParcelRepository implements ParcelInterface {
 
             //merchant balance add
             if($merchantStatement){
-                $merchant=Merchant::find($parcel->merchant_id);
+                $merchant=Merchant::lockForUpdate()->find($parcel->merchant_id);
                 $merchant->current_balance = $merchant->current_balance + $parcel->cash_collection;
                 $merchant->save();
             }
@@ -2603,7 +2630,7 @@ class ParcelRepository implements ParcelInterface {
 
             //vat and total charge minus from merchant current balance
             $deliveryCost = $parcel->total_delivery_amount + $parcel->vat_amount;
-            $merchantCost=Merchant::find($parcel->merchant_id);
+            $merchantCost=Merchant::lockForUpdate()->find($parcel->merchant_id);
             $merchantCost->current_balance = $merchantCost->current_balance - $deliveryCost;
             $merchantCost->save();
 
@@ -2637,12 +2664,16 @@ class ParcelRepository implements ParcelInterface {
 
             return $parcel;
 
-            });
+            }, 3);
         } catch (\Throwable $th) {
             // Les livres sont annules en entier : rien n'a bouge, l'etape peut
             // etre relancee telle quelle.
             Log::error('Livraison annulee', ['parcel_id' => $id, 'message' => $th->getMessage()]);
 
+            return false;
+        }
+
+        if (!$parcel) {
             return false;
         }
 
@@ -2708,15 +2739,28 @@ class ParcelRepository implements ParcelInterface {
 
         try {
             $parcel = DB::transaction(function () use ($id) {
+            $lockedParcel = $this->lockOutcomeParcel($id, 'cancel-delivered');
+            if (!$lockedParcel) {
+                return false;
+            }
+            $assignment = $this->currentCourierAssignment($id);
+            if (!$assignment) {
+                return false;
+            }
+            $bookedFee = $this->bookedDeliveryFee((int) $id, (int) $assignment->delivery_man_id);
+            if ($bookedFee === null) {
+                return false;
+            }
 
-            $parcel                                            = Parcel::find($id);
+
+            $parcel                                            = Parcel::lockForUpdate()->find($id);
             if($parcel->status == ParcelStatus::DELIVERED ){
                 $pickupAsisgn = ParcelEvent::where(['parcel_id'=>$id,'parcel_status'=>$parcel->status])->first();
 
                 ParcelEvent::destroy($pickupAsisgn->id);
             }
 
-            $reSceduleDeliveryman = ParcelEvent::where(['parcel_id'=>$id,'parcel_status'=>ParcelStatus::DELIVERY_RE_SCHEDULE])->first();
+            $reSceduleDeliveryman = (int) $assignment->parcel_status === ParcelStatus::DELIVERY_RE_SCHEDULE ? $assignment : null;
 
 
             if($reSceduleDeliveryman){
@@ -2725,7 +2769,7 @@ class ParcelRepository implements ParcelInterface {
                 $deliveryManStatement->company_id           = settings()->id;
                 $deliveryManStatement->parcel_id            = $id;
                 $deliveryManStatement->delivery_man_id      = $reSceduleDeliveryman->deliveryMan->id;
-                $deliveryManStatement->amount               = $reSceduleDeliveryman->deliveryMan->delivery_charge;
+                $deliveryManStatement->amount               = $bookedFee;
                 $deliveryManStatement->type                 = StatementType::EXPENSE;
                 $deliveryManStatement->date                 = date('Y-m-d H:i:s');
                 $deliveryManStatement->note                 = __('statementNote.delivered_deliveryman_statement');
@@ -2733,7 +2777,7 @@ class ParcelRepository implements ParcelInterface {
 
                 //delivery man balance add
                 if($deliveryManStatement){
-                    $deliveryMan                        = DeliveryMan::find($reSceduleDeliveryman->deliveryMan->id);
+                    $deliveryMan                        = DeliveryMan::lockForUpdate()->find($reSceduleDeliveryman->deliveryMan->id);
                     $deliveryMan->current_balance       = $deliveryMan->current_balance - $deliveryManStatement->amount;
                     $deliveryMan->save();
                 }
@@ -2767,13 +2811,13 @@ class ParcelRepository implements ParcelInterface {
 
             }else{
 
-                $deliveryManAssign=ParcelEvent::where('parcel_id',$id)->where('parcel_status',ParcelStatus::DELIVERY_MAN_ASSIGN)->first();
+                $deliveryManAssign=$assignment;
 
                 $deliveryManStatement                       = new DeliverymanStatement();
                 $deliveryManStatement->company_id           = settings()->id;
                 $deliveryManStatement->parcel_id            = $id;
                 $deliveryManStatement->delivery_man_id      = $deliveryManAssign->deliveryMan->id;
-                $deliveryManStatement->amount               = $deliveryManAssign->deliveryMan->delivery_charge;
+                $deliveryManStatement->amount               = $bookedFee;
                 $deliveryManStatement->type                 = StatementType::EXPENSE;
                 $deliveryManStatement->date                 = date('Y-m-d H:i:s');
                 $deliveryManStatement->note                 = __('statementNote.delivered_deliveryman_statement');
@@ -2781,7 +2825,7 @@ class ParcelRepository implements ParcelInterface {
 
                 //delivery man balance add
                 if($deliveryManStatement){
-                    $deliveryMan                            = DeliveryMan::find($deliveryManAssign->deliveryMan->id);
+                    $deliveryMan                            = DeliveryMan::lockForUpdate()->find($deliveryManAssign->deliveryMan->id);
                     $deliveryMan->current_balance           = $deliveryMan->current_balance - $deliveryManStatement->amount;
                     $deliveryMan->save();
                 }
@@ -2829,7 +2873,7 @@ class ParcelRepository implements ParcelInterface {
 
             //merchant balance add
             if($merchantStatement){
-                $merchant=Merchant::find($parcel->merchant_id);
+                $merchant=Merchant::lockForUpdate()->find($parcel->merchant_id);
                 $merchant->current_balance = $merchant->current_balance - $parcel->cash_collection;
                 $merchant->save();
             }
@@ -2861,7 +2905,7 @@ class ParcelRepository implements ParcelInterface {
 
             //vat and total charge minus from merchant current balance
             $deliveryCost = $parcel->total_delivery_amount + $parcel->vat_amount;
-            $merchantCost=Merchant::find($parcel->merchant_id);
+            $merchantCost=Merchant::lockForUpdate()->find($parcel->merchant_id);
             $merchantCost->current_balance = $merchantCost->current_balance + $deliveryCost;
             $merchantCost->save();
 
@@ -2902,10 +2946,14 @@ class ParcelRepository implements ParcelInterface {
 
             return $parcel;
 
-            });
+            }, 3);
         } catch (\Throwable $th) {
             Log::error('Annulation de livraison annulee', ['parcel_id' => $id, 'message' => $th->getMessage()]);
 
+            return false;
+        }
+
+        if (!$parcel) {
             return false;
         }
 
@@ -2974,9 +3022,15 @@ class ParcelRepository implements ParcelInterface {
 
         try {
             $parcel = DB::transaction(function () use ($id, $request, $depuis) {
+            $lockedParcel = $this->lockOutcomeParcel($id, 'partial', $depuis);
+            if (!$lockedParcel) {
+                return false;
+            }
+            $assignment = $this->currentCourierAssignment($id);
+            if (!$assignment) {
+                return false;
+            }
 
-            // Revue finale 2026-10-13 (P1) — statut relu sous verrou (voir `parcelDelivered`).
-            $this->colisVerrouille($id, $depuis, [ParcelStatus::PARTIAL_DELIVERED, ParcelStatus::DELIVERED]);
 
             // Parcel Event
             $parcelPartialDelivered                     = new ParcelEvent();
@@ -2986,7 +3040,7 @@ class ParcelRepository implements ParcelInterface {
         
             $parcelPartialDelivered->created_by         = Auth::user()->id;
             $parcelPartialDelivered->save();
-            $parcel                           = Parcel::find($id);
+            $parcel                           = Parcel::lockForUpdate()->find($id);
             //calculations
             $cod_charges_amount           = round(($request->cash_collection / 100) * $parcel->cod_charge);
             $total_charges                = (
@@ -3017,7 +3071,7 @@ class ParcelRepository implements ParcelInterface {
             if($parcel){
 
                 //delivery charge
-                $reSceduleDeliveryman            = ParcelEvent::Where('parcel_id',$id)->where('parcel_status',ParcelStatus::DELIVERY_RE_SCHEDULE)->first();
+                $reSceduleDeliveryman            = (int) $assignment->parcel_status === ParcelStatus::DELIVERY_RE_SCHEDULE ? $assignment : null;
                 if($reSceduleDeliveryman){
 
                     $deliveryManStatement                       = new DeliverymanStatement();
@@ -3033,7 +3087,7 @@ class ParcelRepository implements ParcelInterface {
 
                     //delivery man balance add
                     if($deliveryManStatement){
-                        $deliveryMan                            = DeliveryMan::find($reSceduleDeliveryman->deliveryMan->id);
+                        $deliveryMan                            = DeliveryMan::lockForUpdate()->find($reSceduleDeliveryman->deliveryMan->id);
                         $deliveryMan->current_balance           = $deliveryMan->current_balance + $deliveryManStatement->amount;
                         $deliveryMan->save();
                     }
@@ -3068,7 +3122,7 @@ class ParcelRepository implements ParcelInterface {
 
                 }else{
 
-                    $deliveryManAssign=ParcelEvent::where('parcel_id',$id)->where('parcel_status',ParcelStatus::DELIVERY_MAN_ASSIGN)->first();
+                    $deliveryManAssign=$assignment;
                     $deliveryManStatement                       = new DeliverymanStatement();
                     $deliveryManStatement->company_id           = settings()->id;
                     $deliveryManStatement->parcel_id            = $id;
@@ -3082,7 +3136,7 @@ class ParcelRepository implements ParcelInterface {
 
                     //delivery man balance add
                     if($deliveryManStatement){
-                        $deliveryMan                            = DeliveryMan::find($deliveryManAssign->deliveryMan->id);
+                        $deliveryMan                            = DeliveryMan::lockForUpdate()->find($deliveryManAssign->deliveryMan->id);
                         $deliveryMan->current_balance           = $deliveryMan->current_balance + $deliveryManStatement->amount;
                         $deliveryMan->save();
                     }
@@ -3131,7 +3185,7 @@ class ParcelRepository implements ParcelInterface {
 
                 //merchant balance add
                 if($merchantStatement){
-                    $merchant=Merchant::find($parcel->merchant_id);
+                    $merchant=Merchant::lockForUpdate()->find($parcel->merchant_id);
                     $merchant->current_balance = $merchant->current_balance + $parcel->cash_collection;
                     $merchant->save();
                 }
@@ -3164,7 +3218,7 @@ class ParcelRepository implements ParcelInterface {
 
                 //vat and total charge minus from merchant current balance
                 $deliveryCost = $parcel->total_delivery_amount + $parcel->vat_amount;
-                $merchantCost=Merchant::find($parcel->merchant_id);
+                $merchantCost=Merchant::lockForUpdate()->find($parcel->merchant_id);
                 $merchantCost->current_balance = $merchantCost->current_balance - $deliveryCost;
                 $merchantCost->save();
 
@@ -3195,10 +3249,14 @@ class ParcelRepository implements ParcelInterface {
 
             return $parcel;
 
-            });
+            }, 3);
         } catch (\Throwable $th) {
             Log::error('Livraison partielle annulee', ['parcel_id' => $id, 'message' => $th->getMessage()]);
 
+            return false;
+        }
+
+        if (!$parcel) {
             return false;
         }
 
@@ -3259,8 +3317,21 @@ class ParcelRepository implements ParcelInterface {
 
         try {
             $parcel = DB::transaction(function () use ($id) {
+            $lockedParcel = $this->lockOutcomeParcel($id, 'cancel-partial');
+            if (!$lockedParcel) {
+                return false;
+            }
+            $assignment = $this->currentCourierAssignment($id);
+            if (!$assignment) {
+                return false;
+            }
+            $bookedFee = $this->bookedDeliveryFee((int) $id, (int) $assignment->delivery_man_id);
+            if ($bookedFee === null) {
+                return false;
+            }
 
-            $parcel                             = Parcel::find($id);
+
+            $parcel                             = Parcel::lockForUpdate()->find($id);
             //old info
             $old_cash_collection                = $parcel->cash_collection;
             $old_vat_amount                     = $parcel->vat_amount;
@@ -3300,14 +3371,14 @@ class ParcelRepository implements ParcelInterface {
 
             }
             //statements
-            $deliveryReschedule = ParcelEvent::where(['parcel_id'=>$id,'parcel_status'=>ParcelStatus::DELIVERY_RE_SCHEDULE])->first();
+            $deliveryReschedule = (int) $assignment->parcel_status === ParcelStatus::DELIVERY_RE_SCHEDULE ? $assignment : null;
             if($deliveryReschedule){
 
                 $deliveryManStatement                       = new DeliverymanStatement();
                 $deliveryManStatement->company_id           = settings()->id;
                 $deliveryManStatement->parcel_id            = $id;
                 $deliveryManStatement->delivery_man_id      = $deliveryReschedule->deliveryMan->id;
-                $deliveryManStatement->amount               = $deliveryReschedule->deliveryMan->delivery_charge;
+                $deliveryManStatement->amount               = $bookedFee;
                 $deliveryManStatement->type                 = StatementType::EXPENSE;
                 $deliveryManStatement->cash_collection      = 1;
                 $deliveryManStatement->date                 = date('Y-m-d H:i:s');
@@ -3316,7 +3387,7 @@ class ParcelRepository implements ParcelInterface {
 
                 //delivery man balance add
                 if($deliveryManStatement){
-                    $deliveryMan                            = DeliveryMan::find($deliveryReschedule->deliveryMan->id);
+                    $deliveryMan                            = DeliveryMan::lockForUpdate()->find($deliveryReschedule->deliveryMan->id);
                     $deliveryMan->current_balance           = $deliveryMan->current_balance - $deliveryManStatement->amount;
                     $deliveryMan->save();
                 }
@@ -3350,12 +3421,12 @@ class ParcelRepository implements ParcelInterface {
 
             }else{
 
-                $deliveryManAssign                          = ParcelEvent::where(['parcel_id'=>$id,'parcel_status'=>ParcelStatus::DELIVERY_MAN_ASSIGN])->first();
+                $deliveryManAssign                          = $assignment;
                 $deliveryManStatement                       = new DeliverymanStatement();
                 $deliveryManStatement->company_id           = settings()->id;
                 $deliveryManStatement->parcel_id            = $id;
                 $deliveryManStatement->delivery_man_id      = $deliveryManAssign->deliveryMan->id;
-                $deliveryManStatement->amount               = $deliveryManAssign->deliveryMan->delivery_charge;
+                $deliveryManStatement->amount               = $bookedFee;
                 $deliveryManStatement->type                 = StatementType::EXPENSE;
                 $deliveryManStatement->date                 = date('Y-m-d H:i:s');
                 $deliveryManStatement->note                 = __('statementNote.partial_delivered_deliveryman_statement');
@@ -3363,7 +3434,7 @@ class ParcelRepository implements ParcelInterface {
 
                 //delivery man balance add
                 if($deliveryManStatement){
-                    $deliveryMan                            = DeliveryMan::find($deliveryManAssign->deliveryMan->id);
+                    $deliveryMan                            = DeliveryMan::lockForUpdate()->find($deliveryManAssign->deliveryMan->id);
                     $deliveryMan->current_balance           = $deliveryMan->current_balance - $deliveryManStatement->amount;
                     $deliveryMan->save();
                 }
@@ -3411,7 +3482,7 @@ class ParcelRepository implements ParcelInterface {
 
             //merchant balance add
             if($merchantStatement){
-                $merchant=Merchant::find($parcel->merchant_id);
+                $merchant=Merchant::lockForUpdate()->find($parcel->merchant_id);
                 $merchant->current_balance = $merchant->current_balance - $old_cash_collection;
                 $merchant->save();
             }
@@ -3446,7 +3517,7 @@ class ParcelRepository implements ParcelInterface {
             // — ne disait pas : livrer partiellement puis annuler laissait un
             // ecart, petit mais permanent, entre le solde et le releve.
             $deliveryCost = $old_total_delivery_amount + $old_vat_amount;
-            $merchantCost = Merchant::find($parcel->merchant_id);
+            $merchantCost = Merchant::lockForUpdate()->find($parcel->merchant_id);
             $merchantCost->current_balance = $merchantCost->current_balance + $deliveryCost;
             $merchantCost->save();
 
@@ -3472,10 +3543,14 @@ class ParcelRepository implements ParcelInterface {
 
             return $parcel;
 
-            });
+            }, 3);
         } catch (\Throwable $th) {
             Log::error('Annulation de livraison partielle annulee', ['parcel_id' => $id, 'message' => $th->getMessage()]);
 
+            return false;
+        }
+
+        if (!$parcel) {
             return false;
         }
 
@@ -3552,12 +3627,13 @@ class ParcelRepository implements ParcelInterface {
 
     public function deliverymanAssignCancel($id,$request){
         try {
+            return DB::transaction(function () use ($id) {
             // S38 — lecture NUE. L'identifiant vient du CORPS de la requete, donc
             // aucune route a parametre ne le porte : le filet d'isolation ne voyait
             // pas ce chemin. On reculait le statut du colis d'un AUTRE transporteur
             // et on SUPPRIMAIT ses evenements — la chronologie que lit son client.
-            $parcel = Parcel::companywise()->find($id);
-            if(blank($parcel)){
+            $parcel = Parcel::companywise()->whereKey($id)->lockForUpdate()->first();
+            if(blank($parcel) || (int) $parcel->status !== ParcelStatus::DELIVERY_MAN_ASSIGN){
                 return false;
             }
             if($parcel->status == ParcelStatus::DELIVERY_MAN_ASSIGN ){
@@ -3571,6 +3647,7 @@ class ParcelRepository implements ParcelInterface {
             }
             $parcel->save();
             return true;
+            });
         } catch (\Throwable $th) {
 
             return false;
@@ -3578,12 +3655,13 @@ class ParcelRepository implements ParcelInterface {
     }
     public function deliveryReScheduleCancel($id,$request){
         try {
+            return DB::transaction(function () use ($id) {
             // S38 — lecture NUE. L'identifiant vient du CORPS de la requete, donc
             // aucune route a parametre ne le porte : le filet d'isolation ne voyait
             // pas ce chemin. On reculait le statut du colis d'un AUTRE transporteur
             // et on SUPPRIMAIT ses evenements — la chronologie que lit son client.
-            $parcel = Parcel::companywise()->find($id);
-            if(blank($parcel)){
+            $parcel = Parcel::companywise()->whereKey($id)->lockForUpdate()->first();
+            if(blank($parcel) || (int) $parcel->status !== ParcelStatus::DELIVERY_RE_SCHEDULE){
                 return false;
             }
             if($parcel->status == ParcelStatus::DELIVERY_RE_SCHEDULE ){
@@ -3594,6 +3672,7 @@ class ParcelRepository implements ParcelInterface {
             $parcel->save();
 
             return true;
+            });
         } catch (\Throwable $th) {
 
             return false;

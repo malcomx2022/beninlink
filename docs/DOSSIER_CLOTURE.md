@@ -70,3 +70,9 @@ atomicité des transitions/retraits concurrents. D17 proposée, non actée.
 Les constats de concurrence sont issus de lecture, non reproduits sous MySQL.
 Le DAT reste un instantané antérieur à cette revue ; le présent complément
 et les rapports EAS décrivent les versions courantes.
+
+Correctifs après revue finale : [CLOTURE_TECHNIQUE.md](CLOTURE_TECHNIQUE.md).
+Les P1 de la revue sont traités dans le code ; preuves de concurrence dédiées.
+CI finale et nouveaux APK à consigner avant réception ; versions 24a31c53/b97b5fce
+antérieures à ce chantier. Ne pas appliquer les observations anciennes aux
+nouveaux builds sans les rejouer. Les suivis humains restent inchangés.

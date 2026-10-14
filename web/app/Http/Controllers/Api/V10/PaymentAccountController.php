@@ -23,8 +23,9 @@ class PaymentAccountController extends Controller
     public function index(){
 
         try {
-            $accounts = PaymentAccountResource::collection($this->repo->all());
-            return $this->responseWithSuccess(__('account.title'), ['accounts'=>$accounts], 200);
+            $page = $this->repo->all();
+            $accounts = PaymentAccountResource::collection($page);
+            return $this->responseWithPage(__('account.title'), ['accounts'=>$accounts], $page);
         }catch (\Exception $exception){
             return $this->responseWithError(__('account.title'), [], 500);
 

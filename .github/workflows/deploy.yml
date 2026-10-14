@@ -18,6 +18,71 @@ on:
 # aussi la suite de tests d'une pull request derrière le déploiement de `main`
 # en cours — huit à quinze minutes d'attente par lot, pour rien (S100).
 jobs:
+  mysql-concurrency:
+    name: Livraisons et retraits concurrents (MariaDB)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    services:
+      mysql:
+        image: mariadb:11.8
+        env:
+          # Valeur factice : ce service est créé et détruit avec ce job.
+          MARIADB_ROOT_PASSWORD: concurrency_local_only
+          MARIADB_ROOT_HOST: '%'
+          MARIADB_DATABASE: beninlink_concurrency_ci
+        ports:
+          - 127.0.0.1:3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      CONCURRENCY_TESTS_ALLOWED: '1'
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_CONFIG_CACHE: /tmp/beninlink-concurrency-no-config.php
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_DATABASE: beninlink_concurrency_ci
+      DB_USERNAME: root
+      DB_PASSWORD: concurrency_local_only
+      CACHE_DRIVER: array
+      SESSION_DRIVER: array
+      MAIL_MAILER: array
+      QUEUE_CONNECTION: sync
+      BCRYPT_ROUNDS: '4'
+      TELESCOPE_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, gd, json, mbstring, mysqli, pdo_mysql, pdo_sqlite, bcmath, intl, zip
+          coverage: none
+      - name: Dépendances PHP
+        working-directory: web
+        run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Sémantique MySQL des lectures courantes sous verrou
+        # MariaDB 11.8 active son isolation de snapshot par défaut. Le MySQL
+        # répété par deploy.sh n'a pas cette option ; on reproduit sa sémantique
+        # uniquement dans le service jetable, sans toucher aucun serveur réel.
+        working-directory: web
+        run: php tests/MySql/configure-mariadb.php
+      - name: Deux connexions, attente des verrous et écritures finales
+        working-directory: web
+        run: vendor/bin/phpunit --configuration phpunit.mysql.xml --log-junit "$RUNNER_TEMP/mysql-concurrency-junit.xml"
+      - name: Rapport des assertions
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mysql-concurrency-junit
+          path: ${{ runner.temp }}/mysql-concurrency-junit.xml
+          if-no-files-found: warn
+
   maestro-outillage:
     name: Orchestration Maestro
     runs-on: ubuntu-latest
@@ -244,7 +309,7 @@ jobs:
     # Rien ne part en production sans que la suite soit passée. Le dépôt n'a
     # jamais eu de garde automatique : c'est ici qu'il en gagne un. Depuis S80,
     # la répétition de déploiement doit passer aussi.
-    needs: [tests, repetition]
+    needs: [tests, repetition, mysql-concurrency]
     # Une pull request exerce les tests, jamais le déploiement.
     if: github.event_name != 'pull_request'
     # Deux déploiements simultanés couperaient et remonteraient le site en
@@ -304,7 +369,7 @@ jobs:
   # clés FedaPay live, et tout `.env` sans API_KEY (`verifier-env.sh`, S76 / S77).
   deploy-recette:
     name: Déploiement sur le serveur de recette
-    needs: [tests, repetition]
+    needs: [tests, repetition, mysql-concurrency]
     if: github.event_name != 'pull_request'
     # Même règle que `deploy`, sur son propre serveur : un autre groupe (S100).
     concurrency:

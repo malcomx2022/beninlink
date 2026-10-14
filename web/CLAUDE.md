@@ -282,7 +282,7 @@ avant les apps.
 - Toute route `/api/v10` qui **pagine** répond par `responseWithPage()` (**S78**) : l'enveloppe
   gagne un bloc `page` **à la racine** (`current`, `per_page`, `last`, `total`), `data` garde sa
   forme. Onzième filet, `tests/Feature/ApiPaginationContractTest`, qui **énumère** les méthodes
-  d'API paginant directement **ou par leur dépôt** (un niveau suivi) : l'inscrire dans
+  d'API paginant directement **ou par leur dépôt** (dépôts et aides locales suivis récursivement) : l'inscrire dans
   `PAGINEES`, répondre par `responseWithPage()`, documenter par `$paged` dans l'overlay et
   régénérer la spec. ⚠️ Un dépôt partagé avec les tables du back-office pagine par 10 : quatre
   routes (boutiques, hubs, fraudes, tickets) servaient dix lignes **sans le dire** — c'est ce
@@ -649,3 +649,18 @@ Lot 18 (2026-10-13) : DAT resynchronisé et dossier préparé dans
 `docs/DOSSIER_CLOTURE.md` (chemin depuis la racine du dépôt). S149/D1–D16
 inchangées ; huit cas terrain, neuf contrôles humains et cinq PME ouverts.
 Disponibilités à organiser ; réception non prononcée.
+
+Clôture technique après revue #254 : plan `../docs/PLAN_CLOTURE_TECHNIQUE.md`.
+Sérialisation explicite des courses/contacts ; OTP tenant/marchand sous verrou.
+Issues et annulations sous verrou colis, marchand, livreurs ; écriture sur
+la dernière affectation réelle. Retraits sous verrou marchand commun aux
+demandes, règlements, annulations et administration. S78 : filet récursif
+des dépôts imbriqués, 14 routes paginées ; comptes/retraits Expo suivent les pages.
+Numéros export internationaux préservés, indicatif exigé ; filtres date en422,
+429 français, FedaPay limité sans changer webhook signé/idempotent.
+Concurrence réelle MySQL vérifiée séparément et requise avant déploiement.
+D1–D16 et D17 réversible conservées ; aucune nouvelle session Claude inventée.
+
+Intégration de Claude PR #255 : contrat d’événements sans comptes utilisateurs,
+`User::$hidden`, statuts de départ explicites et exception de solde conservés.
+Compléments de clôture technique et tests de concurrence à revérifier dans la CI.

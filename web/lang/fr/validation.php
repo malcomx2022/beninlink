@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'date_range' => 'Indiquez une date valide au format AAAA-MM-JJ ou une période AAAA-MM-JJ To AAAA-MM-JJ, dans cet ordre.',
+    'export_customer_phone' => 'Pour une destination hors Bénin, indiquez le numéro du destinataire avec son indicatif pays (exemple : +228 90 00 00 00).',
 
     /*
     |--------------------------------------------------------------------------

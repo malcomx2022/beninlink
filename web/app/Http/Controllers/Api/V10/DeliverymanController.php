@@ -56,9 +56,12 @@ class DeliverymanController extends Controller
             $data['current_balance']      = $data['user']->deliveryman->current_balance;
             $data['deliveryman_earn']     = $this->deliveryman->deliverymanEarn(StatementType::INCOME)->sum('amount');
             $data['total_cod']            = amountValue($this->deliveryman->totalCOD(StatementType::EXPENSE)->sum('amount') - $this->deliveryman->totalCOD(StatementType::INCOME)->sum('amount')) ;
-            $data['delivery_in_progress'] = $this->parcel->deliverymanStatusParcel(ParcelStatus::DELIVERY_MAN_ASSIGN)->count();
+            $data['delivery_in_progress'] = $this->parcel->deliverymanStatusParcel(ParcelStatus::DELIVERY_MAN_ASSIGN)->count()
+                + $this->parcel->deliverymanStatusParcel(ParcelStatus::DELIVERY_RE_SCHEDULE)->count();
             $data['completed_delivered']  = $this->parcel->deliverymanStatusParcel(ParcelStatus::DELIVERED)->count();
-            $data['canceled_delivered']   = $this->deliveryman->totalCOD(StatementType::INCOME)->groupBy('parcel_id')->count();
+            // La clé historique reste compatible, mais compte les courses de
+            // l'onglet « À retourner » (24), jamais des encaissements du relevé.
+            $data['canceled_delivered']   = $this->parcel->deliverymanStatusParcel(ParcelStatus::RETURN_TO_COURIER)->count();
 
             return $this->responseWithSuccess(__('dashboard.delivery_man'),$data,200);
         } catch (\Throwable $th) {

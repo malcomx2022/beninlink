@@ -9,6 +9,7 @@ use App\Http\Resources\v10\CustomsAlertResource;
 use App\Http\Resources\v10\DeliveryChargeResource;
 use App\Http\Resources\v10\ParcelLogsResource;
 use App\Http\Resources\v10\ParcelResource;
+use App\Http\Resources\v10\ParcelMerchantResource;
 use App\Imports\ParcelImport;
 use App\Models\Backend\DeliveryCharge;
 use App\Repositories\Merchant\MerchantInterface;
@@ -63,7 +64,7 @@ class ParcelController extends Controller
             $userID = auth()->user()->id;
             $merchant = $this->repo->getMerchant($userID);
             $parcels      = $this->repo->filter($merchant->id,$request);
-            return $this->responseWithSuccess(__('parcel.title'), ['parcels'=>$parcels], 200);
+            return $this->responseWithPage(__('parcel.title'), ['parcels'=>ParcelResource::collection($parcels)], $parcels);
         }catch (\Exception $exception){
             return $this->responseWithError(__('parcel.title'), [], 500);
 
@@ -102,7 +103,7 @@ class ParcelController extends Controller
             $zones = \App\Http\Resources\v10\DeliveryZoneResource::collection($zonesRepo->grilleMarchand($merchant->id));
             $delays = \App\Http\Resources\v10\DeliveryDelayResource::collection($zonesRepo->delais());
 
-            return $this->responseWithSuccess(__('parcel.parcel_create'), ['merchant'=>$merchant,'shops'=>$shops,'deliveryCategories'=>$deliveryCategories,'deliveryCharges'=>$deliveryCharges,'codCharges'=>$codCharges,'packagings'=>$packagings, 'fragileLiquid'=>$fragileLiquid, 'deliveryTypes'=>$deliveryTypes, 'zones'=>$zones, 'delays'=>$delays], 200);
+            return $this->responseWithSuccess(__('parcel.parcel_create'), ['merchant'=>new ParcelMerchantResource($merchant),'shops'=>$shops,'deliveryCategories'=>$deliveryCategories,'deliveryCharges'=>$deliveryCharges,'codCharges'=>$codCharges,'packagings'=>$packagings, 'fragileLiquid'=>$fragileLiquid, 'deliveryTypes'=>$deliveryTypes, 'zones'=>$zones, 'delays'=>$delays], 200);
         }catch (\Exception $exception){
             return $this->responseWithError(__('parcel.parcel_create'), [], 500);
 
@@ -333,7 +334,7 @@ class ParcelController extends Controller
             $zones = \App\Http\Resources\v10\DeliveryZoneResource::collection($zonesRepo->grilleMarchand($merchant->id));
             $delays = \App\Http\Resources\v10\DeliveryDelayResource::collection($zonesRepo->delais());
 
-            return $this->responseWithSuccess(__('parcel.parcel_edit'), ['merchant'=>$merchant,'shops'=>$shops,'deliveryCategories'=>$deliveryCategories,'codCharges'=>$codCharges,'deliveryCharges'=>$deliveryCharges,'packagings'=>$packagings,'fragileLiquid'=>$fragileLiquid,'deliveryTypes'=>$deliveryTypes,'deliveryCategoryCharges'=>$deliveryCategoryCharges, 'zones'=>$zones, 'delays'=>$delays], 200);
+            return $this->responseWithSuccess(__('parcel.parcel_edit'), ['merchant'=>new ParcelMerchantResource($merchant),'shops'=>$shops,'deliveryCategories'=>$deliveryCategories,'codCharges'=>$codCharges,'deliveryCharges'=>$deliveryCharges,'packagings'=>$packagings,'fragileLiquid'=>$fragileLiquid,'deliveryTypes'=>$deliveryTypes,'deliveryCategoryCharges'=>$deliveryCategoryCharges, 'zones'=>$zones, 'delays'=>$delays], 200);
         }
         else{
             return $this->responseWithError(__('parcel.edit_error_message'), [], 422);
@@ -505,7 +506,8 @@ class ParcelController extends Controller
 
     public function statusWiseParcelList($status){ 
         $parcels  = $this->repo->statusWiseParcelList($status);
-        return StatusWiseParcelResource::collection($parcels);
+        // `data` reste le tableau que servait la Resource, sans nouvel objet.
+        return $this->responseWithPage(__('parcel.title'), StatusWiseParcelResource::collection($parcels), $parcels);
     }   
 
 

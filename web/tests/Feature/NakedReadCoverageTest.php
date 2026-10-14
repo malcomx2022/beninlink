@@ -68,7 +68,6 @@ class NakedReadCoverageTest extends TestCase
 
     /** Les flux d'authentification, globaux par nature. */
     private const FLUX_GLOBAUX = [
-        'MerchantRepository::otpVerification' => 'un code à usage unique se vérifie sur le NUMÉRO qui l\'a demandé, avant toute session : il n\'y a pas encore de société. Le périmètre viendra du compte trouvé, pas de l\'ambiance',
         'CompanyRepository::otpVerification' => 'idem, sur l\'e-mail, à l\'inscription d\'une société — par définition avant qu\'elle existe',
         'CompanyRepository::resendOTP' => 'idem — renvoi du même code, même flux',
     ];

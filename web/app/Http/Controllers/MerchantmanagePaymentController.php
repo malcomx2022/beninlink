@@ -176,8 +176,11 @@ class MerchantmanagePaymentController extends Controller
         }
     }
     public function destroy($id){
-        $this->payment->delete($id);
-        Toastr::success(__('merchantmanage.delete_msg'),__('message.success'));
+        if ($this->payment->delete($id)) {
+            Toastr::success(__('merchantmanage.delete_msg'),__('message.success'));
+        } else {
+            Toastr::error(__('merchantmanage.error_msg'),__('message.error'));
+        }
         return back();
     }
     //process section

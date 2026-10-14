@@ -1008,7 +1008,7 @@ Route::middleware(['XSS', 'IsInstalled'])->group(function () {
                                 Route::post('/recharge-add',    'rechargeAdd')->name('recharge.add');
                                 // Recharge par Mobile Money (FedaPay) — même flux que l'app,
                                 // crédit par le webhook signé uniquement (chantier 3).
-                                Route::post('/recharge/fedapay', [\App\Http\Controllers\Payment\FedaPayController::class, 'rechargeWeb'])->name('recharge.fedapay');
+                                Route::post('/recharge/fedapay', [\App\Http\Controllers\Payment\FedaPayController::class, 'rechargeWeb'])->name('recharge.fedapay')->middleware('throttle:fedapay-initiate');
                                 // `recharge-status` : route morte du socle (aucune méthode), retirée.
                             });
                     });

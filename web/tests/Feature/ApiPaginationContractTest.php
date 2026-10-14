@@ -5,13 +5,19 @@ namespace Tests\Feature;
 use App\Enums\CustomsAlertStatus;
 use App\Enums\CustomsLevel;
 use App\Enums\InvoiceStatus;
+use App\Enums\ApprovalStatus;
+use App\Enums\ParcelStatus;
 use App\Enums\Wallet\WalletPaymentMethod;
 use App\Enums\Wallet\WalletStatus;
 use App\Enums\Wallet\WalletType;
 use App\Models\Backend\CustomsAlert;
+use App\Models\Backend\Fraud;
 use App\Models\Backend\Merchant;
+use App\Models\Backend\Parcel;
+use App\Models\Backend\Payment;
 use App\Models\Backend\Merchantpanel\Invoice;
 use App\Models\Backend\Wallet;
+use App\Models\MerchantPayment;
 use App\Notifications\MerchantNotification;
 use App\Services\OpenApi\SpecGenerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,7 +39,8 @@ use Tests\TestCase;
  *
  * Onzième filet, même forme que les autres : il **énumère** ce qu'il surveille.
  * Toute méthode d'un contrôleur d'API qui pagine — directement, ou par la
- * méthode de dépôt qu'elle appelle, elle-même suivie d'un niveau — doit répondre
+ * méthode de dépôt qu'elle appelle (les dossiers sont parcourus récursivement),
+ * elle-même suivie d'un niveau — doit répondre
  * par `responseWithPage()`, être dans la liste ci-dessous, et son opération
  * OpenAPI doit référencer le schéma `Page`. Puis le comportement : les quatre
  * routes de l'app marchand, pages 1 et 2, et une liste vide.
@@ -54,10 +61,15 @@ class ApiPaginationContractTest extends TestCase
         'CustomsController@alerts',
         // Les quatre suivantes paginent par leur DÉPÔT, partagé avec les tables du
         // back-office : l'API servait dix lignes sans le dire. Trouvées par ce filet.
+        'FraudController@check',
         'FraudController@index',
         'HubController@index',
         'InvoiceController@invoiceLists',
         'NotificationController@index',
+        'ParcelController@filter',
+        'ParcelController@statusWiseParcelList',
+        'PaymentAccountController@index',
+        'PaymentRequestController@index',
         'ShopsController@index',
         'SupportController@index',
         'WalletController@history',
@@ -118,8 +130,20 @@ class ApiPaginationContractTest extends TestCase
     private function sourceDuDepot(string $classe): ?string
     {
         $base = class_basename($classe);
-        foreach (glob(base_path('app/Repositories/*/*.php')) as $fichier) {
+        $fichiers = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(
+            base_path('app/Repositories'), \FilesystemIterator::SKIP_DOTS
+        ));
+        foreach ($fichiers as $fichier) {
+            if ($fichier->getExtension() !== 'php') {
+                continue;
+            }
             $src = file_get_contents($fichier);
+            // Plusieurs dépôts portent le même nom court (PaymentInterface,
+            // FraudInterface). Le namespace distingue celui qu'appelle l'API.
+            preg_match('/^namespace\s+([^;]+);/m', $src, $namespace);
+            if (($namespace[1] ?? '') !== substr($classe, 0, strrpos($classe, '\\'))) {
+                continue;
+            }
             if (preg_match('/^class\s+\w+(?:\s+extends\s+\w+)?\s+implements\s+[^{]*\b' . preg_quote($base, '/') . '\b/m', $src)
                 || preg_match('/^class\s+' . preg_quote($base, '/') . '\b/m', $src)) {
                 return $src;
@@ -349,5 +373,98 @@ class ApiPaginationContractTest extends TestCase
         $this->assertNull($page1->json('meta'), 'plus de paginateur nu : `meta` a laissé place à `page`');
 
         $this->assertCount(2, $this->getJson('/api/v10/invoice-list/index?page=2', $this->entetes())->json('data'));
+    }
+
+    /** Les dépôts imbriqués servaient dix lignes : les deux dernières deviennent accessibles. */
+    public function test_les_comptes_et_retraits_exposent_la_seconde_page_du_marchand(): void
+    {
+        $comptes = [];
+        for ($i = 0; $i < 12; $i++) {
+            $compte = MerchantPayment::forceCreate([
+                'merchant_id' => $this->merchant->id,
+                'payment_method' => 'mobile',
+                'holder_name' => "Compte {$i}",
+                'mobile_company' => 'MTN MoMo',
+                'mobile_no' => '2290197000000',
+            ]);
+            $comptes[] = $compte->id;
+            Payment::forceCreate([
+                'company_id' => $this->merchant->company_id,
+                'merchant_id' => $this->merchant->id,
+                'merchant_account' => $compte->id,
+                'amount' => 1000 + $i,
+                'status' => ApprovalStatus::PENDING,
+            ]);
+        }
+        // Une autre société ne doit pas grossir le compteur du marchand.
+        Payment::forceCreate([
+            'company_id' => 1,
+            'merchant_id' => $this->merchant->id,
+            'merchant_account' => $comptes[0],
+            'amount' => 99999,
+            'status' => ApprovalStatus::PENDING,
+        ]);
+
+        foreach (['payment-accounts/index' => 'accounts', 'payment-request/index' => 'payments'] as $route => $cle) {
+            $page1 = $this->getJson('/api/v10/' . $route, $this->entetes());
+            $page1->assertJsonCount(10, "data.{$cle}");
+            $this->assertPage(['current' => 1, 'per_page' => 10, 'last' => 2, 'total' => 12], $page1);
+            $page2 = $this->getJson('/api/v10/' . $route . '?page=2', $this->entetes());
+            $page2->assertJsonCount(2, "data.{$cle}");
+            $this->assertPage(['current' => 2, 'per_page' => 10, 'last' => 2, 'total' => 12], $page2);
+        }
+        $this->assertEqualsCanonicalizing(array_slice($comptes, 0, 2),
+            $this->getJson('/api/v10/payment-accounts/index?page=2', $this->entetes())->json('data.accounts.*.id'));
+    }
+
+    public function test_le_filtre_et_le_statut_des_colis_portent_les_compteurs(): void
+    {
+        for ($i = 0; $i < 12; $i++) {
+            Parcel::forceCreate([
+                'company_id' => $this->merchant->company_id,
+                'merchant_id' => $this->merchant->id,
+                'customer_name' => "Destinataire {$i}",
+                'category_id' => 1,
+                'delivery_type_id' => 1,
+                'tracking_id' => "PAGE-{$i}",
+                'status' => ParcelStatus::PENDING,
+            ]);
+        }
+        $routes = [
+            '/api/v10/parcel/filter' => 'data.parcels',
+            '/api/v10/status-wise/parcel/list/' . ParcelStatus::PENDING => 'data',
+        ];
+        foreach ($routes as $route => $cle) {
+            $page1 = $this->getJson($route, $this->entetes());
+            $page1->assertJsonCount(10, $cle);
+            $this->assertPage(['current' => 1, 'per_page' => 10, 'last' => 2, 'total' => 12], $page1);
+            $page2 = $this->getJson($route . '?page=2', $this->entetes());
+            $page2->assertJsonCount(2, $cle);
+            $this->assertPage(['current' => 2, 'per_page' => 10, 'last' => 2, 'total' => 12], $page2);
+        }
+    }
+
+    public function test_la_verification_de_fraude_pagine_dans_sa_societe(): void
+    {
+        for ($i = 0; $i < 12; $i++) {
+            Fraud::forceCreate([
+                'company_id' => $this->merchant->company_id,
+                'created_by' => $this->merchant->user_id,
+                'name' => "Signalement {$i}",
+                'phone' => '2290197000000',
+            ]);
+        }
+        Fraud::forceCreate([
+            'company_id' => 1,
+            'created_by' => $this->merchant->user_id,
+            'name' => 'Autre société',
+            'phone' => '2290197000000',
+        ]);
+        $page1 = $this->postJson('/api/v10/fraud/check', ['phone' => '2290197000000'], $this->entetes());
+        $page1->assertJsonCount(10, 'data.frauds');
+        $this->assertPage(['current' => 1, 'per_page' => 10, 'last' => 2, 'total' => 12], $page1);
+        $page2 = $this->postJson('/api/v10/fraud/check?page=2', ['phone' => '2290197000000'], $this->entetes());
+        $page2->assertJsonCount(2, 'data.frauds');
+        $this->assertPage(['current' => 2, 'per_page' => 10, 'last' => 2, 'total' => 12], $page2);
     }
 }

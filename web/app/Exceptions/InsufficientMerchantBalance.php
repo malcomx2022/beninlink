@@ -14,18 +14,15 @@ namespace App\Exceptions;
  * chaque appelant réponde dans sa langue : 422 côté API, message côté web.
  * Même forme que `InsufficientWalletBalance` (création de colis).
  */
-class InsufficientMerchantBalance extends \Exception
+class InsufficientMerchantBalance extends \Illuminate\Validation\ValidationException
 {
     public function __construct(
         public readonly int $merchantId,
         public readonly float $required,
         public readonly float $available,
     ) {
-        parent::__construct(sprintf(
-            'Solde insuffisant pour le retrait du marchand %d : %s demandés, %s disponibles.',
-            $merchantId,
-            $required,
-            $available,
-        ));
+        $validator = \Illuminate\Support\Facades\Validator::make([], []);
+        $validator->errors()->add('amount', __('merchantmanage.not_enough_balance'));
+        parent::__construct($validator);
     }
 }

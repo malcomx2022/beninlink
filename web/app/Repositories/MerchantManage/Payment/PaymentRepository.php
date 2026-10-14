@@ -12,9 +12,8 @@ use App\Models\Backend\Payment;
 use App\Models\Backend\Upload;
 use App\Repositories\MerchantManage\Payment\PaymentInterface;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\DB;
 use App\Models\MerchantPayment;
+use App\Services\Payments\MerchantWithdrawalService;
 
 class PaymentRepository implements PaymentInterface{
     use \App\Traits\GuardsForeignIdentifiers;
@@ -30,95 +29,25 @@ class PaymentRepository implements PaymentInterface{
         return Payment::companywise()->find($id);
     }
     public function store($request){
-        // S51 — ⚠️ CE CHEMIN DEPLACE DE L'ARGENT, sur DEUX soldes a la fois :
-        // le socle soustrait le montant du `current_balance` du marchand ET du
-        // `balance` du compte de tresorerie, en ecrivant un releve marchand et
-        // une transaction bancaire a notre `company_id`. Les trois identifiants
-        // venaient du formulaire, nus.
-        //
-        // ⚠️ `merchant_account` ne se garde PAS par `companywise()` seul : un
-        // compte de versement appartient a UN marchand (S34 — la table ne porte
-        // pas de `company_id`, son perimetre passe par le marchand). Payer le
-        // marchand A sur le compte bancaire du marchand B serait reste possible
-        // A L'INTERIEUR de notre propre societe. La garde est donc plus etroite :
-        // le compte doit etre CELUI DU MARCHAND PAYE. Meme lecon qu'en S49.
-        if ($this->identifiantsHorsPerimetre($request, [
-            'merchant'     => Merchant::class,
-            'from_account' => Account::class,
-        ])) {
-            return false;
-        }
-
-        $marchand = Merchant::companywise()->find($request->merchant);
-
-        if (filled($request->merchant_account)
-            && blank(MerchantPayment::where('merchant_id', $marchand?->id)->find($request->merchant_account))) {
-            return false;
-        }
-
         try {
-            DB::beginTransaction();
-            $payment=new Payment(); 
-            $payment->company_id              = settings()->id;
-            $payment->merchant_id             = $request->merchant;
-            $payment->amount                  = $request->amount;
-            $payment->merchant_account        = $request->merchant_account;
-            //is process
-            if($request->isprocess){
-                $payment->transaction_id      = $request->transaction_id;
-                $payment->from_account        = $request->from_account;
-                $payment->status              = ApprovalStatus::PROCESSED;
-            }else{
-                $payment->status              = ApprovalStatus::PENDING;
-            }
-            $payment->created_by              = UserType::ADMIN;
-            if($request->reference_file){
-                $payment->reference_file      = $this->file('',$request->reference_file);
-            }
-            $payment->description             = $request->description;
-            $payment->save();
-
-            if($request->isprocess):
-                //merchant statement
-                $merchantstatment                  = new MerchantStatement();
-                $merchantstatment->company_id      = settings()->id;
-                $merchantstatment->merchant_id     = $payment->merchant_id;
-                $merchantstatment->type            = AccountHeads::EXPENSE;
-                $merchantstatment->amount          = $payment->amount;
-                $merchantstatment->date            = date('Y-m-d H:i:s');
-                $merchantstatment->note            =  __('merchantmanage.payment_withdrawal');
-                $merchantstatment->save();
-
-                if($merchantstatment):
-                    //minus amount from merchant
-                    $merchant                      = Merchant::where('id',$request->merchant)->first();
-                    $merchant->current_balance     = $merchant->current_balance - $payment->amount;
-                    $merchant->save();
-                endif;
-
-                //bank transaction statements
-                $bank_transaction                   =  new BankTransaction();
-                $bank_transaction->company_id       =  settings()->id;
-                $bank_transaction->account_id       =  $payment->from_account;
-                $bank_transaction->type             =  AccountHeads::EXPENSE;
-                $bank_transaction->amount           =  $payment->amount;
-                $bank_transaction->date             =  date('Y-m-d H:i:s');
-                $bank_transaction->note             =  __('merchantmanage.merchant_payment_withdrawal');
-                $bank_transaction->save();
-
-                if($bank_transaction):
-                    //minus amount from courier account
-                    $courier_account                = Account::find($payment->from_account);
-                    $courier_account->balance       = $courier_account->balance - $payment->amount;
-                    $courier_account->save();
-                endif;
-
-            endif;
-            DB::commit();
-            return true;
-
+            $service = app(MerchantWithdrawalService::class);
+            return $service->withMerchant((int) $request->merchant, function (Merchant $merchant) use ($request, $service) {
+                if (! $this->validRequest($request, $merchant, $service)) {
+                    return false;
+                }
+                $account = $request->isprocess ? Account::companywise()->lockForUpdate()->find($request->from_account) : null;
+                if ($request->isprocess && (! $account || (int) $request->amount > (float) $account->balance)) {
+                    return false;
+                }
+                $payment = new Payment();
+                $this->fillRequest($payment, $request, $merchant);
+                $payment->save();
+                if ($account) {
+                    $this->moveSettlement($payment, $merchant, $account, -1);
+                }
+                return true;
+            });
         } catch (\Throwable $th) {
-            DB::rollBack();
             return false;
         }
     }
@@ -129,89 +58,32 @@ class PaymentRepository implements PaymentInterface{
 
     public function update($request){
         try {
-            DB::beginTransaction();
-            // S30 — lecture NUE, et l'identifiant vient du CORPS de la requete
-            // (`$request->id`) : angle mort du filet. La ligne suivante REAFFECTE en
-            // plus le versement a un autre marchand.
-            $payment                      = Payment::companywise()->where('id',$request->id)->first();
-
-            if (blank($payment)) {
-                DB::rollBack();
-                return false;
-            }
-
-            $payment->merchant_id         = $request->merchant;
-            $payment->amount              = $request->amount;
-            $payment->merchant_account    = $request->merchant_account;
-            if($request->isprocess){
-                $payment->transaction_id  = $request->transaction_id;
-                $payment->from_account    = $request->from_account;
-                $payment->status          = ApprovalStatus::PROCESSED;
-            }
-            $payment->created_by          = UserType::ADMIN;
-            if($request->reference_file){
-                if($payment->referencefile !==null && File::exists($payment->referencefile->original)  ):
-                    unlink($payment->referencefile->original);
-                endif;
-                $payment->reference_file  = $this->file('',$request->reference_file);
-            }
-            $payment->description         = $request->description;
-            $payment->save();
-
-            if($request->isprocess):
-                //merchant statement
-                $merchantstatment                  = new MerchantStatement();
-                $merchantstatment->company_id      = settings()->id;
-                $merchantstatment->merchant_id     = $payment->merchant_id;
-                $merchantstatment->type            = AccountHeads::EXPENSE;
-                $merchantstatment->amount          = $payment->amount;
-                $merchantstatment->date            = date('Y-m-d H:i:s');
-                $merchantstatment->note            =  __('merchantmanage.payment_withdrawal');
-                $merchantstatment->save();
-
-                if($merchantstatment):
-                    //minus amount from merchant
-                    $merchant                      = Merchant::where('id',$request->merchant)->first();
-                    $merchant->current_balance     = $merchant->current_balance - $payment->amount;
-                    $merchant->save();
-                endif;
-
-                //bank transaction statements
-                $bank_transaction                   =  new BankTransaction();
-                $bank_transaction->company_id       =  settings()->id;
-                $bank_transaction->account_id       =  $payment->from_account;
-                $bank_transaction->type             =  AccountHeads::EXPENSE;
-                $bank_transaction->amount           =  $payment->amount;
-                $bank_transaction->date             =  date('Y-m-d H:i:s');
-                $bank_transaction->note             =  __('merchantmanage.merchant_payment_withdrawal');
-                $bank_transaction->save();
-
-                if($bank_transaction):
-                    //minus amount from courier account
-                    $courier_account                = Account::find($payment->from_account);
-                    $courier_account->balance       = $courier_account->balance - $payment->amount;
-                    $courier_account->save();
-                endif;
-
-            endif;
-
-
-            DB::commit();
-            return true;
-
+            $service = app(MerchantWithdrawalService::class);
+            return $service->withPayment((int) $request->id, function (Payment $payment, Merchant $oldMerchant, Merchant $merchant) use ($request, $service) {
+                if ((int) $payment->status !== ApprovalStatus::PENDING
+                    || ! $this->validRequest($request, $merchant, $service, $payment->id)) {
+                    return false;
+                }
+                $account = $request->isprocess ? Account::companywise()->lockForUpdate()->find($request->from_account) : null;
+                if ($request->isprocess && (! $account || (int) $request->amount > (float) $account->balance)) {
+                    return false;
+                }
+                $this->fillRequest($payment, $request, $merchant);
+                $payment->save();
+                if ($account) {
+                    $this->moveSettlement($payment, $merchant, $account, -1);
+                }
+                return true;
+            }, (int) $request->merchant);
         } catch (\Throwable $th) {
-            DB::rollBack();
             return false;
         }
     }
 
     public function delete($id){
-            $payment                   = Payment::where('id',$id)->first();
-            if($payment->company_id == settings()->id):
-                return Payment::destroy($id);
-            endif;
-            return false;
-
+        return app(MerchantWithdrawalService::class)->withPayment((int) $id, function (Payment $payment) {
+            return (int) $payment->status !== ApprovalStatus::PROCESSED && (bool) $payment->delete();
+        });
     }
     // Request image Store in Upload Model and image copy file attach in public/upload/user folder.
     public function file($image_id = '', $image)
@@ -248,46 +120,26 @@ class PaymentRepository implements PaymentInterface{
     }
 
     public function reject($id){
-
-        try {
-            DB::beginTransaction();
-            $payment                   = Payment::where('id',$id)->first();
-            if($payment->company_id == settings()->id):
-                $payment->status           = ApprovalStatus::REJECT;
-                $payment->save();
-                DB::commit();
-                return true;
-            endif;
-            return false;
-
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            return false;
-        }
+        return app(MerchantWithdrawalService::class)->withPayment((int) $id, function (Payment $payment) {
+            if ((int) $payment->status !== ApprovalStatus::PENDING) {
+                return false;
+            }
+            $payment->status = ApprovalStatus::REJECT;
+            return $payment->save();
+        });
     }
 
     public function cancelReject($id){
-
-        try {
-            DB::beginTransaction();
-            // S30 — lecture nue : on annulait le rejet du versement d'une autre societe,
-            // donc on le remettait en attente de paiement chez elle.
-            $payment                   = Payment::companywise()->where('id',$id)->first();
-
-            if (blank($payment)) {
-                DB::rollBack();
+        $service = app(MerchantWithdrawalService::class);
+        return $service->withPayment((int) $id, function (Payment $payment, Merchant $merchant) use ($service) {
+            if ((int) $payment->status !== ApprovalStatus::REJECT
+                || ! $this->wholePositiveAmount($payment->amount)
+                || (float) $payment->amount + $service->pendingAmount($merchant) > (float) $merchant->current_balance) {
                 return false;
             }
-
-            $payment->status           = ApprovalStatus::PENDING;
-            $payment->save(); 
-            DB::commit();
-            return true;
-
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            return false;
-        }
+            $payment->status = ApprovalStatus::PENDING;
+            return $payment->save();
+        });
     }
 
     /**
@@ -311,66 +163,31 @@ class PaymentRepository implements PaymentInterface{
      *    d'aucun marchand — le solde baissait sans ligne pour l'expliquer.
      */
     public function processed($request){
-        $payment = Payment::companywise()->find($request->id);
-        // Seule une demande EN ATTENTE se regle : ni une deja reglee, ni une rejetee.
-        if(blank($payment) || (int) $payment->status !== ApprovalStatus::PENDING){
-            return false;
-        }
-
-        $courier_account = Account::companywise()->find($request->from_account);
-        if(blank($courier_account)){
-            return false;
-        }
-
         try {
-            DB::transaction(function () use ($request, $payment, $courier_account) {
-
-            //merchant statement
-            $merchantstatment                  = new MerchantStatement();
-            $merchantstatment->company_id      = settings()->id;
-            $merchantstatment->merchant_id     = $payment->merchant_id;
-            $merchantstatment->type            = AccountHeads::EXPENSE;
-            $merchantstatment->amount          = $payment->amount;
-            $merchantstatment->date            = date('Y-m-d H:i:s');
-            $merchantstatment->note            =  __('merchantmanage.payment_withdrawal');
-            $merchantstatment->save();
-
-            //minus amount from merchant
-            $merchant                      = Merchant::where('id',$payment->merchant_id)->first();
-            $merchant->current_balance     = $merchant->current_balance - $payment->amount;
-            $merchant->save();
-
-            //bank transaction statements
-            $bank_transaction                   =  new BankTransaction();
-            $bank_transaction->company_id       =  settings()->id;
-            $bank_transaction->account_id       =  $courier_account->id;
-            $bank_transaction->type             =  AccountHeads::EXPENSE;
-            $bank_transaction->amount           =  $payment->amount;
-            $bank_transaction->date             =  date('Y-m-d H:i:s');
-            $bank_transaction->note             =  __('merchantmanage.merchant_payment_withdrawal');
-            $bank_transaction->save();
-
-            //minus amount from courier account
-            $courier_account->balance       = $courier_account->balance - $payment->amount;
-            $courier_account->save();
-
-            $payment->transaction_id            = $request->transaction_id;
-            $payment->from_account              = $courier_account->id;
-            if($request->reference_file):
-                if($payment->referencefile !==null && File::exists($payment->referencefile->original)):
-                    unlink($payment->referencefile->original);
-                endif;
-                $payment->reference_file        = $this->file('',$request->reference_file);
-            endif;
-            $payment->status                    = ApprovalStatus::PROCESSED;
-            $payment->save();
-
+            return app(MerchantWithdrawalService::class)->withPayment((int) $request->id, function (Payment $payment, Merchant $merchant) use ($request) {
+                if ((int) $payment->status !== ApprovalStatus::PENDING
+                    || ! $this->wholePositiveAmount($payment->amount)
+                    || (float) $payment->amount > (float) $merchant->current_balance) {
+                    return false;
+                }
+                if (filled($payment->merchant_account) && ! MerchantPayment::where('merchant_id', $merchant->id)
+                    ->lockForUpdate()->find($payment->merchant_account)) {
+                    return false;
+                }
+                $account = Account::companywise()->lockForUpdate()->find($request->from_account);
+                if (! $account || (float) $payment->amount > (float) $account->balance) {
+                    return false;
+                }
+                $this->moveSettlement($payment, $merchant, $account, -1);
+                $payment->transaction_id = $request->transaction_id;
+                $payment->from_account = $account->id;
+                if ($request->reference_file) {
+                    $payment->reference_file = $this->file('', $request->reference_file);
+                }
+                $payment->status = ApprovalStatus::PROCESSED;
+                return $payment->save();
             });
-
-            return true;
-
         } catch (\Throwable $th) {
-
             return false;
         }
     }
@@ -383,64 +200,93 @@ class PaymentRepository implements PaymentInterface{
      * argent qu'il n'avait pas recu et rechargeait le compte du transporteur.
      */
     public function cancelProcess($id){
-        $payment = Payment::companywise()->find($id);
-        // On n'annule que ce qui a ete regle.
-        if(blank($payment) || (int) $payment->status !== ApprovalStatus::PROCESSED){
-            return false;
-        }
-
         try {
-            DB::transaction(function () use ($payment) {
-
-            //merchant statement
-            $merchantstatment                  = new MerchantStatement();
-            $merchantstatment->company_id      = settings()->id;
-            $merchantstatment->merchant_id     = $payment->merchant_id;
-            $merchantstatment->type            = AccountHeads::INCOME;
-            $merchantstatment->amount          = $payment->amount;
-            $merchantstatment->date            = date('Y-m-d H:i:s');
-            $merchantstatment->note            =  __('merchantmanage.payment_withdrawal');
-            $merchantstatment->save();
-
-            if($merchantstatment):
-                //plus amount from merchant
-                $merchant                      = Merchant::where('id',$payment->merchant_id)->first();
-                $merchant->current_balance     = $merchant->current_balance + $payment->amount;
-                $merchant->save();
-            endif;
-
-            //bank transaction statements
-            $bank_transaction                   =  new BankTransaction();
-            $bank_transaction->company_id       =  settings()->id;
-            $bank_transaction->account_id       =  $payment->from_account;
-            $bank_transaction->type             =  AccountHeads::INCOME;
-            $bank_transaction->amount           =  $payment->amount;
-            $bank_transaction->date             =  date('Y-m-d H:i:s');
-            $bank_transaction->note             =  __('merchantmanage.merchant_payment_withdrawal');
-            $bank_transaction->save();
-
-            if($bank_transaction):
-                //plus amount from courier account
-                $courier_account                = Account::find($payment->from_account);
-                $courier_account->balance       = $courier_account->balance + $payment->amount;
-                $courier_account->save();
-            endif;
-
-
-            $payment->status           = ApprovalStatus::PENDING;
-            $payment->transaction_id   = null;
-            $payment->from_account     = null;
-            $payment->save();
-
+            return app(MerchantWithdrawalService::class)->withPayment((int) $id, function (Payment $payment, Merchant $merchant) {
+                if ((int) $payment->status !== ApprovalStatus::PROCESSED) {
+                    return false;
+                }
+                $account = Account::companywise()->lockForUpdate()->find($payment->from_account);
+                if (! $account) {
+                    return false;
+                }
+                $this->moveSettlement($payment, $merchant, $account, 1);
+                $payment->status = ApprovalStatus::PENDING;
+                $payment->transaction_id = null;
+                $payment->from_account = null;
+                return $payment->save();
             });
-
-            return true;
-
         } catch (\Throwable $th) {
             return false;
         }
     }
 
+
+    /** Le socle stocke en DECIMAL : « 30000.00 » vaut 30000 FCFA, « 12.50 » ne se décaisse pas. */
+    private function wholePositiveAmount($amount): bool
+    {
+        $value = (float) $amount;
+        return is_finite($value) && $value > 0 && floor($value) === $value;
+    }
+
+    /** Toutes ces lectures se font sous le verrou du marchand. */
+    private function validRequest($request, Merchant $merchant, MerchantWithdrawalService $service, ?int $except = null): bool
+    {
+        if (filter_var($request->amount, FILTER_VALIDATE_INT) === false || (int) $request->amount < 1) {
+            return false;
+        }
+        if (filled($request->merchant_account) && ! MerchantPayment::where('merchant_id', $merchant->id)
+            ->lockForUpdate()->find($request->merchant_account)) {
+            return false;
+        }
+        return (int) $request->amount + $service->pendingAmount($merchant, $except) <= (float) $merchant->current_balance;
+    }
+
+    private function fillRequest(Payment $payment, $request, Merchant $merchant): void
+    {
+        $payment->company_id = $merchant->company_id;
+        $payment->merchant_id = $merchant->id;
+        $payment->amount = (int) $request->amount;
+        $payment->merchant_account = $request->merchant_account;
+        $payment->description = $request->description;
+        $payment->created_by = UserType::ADMIN;
+        $payment->status = $request->isprocess ? ApprovalStatus::PROCESSED : ApprovalStatus::PENDING;
+        if ($request->isprocess) {
+            $payment->transaction_id = $request->transaction_id;
+            $payment->from_account = $request->from_account;
+        }
+        if ($request->reference_file) {
+            $payment->reference_file = $this->file('', $request->reference_file);
+        }
+    }
+
+    /** Les deux soldes et leurs traces restent dans la transaction des verrous. */
+    private function moveSettlement(Payment $payment, Merchant $merchant, Account $account, int $direction): void
+    {
+        $type = $direction < 0 ? AccountHeads::EXPENSE : AccountHeads::INCOME;
+        $statement = new MerchantStatement();
+        $statement->forceFill([
+            'company_id' => $merchant->company_id,
+            'merchant_id' => $merchant->id,
+            'type' => $type,
+            'amount' => $payment->amount,
+            'date' => now(),
+            'note' => __('merchantmanage.payment_withdrawal'),
+        ])->save();
+        $merchant->current_balance = (float) $merchant->current_balance + $direction * (float) $payment->amount;
+        $merchant->save();
+
+        $transaction = new BankTransaction();
+        $transaction->forceFill([
+            'company_id' => $merchant->company_id,
+            'account_id' => $account->id,
+            'type' => $type,
+            'amount' => $payment->amount,
+            'date' => now(),
+            'note' => __('merchantmanage.merchant_payment_withdrawal'),
+        ])->save();
+        $account->balance = (float) $account->balance + $direction * (float) $payment->amount;
+        $account->save();
+    }
 
     public function filter($request){
         return Payment::companywise()->where(function($query) use ($request){
