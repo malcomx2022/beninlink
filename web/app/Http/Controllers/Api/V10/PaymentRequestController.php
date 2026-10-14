@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V10;
 
+use App\Exceptions\InsufficientMerchantBalance;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MerchantPanel\PaymentRequest\StoreRequest;
 use App\Http\Resources\v10\PaymentResource;
@@ -68,7 +69,13 @@ class PaymentRequestController extends Controller
             return $this->responseWithError(__('paymentrequest.title'), ['message' => ['merchant_account' => [__('validation.exists', ['attribute' => 'merchant_account'])]]], 422);
         }
 
-        if($this->repo->store($request)){
+        try {
+            $enregistre = $this->repo->store($request);
+        } catch (InsufficientMerchantBalance $e) {
+            // Le disponible a changé entre la comparaison ci-dessus et le verrou (revue finale, P1).
+            return $this->responseWithError(__('merchantmanage.not_enough_balance'), [], 422);
+        }
+        if($enregistre){
             return $this->responseWithSuccess(__('paymentrequest.added_msg'), [], 200);
         }else{
             return $this->responseWithError(__('paymentrequest.error_msg'), [], 500);
@@ -114,7 +121,12 @@ class PaymentRequestController extends Controller
             // l'URL vérifiée « en attente » et le corps pouvaient désigner deux demandes,
             // dont une déjà réglée. La ressource est celle de l'URL, point.
             $request->merge(['id' => $payment->id]);
-            if($this->repo->update($request)){
+            try {
+                $modifie = $this->repo->update($request);
+            } catch (InsufficientMerchantBalance $e) {
+                return $this->responseWithError(__('merchantmanage.not_enough_balance'), [], 422);
+            }
+            if($modifie){
                 return $this->responseWithSuccess(__('paymentrequest.update_msg'), [], 200);
             }else{
                 return $this->responseWithError(__('paymentrequest.error_msg'), [], 500);

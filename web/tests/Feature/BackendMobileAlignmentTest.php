@@ -481,6 +481,81 @@ class BackendMobileAlignmentTest extends TestCase
         $this->getJson('/api/v10/parcel/tracking/INCONNU-000')->assertStatus(404);
     }
 
+    // ── Revue finale (#254), P1 ──────────────────────────────────────────────
+
+    public function test_l_historique_d_une_course_ne_porte_aucune_ligne_users(): void
+    {
+        $livreur = $this->livreur('Historique');
+        $colis = $this->colisConfieA($livreur);
+        Sanctum::actingAs($livreur, ['deliveryman']);
+
+        $reponse = $this->getJson("/api/v10/deliveryman/parcel/details/{$colis->id}", $this->entetes())->assertOk();
+        $evenement = $reponse->json('data.parcelEvents.0');
+
+        // Les clés que l'app lit, et des noms — pas des lignes `users`.
+        $this->assertSame($colis->id, $evenement['parcel_id']);
+        $this->assertSame(ParcelStatus::DELIVERY_MAN_ASSIGN, $evenement['parcel_status']);
+        $this->assertArrayHasKey('note', $evenement);
+        $this->assertArrayHasKey('created_at', $evenement);
+        $this->assertSame('Livreur Historique', $evenement['delivery_man']);
+        $historique = json_encode($reponse->json('data.parcelEvents'));
+        foreach (['"email"', '"mobile"', '"salary"', '"otp"', '"device_token"', '"password"', '"user"'] as $cle) {
+            $this->assertStringNotContainsString($cle, $historique, "l'historique ne porte pas $cle");
+        }
+        // Et aucun secret de compte nulle part dans la réponse (`User::$hidden`).
+        foreach (['"otp"', '"otp_expires_at"', '"device_token"', '"web_token"', '"remember_token"'] as $cle) {
+            $this->assertStringNotContainsString($cle, $reponse->getContent());
+        }
+    }
+
+    public function test_la_transition_relit_le_statut_sous_verrou_dans_la_transaction(): void
+    {
+        $livreur = $this->livreur('Verrou');
+        $this->actingAs($livreur);
+        $depot = app(\App\Repositories\Parcel\ParcelInterface::class);
+        $depuis = \App\Repositories\Parcel\ParcelRepository::COURIER_OUTCOME_FROM;
+
+        // Le garde du contrôleur a été passé « avant » ; le colis n'est déjà plus en cours de livraison.
+        $ramassage = $this->colis(['status' => ParcelStatus::PICKUP_ASSIGN]);
+        $this->evenement($ramassage, ParcelStatus::PICKUP_ASSIGN, ['pickup_man_id' => $livreur->deliveryman->id]);
+        $this->assertFalse($depot->parcelDelivered($ramassage->id, new \Illuminate\Http\Request(['note' => 'Remis']), $depuis));
+        $this->assertFalse($depot->parcelPartialDelivered($ramassage->id, new \Illuminate\Http\Request(['cash_collection' => 0]), $depuis));
+        $this->assertFalse($depot->returntoQourier($ramassage->id, new \Illuminate\Http\Request(['note' => 'Refusé']), $depuis));
+        $this->assertSame(ParcelStatus::PICKUP_ASSIGN, (int) $ramassage->fresh()->status);
+        $this->assertSame(1, ParcelEvent::where('parcel_id', $ramassage->id)->count(), 'rien n\'est écrit quand le statut relu refuse');
+
+        // Un colis déjà livré ne se « retourne » pas, même par le dépôt.
+        $livre = $this->colisConfieA($livreur, ['status' => ParcelStatus::DELIVERED]);
+        $this->assertFalse($depot->returntoQourier($livre->id, new \Illuminate\Http\Request(['note' => 'Retour']), $depuis));
+        $this->assertSame(ParcelStatus::DELIVERED, (int) $livre->fresh()->status);
+
+        // Et une course confiée se conclut toujours.
+        $confie = $this->colisConfieA($livreur);
+        $this->assertTrue($depot->parcelDelivered($confie->id, new \Illuminate\Http\Request(['note' => 'Remis']), $depuis));
+        $this->assertSame(ParcelStatus::DELIVERED, (int) $confie->fresh()->status);
+    }
+
+    public function test_le_retrait_reserve_le_disponible_sous_verrou(): void
+    {
+        $compte = $this->compteDeVersement();
+        $this->merchant->current_balance = 100000;
+        $this->merchant->save();
+        $this->retrait(60000, $compte->id);
+        $this->actingAs($this->merchant->user->fresh());
+        $depot = app(\App\Repositories\MerchantPanel\PaymentRequest\PaymentRequestInterface::class);
+
+        // Le contrôleur a comparé « avant » ; sous verrou, le disponible n'est plus que de 40 000.
+        try {
+            $depot->store(new \Illuminate\Http\Request(['amount' => 60000, 'merchant_account' => $compte->id, 'description' => 'retrait']));
+            $this->fail('un retrait au-delà du disponible devait être refusé sous verrou');
+        } catch (\App\Exceptions\InsufficientMerchantBalance $e) {
+            $this->assertSame(60000.0, $e->required);
+            $this->assertSame(40000.0, $e->available);
+        }
+        $this->assertTrue($depot->store(new \Illuminate\Http\Request(['amount' => 40000, 'merchant_account' => $compte->id, 'description' => 'retrait'])));
+        $this->assertSame(100000, (int) Payment::where('merchant_id', $this->merchant->id)->where('status', ApprovalStatus::PENDING)->sum('amount'));
+    }
+
     // ── Back-office ──────────────────────────────────────────────────────────
 
     public function test_une_recharge_fedapay_en_attente_ne_s_approuve_pas_a_la_main(): void

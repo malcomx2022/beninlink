@@ -146,3 +146,20 @@ limitée aux statuts 7 et 8, boutique nulle ignorée) et remplacent `4bd04f43` (
 `da6298ae` (livreur) comme versions courantes de recette. **Aucun parcours Maestro ni aucun cas
 terrain n'a encore été rejoué sur eux** : la recette du lot 16 et la séance du lot 18 se font sur ces
 versions, en identifiant séparément le source de l'APK (`334fd3c`) et celui du serveur de recette.
+
+## 9. Suite de la revue finale (2026-10-14) — les trois P1 traités
+
+La revue finale ([REVUE_FINALE_CLAUDE_2026_10_13.md](REVUE_FINALE_CLAUDE_2026_10_13.md), PR #254) a retenu trois
+constats P1 sur les corrections de ce rapport. Chacun est traité **par extension**, avec son test dans
+`BackendMobileAlignmentTest` (18 → 21 cas) :
+
+| P1 | Correction | Test |
+|---|---|---|
+| La fiche livreur (`deliveryman/parcel/details/{id}`) renvoyait les `ParcelEvent` Eloquent bruts, relations `user` comprises : OTP, échéance et jetons du personnel pouvaient partir à l'app. | `ParcelRepository::deliveryManParcelEvents()` sert une charge utile **explicitement limitée** (statut, note, date, preuves, noms) ; `User::$hidden` masque en plus `otp`, `otp_expires_at`, `device_token`, `web_token` pour toute sérialisation. | `test_l_historique_d_une_course_ne_porte_aucune_ligne_users` |
+| La garde `notConcludable()` lisait le statut **avant** `DB::transaction()` : deux requêtes simultanées pouvaient toutes deux passer le contrôle. | Les trois issues (`returntoQourier`, `parcelDelivered`, `parcelPartialDelivered`) relisent le colis **sous verrou** dans la transaction (`colisVerrouille()`, `lockForUpdate()`, `companywise()`, statuts interdits et statuts de départ `COURIER_OUTCOME_FROM` passés par les deux contrôleurs livreur). La garde du contrôleur reste : c'est elle qui parle à l'app (422) ; le verrou est le filet. | `test_la_transition_relit_le_statut_sous_verrou_dans_la_transaction` |
+| Les deux contrôleurs de retrait (API, panneau marchand) comparaient `montant + en attente` au solde **avant** la transaction du dépôt, sans verrou commun. | `PaymentRequestRepository::reserverLeDisponible()` verrouille la ligne du marchand, recalcule le disponible (solde − demandes en attente, hors celle qu'on modifie) et refuse par `InsufficientMerchantBalance` ; chaque appelant répond dans sa langue (422 `merchantmanage.not_enough_balance`, message Toastr). | `test_le_retrait_reserve_le_disponible_sous_verrou` |
+
+Vérification : suite complète Laravel **1478 tests / 52 164 assertions** réussis sur SQLite. Limite inchangée :
+SQLite ignore `lockForUpdate()`, MySQL le tient ; la sérialisation est relue par le test (statut relu sous
+verrou, disponible recalculé), pas reproduite sous deux connexions concurrentes. Les P2 (pagination des
+dépôts imbriqués, numéro CEDEAO à huit chiffres) restent au § 6, à trancher par le porteur.

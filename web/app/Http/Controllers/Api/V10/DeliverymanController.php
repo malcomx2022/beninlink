@@ -13,6 +13,7 @@ use App\Models\Backend\ParcelEvent;
 use App\Models\User;
 use App\Repositories\DeliveryMan\DeliveryManInterface;
 use App\Repositories\Parcel\ParcelInterface;
+use App\Repositories\Parcel\ParcelRepository;
 use App\Traits\ApiReturnFormatTrait;
 use Illuminate\Http\Request;
 use App\Http\Requests\Parcel\PartialDeliveryRequest;
@@ -169,7 +170,8 @@ class DeliverymanController extends Controller
         switch ($request->status_action) {
             //return to qourier
             case ParcelStatus::RETURN_TO_COURIER:
-                if($this->parcel->returntoQourier($request->parcel_id, $request)):
+                // Les trois issues relisent le statut sous verrou dans la transaction (revue finale, P1).
+                if($this->parcel->returntoQourier($request->parcel_id, $request, ParcelRepository::COURIER_OUTCOME_FROM)):
                     return $this->responseWithSuccess(__('parcel.return_to_qourier_success'),[],200);
                 else:
                     return $this->responseWithError(__('parcel.error_msg'), [],500);
@@ -182,7 +184,7 @@ class DeliverymanController extends Controller
                 if ($validator->fails()) {
                     return $this->responseWithError(__('parcel.required'), ['message' => $validator->errors()], 422);
                 }
-                if($this->parcel->parcelPartialDelivered($request->parcel_id, $request)):
+                if($this->parcel->parcelPartialDelivered($request->parcel_id, $request, ParcelRepository::COURIER_OUTCOME_FROM)):
                     return $this->responseWithSuccess(__('parcel.partial_delivered_success'),[],200);
                 else:
                     return $this->responseWithError(__('parcel.error_msg'), [],500);
@@ -191,7 +193,7 @@ class DeliverymanController extends Controller
 
             //delivered
             case ParcelStatus::DELIVERED:
-                if($this->parcel->parcelDelivered($request->parcel_id, $request)):
+                if($this->parcel->parcelDelivered($request->parcel_id, $request, ParcelRepository::COURIER_OUTCOME_FROM)):
                     return $this->responseWithSuccess(__('parcel.delivered_success'),[],200);
                 else:
                     return $this->responseWithError(__('parcel.error_msg'), [],500);

@@ -3,6 +3,7 @@ namespace App\Repositories\MerchantPanel\PaymentRequest;
 
 use App\Enums\ApprovalStatus;
 use App\Enums\UserType;
+use App\Exceptions\InsufficientMerchantBalance;
 use App\Models\Backend\Payment;
 use App\Models\Backend\Merchant;
 use App\Models\MerchantPayment;
@@ -65,12 +66,38 @@ class PaymentRequestRepository implements PaymentRequestInterface {
         return $this->ownedPayments()->find($id);
     }
 
+    /**
+     * Revue finale 2026-10-13 (P1) — le disponible se réserve SOUS VERROU.
+     *
+     * La ligne du marchand est verrouillée pour la durée de la transaction, puis
+     * le disponible (`current_balance` − demandes en attente, hors celle qu'on
+     * modifie) est recalculé et comparé au montant demandé. Deux demandes
+     * simultanées se sérialisent : la seconde voit la première. Les contrôleurs
+     * gardent leur comparaison préalable (c'est elle qui parle à l'utilisateur
+     * dans le cas courant) ; celle-ci est le filet. SQLite ignore le verrou,
+     * MySQL le tient.
+     *
+     * @throws InsufficientMerchantBalance
+     */
+    private function reserverLeDisponible(float $montant, ?int $sauf = null): void
+    {
+        $merchant = Merchant::whereKey(Auth::user()->merchant?->id)->lockForUpdate()->first();
+        if (blank($merchant)) {
+            throw new \RuntimeException('Marchand introuvable sous verrou.');
+        }
+        $disponible = (float) $merchant->current_balance - $this->montantEnAttente($sauf);
+        if ($montant > $disponible) {
+            throw new InsufficientMerchantBalance((int) $merchant->id, $montant, $disponible);
+        }
+    }
+
     public function store($request){
         try {
             if ($this->compteDeVersementEtranger($request)) {
                 return false; // S81 — avant toute ecriture
             }
             DB::beginTransaction();
+            $this->reserverLeDisponible((float) $request->amount);
             $payment                   = new Payment();
             $payment->company_id       = settings()->id;
             $payment->merchant_id      = Auth::user()->merchant->id;
@@ -82,6 +109,9 @@ class PaymentRequestRepository implements PaymentRequestInterface {
             DB::commit();
             return true;
 
+        } catch (InsufficientMerchantBalance $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Throwable $th) {
             DB::rollBack();
             return false;
@@ -102,6 +132,7 @@ class PaymentRequestRepository implements PaymentRequestInterface {
                 DB::rollBack();
                 return false;
             }
+            $this->reserverLeDisponible((float) $request->amount, (int) $payment->id);
             $payment->merchant_id      = Auth::user()->merchant->id;
             $payment->amount           = $request->amount;
             $payment->merchant_account = $request->merchant_account;
@@ -112,6 +143,9 @@ class PaymentRequestRepository implements PaymentRequestInterface {
             DB::commit();
             return true;
 
+        } catch (InsufficientMerchantBalance $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Throwable $th) {
             DB::rollBack();
             return false;

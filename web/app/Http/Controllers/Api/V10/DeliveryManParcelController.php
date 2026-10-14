@@ -8,6 +8,7 @@ use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Models\Backend\DeliverymanStatement;
 use App\Repositories\Parcel\ParcelInterface;
+use App\Repositories\Parcel\ParcelRepository;
 use App\Traits\ApiReturnFormatTrait;
 use Illuminate\Http\Request;
 use App\Http\Requests\Parcel\PartialDeliveryRequest;
@@ -62,7 +63,8 @@ class DeliveryManParcelController extends Controller
             // Revue 2026-10-13 : la fiche suit la course confiée, pas l'agence du
             // livreur (`details()` filtre `hub_id` et rendait `null` hors agence).
             $parcel       = $this->repo->deliveryManDetails($id);
-            $parcelEvents = $this->repo->parcelEvents($id);
+            // Revue finale 2026-10-13 (P1) : l'historique sans les lignes `users` des collègues.
+            $parcelEvents = $this->repo->deliveryManParcelEvents($id);
             // S95 — le livreur voit l'alerte douanière de SA course (document à
             // collecter au ramassage), comme le marchand depuis S82 : les alertes
             // voyagent avec le colis déjà vérifié par `notOwned()`. Un domestique rend [].
@@ -87,7 +89,8 @@ class DeliveryManParcelController extends Controller
             // meme quand rien n'avait ete ecrit. Depuis que l'etape refuse une
             // seconde livraison, ce silence ferait croire au livreur qu'un
             // renvoi a bien enregistre quelque chose.
-            if(!$this->repo->parcelDelivered($id, $request)){
+            // Le statut est relu sous verrou dans la transaction (revue finale, P1).
+            if(!$this->repo->parcelDelivered($id, $request, ParcelRepository::COURIER_OUTCOME_FROM)){
                 return $this->responseWithError(__('parcel.error_msg'), [], 422);
             }
 
@@ -116,7 +119,7 @@ class DeliveryManParcelController extends Controller
         }
 
         try {
-            if(!$this->repo->parcelPartialDelivered($id, $request)){
+            if(!$this->repo->parcelPartialDelivered($id, $request, ParcelRepository::COURIER_OUTCOME_FROM)){
                 return $this->responseWithError(__('parcel.error_msg'), [], 422);
             }
 

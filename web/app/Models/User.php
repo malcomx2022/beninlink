@@ -129,6 +129,14 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        // Revue finale 2026-10-13 (P1) — un compte sérialisé dans une réponse JSON
+        // (évènements de colis, relations chargées « au cas où ») ne porte ni son
+        // code SMS, ni son échéance, ni ses jetons d'appareil : ce sont des secrets,
+        // jamais une donnée d'écran.
+        'otp',
+        'otp_expires_at',
+        'device_token',
+        'web_token',
     ];
 
     /**
