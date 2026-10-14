@@ -1,6 +1,7 @@
 # Dossier de clôture — actualisation du 2026-10-14
 
-Référence actuelle : main `bd3805d` / PR #256, après Claude #255 et S150 / #257.
+Référence de livraison : main `c6b6611` / PR #259 ; clôture technique #256,
+Claude #255 et S150 / #257 conservés.
 D1–D16 conservées, D17 confirmée par le porteur le 2026-10-14. **Réception finale
 non prononcée**. Ce dossier rassemble les livrables et les preuves disponibles ;
 les résultats terrain manquants restent à obtenir.
@@ -16,7 +17,8 @@ les résultats terrain manquants restent à obtenir.
 | Livreur Android historique | 4/4 sur da6298ae ; historique et résultats dans `recette/lot-16/maestro-resultats.json` ; installation physique à confirmer |
 | Contrôles de code intégrés | CI main `38594876361` verte : 1 543 tests Laravel / 54 492 assertions, 252 / 247 Jest, Doctor 21/21 par app, 8 essais concurrents / 140 assertions ; `recette/cloture-technique/ci-main.json` |
 | Serveurs | Déploiements VPS et recette réussis dans le même run, source `bd3805d` |
-| Nouveaux APK de clôture | Build EAS `38599497717` échoué pour les deux apps ; diagnostic et reprise en cours, aucun nouvel APK validé |
+| CI de livraison | PR #259, run `38603217900` vert : mêmes 1 543 tests / 54 492 assertions, Jest 252 / 247, Doctor 21/21 et 8 essais concurrents / 140 assertions après patches Expo ; `recette/cloture-technique/ci-livraison.json` |
+| Nouveaux APK de clôture | Run `38604867641` depuis c6b6611 : **EAS_QUOTA pour les deux apps** après contrôles verts ; aucun APK produit, Maestro non exécuté. `recette/cloture-technique/eas-quota.json` |
 | Comptabilité technique | 89 tests / 450 assertions ; PDF/CSV fictifs concordants ; `recette/lot-17/README.md` et `controles.json` |
 | DAT | `BeninLink_Documentation_maitre_DAT.docx`, version documentaire actualisée au 2026-10-14 ; décisions et état du pilote resynchronisés |
 | Exploitation | Guides `guides/infra/` : déploiement, file, supervision, sauvegarde et reprise ; infrastructure déclarée opérationnelle dans Claude S109/S110 |
@@ -91,3 +93,13 @@ Les helpers historiques #255 sont relayés par les transactions communes de
 ses tests sont conservés. Nouveaux APK et Maestro requis : 24a31c53/b97b5fce
 précèdent ces corrections. Les huit cas terrain, neuf contrôles humains,
 cinq PME et la décision de réception restent ouverts ; D17 confirmée le 2026-10-14.
+
+## Blocage de livraison identifié
+
+Le propriétaire du compte Expo `ulrichseglas-team` rétablit le quota de builds
+ou indique son renouvellement. Une éventuelle modification de formule relève
+de ce propriétaire. Nouvelle exécution de « Builds EAS de recette » depuis
+main avec `les-deux` après disponibilité du quota ; conserver projets,
+identifiants natifs et clés de signature existants. Publier alors rapports
+et checksums, rejouer Maestro puis identifier les versions installées.
+Les comptes Maestro restent vérifiés ; aucun nouveau secret demandé dans le chat.

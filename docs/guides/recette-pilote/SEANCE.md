@@ -76,3 +76,11 @@ du guide sont remplis et aucune anomalie bloquante n'est ouverte.
 La décision de réception et sa date sont renseignées par le porteur dans le
 dossier. Si un avis, une disponibilité ou une preuve manque, la réception reste
 ouverte et la prochaine action est attribuée, sans inventer une clôture.
+
+## Dépendance actuelle de la séance
+
+PR #259 livrée sur c6b6611 avec contrôles verts. Les deux nouveaux builds
+EAS38604867641 sont refusés par **EAS_QUOTA** : aucun nouvel APK ni Maestro.
+Le propriétaire rétablit le quota ou attend son renouvellement avant reprise.
+Identifier les prochains builds dans le dossier avant installation / essais ;
+les versions historiques ci-dessus ne valident pas la clôture #256.

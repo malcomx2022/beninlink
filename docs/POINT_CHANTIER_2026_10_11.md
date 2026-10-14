@@ -72,12 +72,11 @@ marchand 4bd04f43 livré, Maestro 7/7 en mode trois boutons et confirmation
 du porteur sur ce téléphone consignés. Cette anomalie est close. Aucun changement
 de l'API, de l'app livreur ou des décisions Claude.
 
-- Installer et identifier les APK courants sur les deux Android disponibles :
-  marchand 4bd04f43-81f3-4cbf-b289-79f16c99a25b depuis b1f2f28 (correction
-  du Profil sous la barre Android, PR #246), livreur
-  da6298ae-cbf7-4e25-ade7-937ee798e6eb depuis 541d2a4. Leurs rapports de build et checksums
-  sont archivés ; marchand installé et accès au Profil confirmé par le porteur
-  le 2026-10-13. Installation/disponibilité livreur encore à confirmer.
+- Installer les deux nouveaux APK de clôture sur les Android disponibles, après
+  builds identifiés et Maestro ; leurs versions seront consignées dans
+  `DOSSIER_CLOTURE.md`. Les APK 4bd04f43 / da6298ae et 24a31c53 / b97b5fce
+  sont historiques. La confirmation Profil sur 4bd04f43 reste valide pour
+  ce défaut seulement ; installation et disponibilité livreur à confirmer.
 - Contrôler le démarrage livreur à froid : première tentative 0/4 avant
   formulaire, seconde 4/4 sur le même APK. Cause non établie ; consigner et
   diagnostiquer si le défaut réapparaît. Ancienne preuve `maestro-c1b34ff.json` ;
@@ -164,3 +163,12 @@ recette verts. D17 est confirmée par le porteur, sans nouvelle session Claude.
 tentative EAS `38599497717` échouée, diagnostic en cours). À réceptionner :
 huit cas terrain, neuf contrôles humains, cinq PME avec cycle complet et recharge
 sandbox, puis décision du porteur. Disponibilités toujours à organiser.
+
+## Livraison #259 — état après diagnostic EAS
+
+Main c6b6611, CI38603217900 verte : Laravel 1 543 / 54 492 assertions, Jest
+252 / 247, Doctor 21/21 par app, concurrence 8 / 140 et répétition réussis.
+Deux tentatives distinctes : première 38599497717 sans cause identifiée ;
+nouvelle 38604867641 **EAS_QUOTA pour les deux apps**. Quota Expo à rétablir
+ou renouvellement à attendre ; nouveaux APK puis Maestro encore requis.
+D17 confirmée, guides S150 et DAT synchronisés. Terrain et réception ouverts.

@@ -150,10 +150,11 @@ fois sous verrou de course ; D17 confirmée par le porteur le 2026-10-14. Nouvea
 b97b5fce précède ces corrections. Terrain et avis humains restent ouverts.
 
 CI main bd3805d / #256 réussie : 247 tests Jest, typage / lint, Doctor 21/21.
-Build de clôture EAS38599497717 échoué ; diagnostic avant reprise. Aucun nouveau
+Première tentative EAS38599497717 échouée. Reprise38604867641 depuis c6b6611 :
+EAS_QUOTA confirmé ; quota Expo à rétablir. Aucun nouveau
 APK / Maestro validé ; b97b5fce reste une version antérieure à remplacer.
 
 Patches Expo requis après CI38601714136 : six dépendances directes et six
 transitives SDK alignées dans les deux lockfiles ; React / RN et autres
 bibliothèques natives conservés. npm ci, typage / lint et Jest 252 / 247 verts.
-Doctor local : versions valides, deux contrôles réseau à vérifier dans la CI.
+Doctor : 21/21 en CI38603217900 et pendant la nouvelle tentative EAS.
