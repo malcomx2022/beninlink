@@ -51,10 +51,15 @@
     "humanControls": 9,
     "pilotCompanies": 5,
     "reception": "open",
-    "D17": "proposed"
+    "D17": "confirmed"
   },
   "limits": [
     "La preuve ne remplace ni essais sur téléphone ni avis humains.",
     "Le mode MariaDB snapshot ON et la configuration réelle du serveur ne sont pas déduits de la CI."
-  ]
+  ],
+  "D17Confirmation": {
+    "date": "2026-10-14",
+    "source": "Porteur : « Confirmer cette règle ».",
+    "codeChanged": false
+  }
 }

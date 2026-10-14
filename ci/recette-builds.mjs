@@ -152,6 +152,51 @@ export function record(target, proofFile, app, easFile, apkFile, outputFile) {
   return report;
 }
 
+// Les sorties EAS peuvent porter jetons, URL signées, acteurs et variables.
+// Elles ne servent qu'à choisir un code fermé ; aucune portion n'est publiée.
+const EAS_FAILURES = [
+  ['EAS_AUTH', /(?:expo[_ -]?token[^\n]{0,120}(?:invalid|expired|not valid)|(?:invalid|expired)[^\n]{0,80}expo[_ -]?token|invalid_token|(?:access|authentication|specified) token[^\n]{0,80}(?:invalid|expired|not valid)|not logged in|must be logged in|authentication (?:failed|required)|unauthenticated)/i],
+  ['EAS_PERMISSION', /(?:not authorized|not authorised|permission(?:s)? (?:denied|required)|(?:do not|don't|does not|doesn't) have[^\n]{0,80}permission|forbidden|access denied)/i],
+  ['EAS_QUOTA', /(?:build (?:quota|limit)|(?:maximum|monthly|month|quota|limit)[^\n]{0,100}(?:builds|exceeded)|(?:free|starter|production) plan[^\n]{0,100}(?:builds|limit)|too many (?:builds|concurrent))/i],
+  ['EAS_CREDENTIALS', /(?:credentials?[^\n]{0,120}(?:missing|invalid|not configured|not available|not set up|non.interactive|cannot|could not|not found)|(?:missing|invalid)[^\n]{0,80}credentials?|(?:keystore|signing key)[^\n]{0,120}(?:missing|invalid|not found|non.interactive|generat|not configured)|(?:generat|create)[^\n]{0,100}(?:keystore|credentials)|freeze.credentials[^\n]{0,80}(?:failed|invalid|missing|cannot|requires))/i],
+  ['EAS_CONFIG', /(?:invalid[^\n]{0,80}(?:app\.json|app\.config|eas\.json|build profile|project)|(?:app\.json|app\.config|eas\.json|build profile|projectId|android\.package)[^\n]{0,120}(?:invalid|missing|not found|required|must be|needs to be)|(?:environment variable|api key)[^\n]{0,100}(?:missing|not set|not defined|not configured)|config(?:uration)? validation|failed to (?:read|resolve) (?:app|project) config)/i],
+  ['EAS_NETWORK', /(?:ENOTFOUND|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|network request failed|fetch failed|socket hang up|connection timed out|unable to (?:connect|resolve)|request[^\n]{0,80}timed out)/i],
+  ['EAS_NATIVE_BUILD', /(?:gradle build failed|gradle[^\n]{0,80}(?:failed|failure)|build failed|BUILD_FAILED|build process failed)/i],
+];
+
+function privateText(file) {
+  try { return readFileSync(file, 'utf8').slice(0, 2 * 1024 * 1024); }
+  catch { return ''; }
+}
+
+/** Diagnostic d'un échec : liste explicite, sans messages/logs EAS ni URL fournie. */
+export function diagnose(target, proofFile, app, easFile, logFile, outputFile) {
+  requireThat(Object.hasOwn(APPS, app), 'App inconnue.');
+  for (const file of [easFile, logFile, outputFile]) outside(file, target);
+  const manifest = verify(target, proofFile);
+  let raw;
+  try { raw = JSON.parse(privateText(easFile)); } catch { /* La CLI échoue parfois avant le JSON. */ }
+  const build = Array.isArray(raw) && raw.length === 1 ? raw[0] : raw && !Array.isArray(raw) ? raw : null;
+  // Ne pas scanner acteurs/environnements arbitraires de l'objet JSON.
+  const errors = build ? JSON.stringify({ error: build.error, errors: build.errors, message: build.message }) : '';
+  const text = `${privateText(logFile)}\n${errors}`;
+  const identity = manifest.apps[app];
+  const sameBuild = build?.platform === 'ANDROID' && UUID.test(build.id ?? '')
+    && build.gitCommitHash === manifest.sourceSha && build.distribution === 'INTERNAL'
+    && build.buildProfile === 'recette' && build.app?.id === identity.projectId
+    && build.app?.slug === identity.slug && build.app?.ownerAccount?.name === identity.owner
+    && build.appIdentifier === identity.appIdentifier;
+  const code = EAS_FAILURES.find(([, pattern]) => pattern.test(text))?.[0]
+    ?? (sameBuild && build.status === 'ERRORED' ? 'EAS_NATIVE_BUILD' : 'EAS_UNKNOWN');
+  const report = { schemaVersion: 1, app, sourceSha: manifest.sourceSha, code };
+  if (sameBuild) Object.assign(report, {
+    buildId: build.id, projectId: identity.projectId, platform: 'ANDROID',
+    buildPage: `https://expo.dev/accounts/${identity.owner}/projects/${identity.slug}/builds/${build.id}`,
+  });
+  writeJson(outputFile, report);
+  return report;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   try {
     const [command, ...args] = process.argv.slice(2);
@@ -161,11 +206,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     } else if (command === 'verify' && args.length === 2) verify(...args);
     else if (command === 'url' && args.length === 4) console.log(artifactUrl(...args));
     else if (command === 'record' && args.length === 6) record(...args);
-    else throw new Error('Usage : recette-builds.mjs prepare SOURCE CONFIG CHECKOUT PREUVE | verify CHECKOUT PREUVE | url CHECKOUT PREUVE APP EAS_JSON | record CHECKOUT PREUVE APP EAS_JSON APK RAPPORT');
-    if (command !== 'url') console.log('Contrôle de recette réussi.');
+    else if (command === 'diagnose' && args.length === 6) console.log(JSON.stringify(diagnose(...args)));
+    else throw new Error('Usage : recette-builds.mjs prepare SOURCE CONFIG CHECKOUT PREUVE | verify CHECKOUT PREUVE | url CHECKOUT PREUVE APP EAS_JSON | record CHECKOUT PREUVE APP EAS_JSON APK RAPPORT | diagnose CHECKOUT PREUVE APP EAS_JSON EAS_LOG RAPPORT');
+    if (command !== 'url' && command !== 'diagnose') console.log('Contrôle de recette réussi.');
   } catch (error) {
     // Ne pas rendre le contenu brut d'un JSON/CLI externe dans un journal public.
-    const message = error instanceof SyntaxError || error instanceof TypeError || error.status !== undefined ? 'Données ou objets Git indisponibles/inexploitables.' : error.message;
+    const message = process.argv[2] === 'diagnose' ? 'Diagnostic EAS indisponible.'
+      : error instanceof SyntaxError || error instanceof TypeError || error.status !== undefined ? 'Données ou objets Git indisponibles/inexploitables.' : error.message;
     console.error(`Échec du contrôle de recette : ${message}`);
     process.exitCode = 1;
   }

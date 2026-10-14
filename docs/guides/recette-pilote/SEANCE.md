@@ -1,6 +1,6 @@
 # Fiche de séance — recette finale des trois applications
 
-Préparée le 2026-10-13, Claude S149. Date de séance : **à convenir**.
+Actualisée le 2026-10-14 après Claude S150 et clôture #256. Date de séance : **à convenir**.
 Disponibilités : **encore à organiser**, selon le porteur. Cette fiche organise
 les essais des lots 16–18 ; elle ne constitue pas leur résultat.
 
@@ -11,15 +11,20 @@ les avis comptables et visuels aux responsables du suivi lot 17. Prévoir deux
 Android différents en réseau mobile. Garder les coordonnées et identifiants
 réels dans l'espace de recette autorisé ; utiliser PME-01 à PME-05 dans le dépôt.
 
-Versions de référence :
+Versions disponibles **avant clôture technique** :
+
+Les deux APK ci-dessous précèdent #256 : ils ne servent pas à valider les
+correctifs de clôture. Nouveaux builds puis Maestro à établir avant séance ;
+consulter [le dossier de clôture](../../DOSSIER_CLOTURE.md) pour leur identification.
 
 - [APK marchand 24a31c53](https://expo.dev/artifacts/eas/hSMsM6mPFo9EdXH36dJLUkZHHZTzHqcOS2YPU7b7eQg.apk), source 334fd3c.
-  Nouvelle version : installation et parcours à confirmer. La confirmation
+  Version antérieure : installation et parcours non confirmés. La confirmation
   Profil sur l’ancien APK 4bd04f43 reste historique.
 - [APK livreur b97b5fce](https://expo.dev/artifacts/eas/Om0vQAUe3e2V9pSdrYQt6vsEg-nCeLhXs37OvB-dhxs.apk), source 334fd3c.
   Installation physique à confirmer avant ses parcours.
 - Web : https://recette.beninlink.app ; API : https://recette.beninlink.app/api/v10.
-  Le transporteur relève le SHA réellement déployé par le processus existant.
+  La CI38594876361 a déployé bd3805d sur recette ; le transporteur relève aussi
+  le SHA réellement servi au moment de la séance, par le processus existant.
   Un HTTP 200 ne suffit pas à identifier cette version.
 
 Rapports complets et checksums : [marchand](../../recette/revue-2026-10-13/marchand-build.json)

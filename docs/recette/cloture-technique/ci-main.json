@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "sourceSha": "bd3805d7b24ebde938d0e644d6efd87e416f75e2",
+  "runId": 38594876361,
+  "runUrl": "https://github.com/malcomx2022/beninlink/actions/runs/38594876361",
+  "conclusion": "success",
+  "verifiedAt": "2026-10-14",
+  "jobs": [
+    {
+      "name": "Livraisons et retraits concurrents (MariaDB)",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38594876361/job/115958895673"
+    },
+    {
+      "name": "Suite de tests",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38594876361/job/115958895751"
+    },
+    {
+      "name": "Orchestration Maestro",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38594876361/job/115958895934"
+    },
+    {
+      "name": "Apps Expo (mobile)",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38594876361/job/115958896004"
+    },
+    {
+      "name": "Apps Expo (mobile-livreur)",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38594876361/job/115958896238"
+    },
+    {
+      "name": "Répétition de déploiement",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38594876361/job/115963619687"
+    },
+    {
+      "name": "Déploiement sur le VPS",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38594876361/job/115964112911"
+    },
+    {
+      "name": "Déploiement sur le serveur de recette",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38594876361/job/115964112957"
+    }
+  ],
+  "checks": {
+    "laravel": {
+      "tests": 1543,
+      "assertions": 54492
+    },
+    "merchant": {
+      "jestTests": 252,
+      "expoDoctor": "21/21"
+    },
+    "courier": {
+      "jestTests": 247,
+      "expoDoctor": "21/21"
+    },
+    "concurrency": {
+      "tests": 8,
+      "assertions": 140,
+      "engine": "MariaDB 11.8.9",
+      "innodb_snapshot_isolation": "OFF"
+    }
+  },
+  "limits": [
+    "Suites automatisées : aucun résultat terrain ni avis humain déduit.",
+    "APK antérieurs 24a31c53 / b97b5fce : nouveaux builds de clôture requis."
+  ]
+}

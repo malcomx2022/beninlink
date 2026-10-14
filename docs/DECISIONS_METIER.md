@@ -2,9 +2,9 @@
 
 > Registre des décisions qui ne relèvent pas du code seul. Chaque entrée dit ce
 > qui a été **tranché** (et livré), ce qui reste **à trancher** par le métier, et
-> par qui. Relu le 2026-10-13 après la préparation technique du lot 17 (89 tests comptables/pilote, PDF/CSV fictifs concordants ; avis humain et terrain ouverts) ; dernière session Claude S149 (D1-D16 ; les décisions R1-R9 du porteur du
+> par qui. Relu le 2026-10-14 après la clôture technique #256 et la confirmation explicite de D17 ; dernière session Claude S150 (D1-D17 ; les décisions R1-R9 du porteur du
 > 2026-10-03 sont ventilées dans les lignes qu'elles tranchent).
-> Aucune décision modifiée par les lots 14–18 ; état de clôture dans
+> D1–D16 inchangées par les lots 14–19 ; D17 confirmée par le porteur le 2026-10-14. État de clôture dans
 > `POINT_CHANTIER_2026_10_11.md`.
 
 | # | Sujet | État | Livré dans le code | Reste à trancher |
@@ -17,6 +17,7 @@
 | D14 | Décisions produit R3–R9 | ✅ tranché (S75) | pas de prorata mais **dit avant confirmation** (R3) ; SMS français seul (R4) ; menu Réglages visible en **OU** (R5) ; catalogue catégories **super-admin** (R6) ; statut TVA explicite (R7 b) ; relevés **par courriel** à l'émission (R9) | signature facultative sur retour livrée S106 : avis utilisateur L6 attendu ; expansion anglophone des SMS ; personnalisation des catalogues par société |
 | D15 | Dette technique T2, T3, T9 | ✅ tranché (S107) | **pas** de migration des colonnes `decimal` (constat `beninlink:montants-non-entiers`) ; Bootstrap 4 + 5 cohabitent, étapes C–E non entreprises ; **pas** de re-fusion We Courier, le fork est le produit | rouvrir T3 après la recette si un écran le demande ; T9 à chaque version de l'éditeur, contre la grille « ce qui nous manque » |
 | D16 | Comptes de paiement : codes 3, 4, 5 et banques | 🔁 **défaut réversible** (S117) | 3 = MTN MoMo, 4 = Moov Money, 5 = Autre Mobile Money ; banques 1-8 béninoises ; une seule source, `lang/*/account_gateway.php` et `account_bank.php` ; rien n'est renommé en base | le porteur confirme ou corrige les libellés (un fichier) ; le transporteur vérifie la banque de ses comptes créés avant S117 |
+| D17 | Issue d’une course par le livreur | ✅ confirmée (2026-10-14) | Livré / partiel / retour uniquement depuis 7 ou 8 ; retour final pour le livreur, suite par l’agence ; annulation administrative pouvant rouvrir la livraison | Exécution terrain de la règle sur les nouveaux APK |
 
 ---
 
@@ -1132,3 +1133,17 @@ Le panneau marchand garde « Mobile Money » (S116), vrai quel que soit l'opéra
 **Pour corriger** : changer la ligne du fichier, et sa jumelle `lang/en/` ; `BackOfficeSpeaksFrenchTest`
 fixe les valeurs, on le change avec la décision.
 
+## D17 — Issue d'une course par le livreur ✅
+
+**Confirmation du porteur, 2026-10-14 : « Confirmer cette règle ».** Elle porte
+sur la règle déjà implémentée par Claude et relue dans la clôture technique :
+
+- livré (9), livraison partielle (32) ou retour (24) depuis « Livreur assigné » (7)
+  ou « Livraison reprogrammée » (8) uniquement ;
+- après un retour, l'agence prend la suite ; le livreur ne conclut pas à nouveau ;
+- une annulation administrative de livraison peut ramener la course à 7 et rouvrir l'issue.
+
+`ParcelRepository::COURIER_OUTCOME_FROM` et les constantes des deux apps portent
+cette règle. Le serveur revérifie statut, société et affectation sous verrou,
+avant toute écriture de solde. Cette confirmation ne change ni le code ni les
+états existants et ne vaut pas exécution des parcours terrain. D1–D16 conservées.

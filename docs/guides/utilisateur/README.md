@@ -4,14 +4,24 @@ Trois guides en français, au format Word (.docx), produits le 14 octobre 2026 (
 
 | Guide | Public | Illustrations |
 |---|---|---|
-| `Guide_utilisateur_livreur_BeninLink.docx` | Livreurs (application **BeninLink Livreur**, APK de recette b97b5fce) | Maquettes de l'application (`maquettes/2_app_livreur.html`) |
-| `Guide_utilisateur_marchand_BeninLink.docx` | PME marchandes (application **BeninLink Marchand**, APK de recette 24a31c53) | Maquettes de l'application (`maquettes/1_app_marchand.html`) |
+| `Guide_utilisateur_livreur_BeninLink.docx` | Livreurs (application **BeninLink Livreur**, APK historique b97b5fce) | Maquettes de l'application (`maquettes/2_app_livreur.html`) |
+| `Guide_utilisateur_marchand_BeninLink.docx` | PME marchandes (application **BeninLink Marchand**, APK historique 24a31c53) | Maquettes de l'application (`maquettes/1_app_marchand.html`) |
 | `Guide_utilisateur_back_office_BeninLink.docx` | Utilisateurs du back-office web : administrateur du transporteur, responsable d'agence, PME sur le panneau marchand, super-administrateur | Captures réelles d'une installation locale de recette (jeu `beninlink:pilote`) |
 
 Le contenu des guides est relevé dans le code (libellés exacts des écrans, messages du serveur, règles
 de validation), pas rédigé de mémoire. Les écarts constatés entre les applications et leur description
 attendue sont consignés dans `docs/REVUE_BACKEND_MOBILE_2026_10_13.md` (§ 6) et ne sont pas présentés
 dans les guides comme des fonctions.
+
+Actualisation après la clôture technique #256 : les compteurs du profil livreur sont
+« En cours », « Livrés ou partiels » et « À retourner ». Les onglets des listes gardent
+« En cours », « Livrés » et « Retours ». Les illustrations restent les maquettes de S150 ;
+leurs détails peuvent différer des écrans, notamment les anciens libellés du profil.
+
+Les APK 24a31c53 et b97b5fce, compilés depuis main 334fd3c le 13 octobre 2026, sont
+des versions historiques antérieures aux corrections de clôture #256. La validation
+de ces corrections nécessite de nouveaux builds identifiés et des passages Maestro.
+Leur installation sur les téléphones et la réception terrain restent à constater.
 
 ## Régénérer les guides
 

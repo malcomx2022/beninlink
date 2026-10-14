@@ -1,9 +1,10 @@
 # Clôture technique après corrections Claude
 
-Date : 2026-10-13. Base ab703e7, après PR Claude #251–253 et revue #254.
+Date : 2026-10-14. Départ ab703e7 après Claude #251–253 et revue #254 ;
+état intégré main `bd3805d`, PR #256 fusionnée, Claude #255 et S150 / #257 conservés.
 Plan préalable : [PLAN_CLOTURE_TECHNIQUE.md](PLAN_CLOTURE_TECHNIQUE.md).
-Option A et D1–D16 conservées ; règle réversible D17 implémentée sans décision
-métier nouvelle. Ce chantier ne prononce pas la réception terrain.
+Option A et D1–D16 conservées ; D17 explicitement confirmée par le porteur
+le 2026-10-14 (« Confirmer cette règle »), sans changement de code. Ce chantier ne prononce pas la réception terrain.
 
 ## Corrections
 
@@ -46,10 +47,14 @@ métier nouvelle. Ce chantier ne prononce pas la réception terrain.
 - Jest complets : **252 tests marchand**, **247 tests livreur**, typage et lint réussis.
 - Ciblés : sérialisation/OTP/profil, réservations/comptabilité, affectations,
   pagination, dates et FedaPay réussis ; nouvelles assertions sur les défauts reproduits.
-- Suites définitives : **1543 tests / 54492 assertions Laravel**, typage/lint,
-  Jest 252/247 et **Expo Doctor 21/21/app**, répétition de déploiement réussis
-  sur la version intégrée. Le premier Doctor local 19/21 (réseau externe)
-  est dépassé par les deux contrôles CI complets ; aucun contournement ajouté.
+- CI finale main [38594876361](https://github.com/malcomx2022/beninlink/actions/runs/38594876361)
+  réussie : **1 543 tests Laravel / 54 492 assertions**, mêmes suites Jest,
+  typage / lint et **Expo Doctor 21/21 pour chaque app**. Les huit essais
+  concurrents / 140 assertions sont rejoués dans un job distinct requis avant déploiement.
+- Répétition de déploiement, VPS et serveur recette réussis sur ce même main.
+  Synthèse versionnée : [ci-main.json](recette/cloture-technique/ci-main.json).
+  Le Doctor local avait deux requêtes externes inaccessibles ; la CI les a vérifiées
+  sans exclusion ni contournement.
 
 ## Livraison et réception
 
@@ -60,7 +65,7 @@ Ne pas réutiliser les anciennes réussites comme preuves de la nouvelle version
 
 Restent humains : huit cas terrain du lot 16, neuf contrôles du lot 17, chaque
 PME avec colis réel complet et recharge sandbox, puis décision du porteur.
-Disponibilités encore à organiser. D17 reste proposée à confirmer. La configuration
+Disponibilités encore à organiser. D17 est confirmée. La configuration
 exacte du moteur SQL servi doit être identifiée pendant la recette.
 
 Les autres remarques Claude §6 de nature produit/performance (suppression de
@@ -78,23 +83,37 @@ acceptent les statuts de départ explicites du contrat Claude, revérifiés sous
 verrou. L'exception `InsufficientMerchantBalance` garde ses propriétés et
 s'intègre aux erreurs de validation 422. `User::$hidden` est conservé.
 
-Les preuves locales ci-dessus précèdent cette intégration. La CI de la PR
-revérifie l'ensemble, dont les huit essais concurrents, avant fusion. Le
-terminal cloud est indisponible ; aucun contrôle distant n'est réputé passé
-sans lecture de son résultat.
+Les premières preuves locales précèdent cette intégration. Les CI de PR et
+de main ci-dessus revérifient le code intégré, dont les huit essais concurrents.
+Le terminal cloud a été relancé et les résultats distants ont été lus.
 
 L'intégration conserve aussi la PR Claude #257, session S150 : français du
 back-office par défaut, attributs, bibliothèques et semences, et les trois
 guides utilisateur. Les tests S150 restent présents et sont rejoués par la CI.
 
-## Validation finale
+## Reprise de livraison
 
-PR [#256](https://github.com/malcomx2022/beninlink/pull/256) fusionnée après
-[CI 38592851179](https://github.com/malcomx2022/beninlink/actions/runs/38592851179)
-entièrement verte sur bdfcd4e. Preuves dans [ci.json](recette/cloture-technique/ci.json).
-Le décor S53 d'annulation porte désormais les frais inscrits ; un cas protège
-l'absence de cette écriture (refus sans changement), sans masquer le contrôle
-de périmètre. Les réussites incluent les tests Claude #255 et les filets S150.
+Plan préalable : [PLAN_CLOTURE_LIVRAISON.md](PLAN_CLOTURE_LIVRAISON.md).
+Les deux builds EAS du run `38599497717`, depuis `bd3805d`, échouent après les
+contrôles d'accès et Doctor réussis. Le journal publié masque les détails privés ;
+la cause n'est pas encore identifiée. Un diagnostic à codes fermés est préparé
+avant nouvelle tentative. Aucun APK de clôture ni nouveau résultat Maestro
+n'est déduit de cette tentative. La réception humaine reste ouverte.
 
-Le code corrigé est livré ; sa validation native et la réception terrain
-restent ouvertes. Les anciens APK ne contiennent pas la clôture technique.
+## Preuve CI de PR conservée (#258)
+
+PR #256 fusionnée après [CI38592851179](https://github.com/malcomx2022/beninlink/actions/runs/38592851179)
+entièrement verte sur bdfcd4e. Preuve de PR : [ci.json](recette/cloture-technique/ci.json),
+complétée ci-dessus par la CI de main et ses déploiements. Le décor S53
+d'annulation porte les frais inscrits ; un cas protège l'absence de cette
+écriture (refus sans changement), sans masquer le contrôle de périmètre.
+Les réussites incluent les tests Claude #255 et les filets S150.
+
+## Patches Expo après publication SDK
+
+La CI de livraison `38601714136` détecte six nouveaux patches requis, après
+la preuve verte ci-dessus. Les deux apps sont alignées, avec six transitives
+SDK imposées seulement ; React, React Native et les autres bibliothèques
+natives gardent leurs versions. npm ci, typage, lint et Jest 252 / 247 réussis.
+Le Doctor local valide les versions ; ses deux accès externes indisponibles
+sont rejoués dans la CI avant fusion. Aucun contrôle exclu.

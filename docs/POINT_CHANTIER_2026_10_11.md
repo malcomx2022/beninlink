@@ -1,9 +1,10 @@
-# Point du chantier — actualisation du 2026-10-13
+# Point du chantier — actualisation du 2026-10-14
 
 État établi depuis main `a2d9e8483ba9069937f74b18760970346f9df7b7`, les
 fichiers Claude (dernière session S149), les décisions D1–D16 et les preuves
 des lots. Ce point complète les bilans historiques sans les transformer en
-preuves de recette. Aucune nouvelle session S150 n'est attribuée à Claude.
+preuves de recette. Cette introduction décrit l’état historique ; l’actualisation
+finale ci-dessous tient compte de Claude S150 / #257 et de la clôture #256.
 
 Actualisation au lancement du lot 15 : main `d0c807a5192230adf02ebfdbbba4f49a6c97f9e2`
 (PR #234), sans nouvelle session Claude. Le lot 14 est fusionné et ses
@@ -46,6 +47,8 @@ contrôles humains restent à exécuter dans `guides/recette-pilote/lot-17-suivi
 | 15 | PR #235/#237/#240 fusionnées ; deux builds c1b34ff vérifiés, comptes READY. Maestro récent 6/6 marchand et 4/4 livreur (tentative 2), preuves archivées. | **Partie automatisée validée** ; installation à attester, démarrage livreur à surveiller (tentative 1 bloquée, cause inconnue). Terrain au lot 16. |
 | 16 | Première tranche PR #243 : refus d’inscription vide et SDK aligné, 7/7 marchand et 4/4 livreur. Correction Profil PR #246/#247 : APK marchand 4bd04f43 depuis b1f2f28, 7/7 avec trois boutons et accès confirmé par le porteur sur son téléphone. Preuves archivées. | **Anomalie Profil close** ; installation livreur, inscription/SMS complète, caméra/signature/GPS/push et huit cas terrain encore à observer. |
 | 17 | Revue technique comptable réalisée : 89 tests / 450 assertions, exemple PDF/CSV officiel fictif, journal équilibré ; source et checksums archivés. | **Préparation technique livrée** ; avis expert-comptable C1–C3, comptes D16 C4, écrans V1–V4 et retour PME L6 ouverts. Aucun avis humain déduit des tests. |
+| 18 | Dossier de réception, DAT et séance pilote préparés. | Cinq PME, disponibilités et décision du porteur encore à organiser. |
+| 19 | Claude S150 / #257 : back-office français par défaut et trois guides utilisateur. Quatre filets conservés ; CI intégrée verte sur bd3805d. | **Livraison technique vérifiée** ; observation humaine des écrans incluse dans les contrôles du lot 17. |
 
 ## Séquence restante proposée
 
@@ -146,17 +149,18 @@ prioritaires traités : données internes, concurrence, affectation/frais de cou
 réservations, OTP tenant, pagination, export et robustesse. Concurrence MariaDB
 jetable : huit tests / 140 assertions. Les APK doivent être recompilés ; les
 preuves finales CI/builds/Maestro seront rattachées à leurs versions exactes.
-D1–D16 inchangées, D17 réversible proposée ; réception terrain ouverte.
+D1–D16 inchangées, D17 confirmée le 2026-10-14 ; réception terrain ouverte.
 
-## Clôture technique validée
+## Actualisation après Claude S150 et fusion #256 (2026-10-14)
 
-PR #256 fusionnée, Claude #255 et S150/#257 intégrés. CI 38592851179 verte :
-1543 tests / 54492 assertions Laravel, Jest 252/247, typage/lint et Doctor
-21/21/app ; huit cas concurrents / 140 assertions et répétition de déploiement.
-Référence : `recette/cloture-technique/ci.json` et `CLOTURE_TECHNIQUE.md`.
+La mention S149 en tête est le point de départ historique. S150 / #257 a livré
+le français du back-office et les trois guides utilisateur ; ces corrections
+et Claude #255 sont conservés dans main `bd3805d` après #256.
+CI `38594876361` : 1 543 tests Laravel / 54 492 assertions, 252 / 247 Jest,
+Doctor 21/21 et 8 essais concurrents / 140 assertions ; déploiements VPS et
+recette verts. D17 est confirmée par le porteur, sans nouvelle session Claude.
 
-Les helpers historiques #255 sont relayés par les transactions communes de
-`lockOutcomeParcel` et `MerchantWithdrawalService` ; son contrat public et
-ses tests sont conservés. Nouveaux APK et Maestro requis : 24a31c53/b97b5fce
-précèdent ces corrections. Les huit cas terrain, neuf contrôles humains,
-cinq PME et la décision de réception restent ouverts, avec D17 proposée.
+À livrer : nouveaux APK de clôture puis Maestro sur ces versions (première
+tentative EAS `38599497717` échouée, diagnostic en cours). À réceptionner :
+huit cas terrain, neuf contrôles humains, cinq PME avec cycle complet et recharge
+sandbox, puis décision du porteur. Disponibilités toujours à organiser.

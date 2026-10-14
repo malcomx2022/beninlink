@@ -244,7 +244,7 @@ const chapitres = [
   h1('15. Assistance'),
   p('Pour tout ce que l\'application ne permet pas, adressez-vous au transporteur : modifier ou annuler un colis en attente, corriger vos identifiants légaux, retrouver votre identifiant, réinitialiser un mot de passe sans e-mail, compléter le barème ou activer le Mobile Money.'),
   h2('Version décrite'),
-  puce('Application marchand : APK de recette 24a31c53 (source main 334fd3c, 13 octobre 2026).'),
+  puce('Application marchand : APK de recette 24a31c53 (source main 334fd3c, 13 octobre 2026) — version historique, antérieure à la clôture technique #256. De nouveaux builds et passages Maestro sont requis pour valider les corrections de clôture. Leur installation et la réception terrain restent à constater.'),
   puce('Serveur : API BeninLink, langue française, montants en FCFA entiers.'),
   puce('Les illustrations sont les maquettes de l\'application (même charte) ; les écrans réels peuvent différer par le détail.'),
 ];
