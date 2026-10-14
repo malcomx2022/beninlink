@@ -123,7 +123,10 @@ D1–D16 conservées ; D17 confirmée le 2026-10-14, réception terrain ouverte.
 Intégration de Claude PR #255 : contrat d’événements sans comptes utilisateurs,
 `User::$hidden`, statuts de départ explicites et exception de solde conservés.
 Contrôles intégrés réussis. Reprise livraison : `docs/PLAN_CLOTURE_LIVRAISON.md` ;
-builds EAS38599497717 échoués, diagnostic fermé en cours avant reprise et Maestro.
+Première tentative EAS38599497717 échouée ; PR #259 fusionnée c6b6611 après
+CI38603217900 verte. Nouvelle tentative EAS38604867641 : **EAS_QUOTA** deux apps,
+Jest / Doctor21/21 réussis. Quota Expo à rétablir avant builds et Maestro ;
+preuve `docs/recette/cloture-technique/eas-quota.json`.
 Huit cas terrain, neuf contrôles humains et cinq PME restent à réceptionner.
 
 Preuve CI de PR conservée (#258) : `docs/recette/cloture-technique/ci.json`,
@@ -133,4 +136,4 @@ complétée par la preuve de main. `lockOutcomeParcel` et
 Patches Expo requis après CI38601714136 : six dépendances directes et six
 transitives SDK alignées dans les deux lockfiles ; React / RN et autres
 bibliothèques natives conservés. npm ci, typage / lint et Jest 252 / 247 verts.
-Doctor local : versions valides, deux contrôles réseau à vérifier dans la CI.
+Doctor : 21/21 par app en CI38603217900 et pendant la nouvelle tentative EAS.

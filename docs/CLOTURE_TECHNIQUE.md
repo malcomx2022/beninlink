@@ -94,11 +94,15 @@ guides utilisateur. Les tests S150 restent présents et sont rejoués par la CI.
 ## Reprise de livraison
 
 Plan préalable : [PLAN_CLOTURE_LIVRAISON.md](PLAN_CLOTURE_LIVRAISON.md).
-Les deux builds EAS du run `38599497717`, depuis `bd3805d`, échouent après les
-contrôles d'accès et Doctor réussis. Le journal publié masque les détails privés ;
-la cause n'est pas encore identifiée. Un diagnostic à codes fermés est préparé
-avant nouvelle tentative. Aucun APK de clôture ni nouveau résultat Maestro
-n'est déduit de cette tentative. La réception humaine reste ouverte.
+Première tentative `38599497717` depuis `bd3805d` : deux échecs, cause masquée
+et non identifiée pour ce run. PR #259 fusionnée sur `c6b6611` après CI verte
+`38603217900` ; diagnostic fermé et patches Expo livrés. Nouvelle tentative
+[38604867641](https://github.com/malcomx2022/beninlink/actions/runs/38604867641) :
+**EAS_QUOTA pour les deux apps**, après Jest et Doctor 21/21 réussis. Aucun
+nouvel APK ni passage Maestro. Le propriétaire rétablit le quota Expo ou
+attend son renouvellement avant une nouvelle exécution depuis main. Preuves :
+[ci-livraison.json](recette/cloture-technique/ci-livraison.json) et
+[eas-quota.json](recette/cloture-technique/eas-quota.json). Réception humaine ouverte.
 
 ## Preuve CI de PR conservée (#258)
 
@@ -116,4 +120,4 @@ la preuve verte ci-dessus. Les deux apps sont alignées, avec six transitives
 SDK imposées seulement ; React, React Native et les autres bibliothèques
 natives gardent leurs versions. npm ci, typage, lint et Jest 252 / 247 réussis.
 Le Doctor local valide les versions ; ses deux accès externes indisponibles
-sont rejoués dans la CI avant fusion. Aucun contrôle exclu.
+sont rejoués dans la CI avant fusion : **21/21 pour chaque app**. Aucun contrôle exclu.

@@ -178,3 +178,13 @@ Expo Doctor 21/21 pour chaque app, 8 essais concurrents / 140 assertions.
 Déploiements VPS et recette réussis. D17 est désormais confirmée.
 Les APK `24a31c53` / `b97b5fce` précèdent cette clôture ; les nouveaux builds et
 Maestro restent à établir. Réception terrain toujours ouverte.
+
+## 11. Livraison #259 et quota Expo (2026-10-14)
+
+Après patches Expo et diagnostic fermé, PR #259 fusionnée c6b6611 ; CI38603217900
+entièrement verte. Nouveau run EAS38604867641 : Jest 252 / 247 et Doctor 21/21,
+puis **EAS_QUOTA** dans les deux apps. Aucun nouvel APK produit ni nouveau
+Maestro exécuté. Le quota doit être disponible avant reprise ; preuve
+[ci-livraison.json](recette/cloture-technique/ci-livraison.json) et
+[eas-quota.json](recette/cloture-technique/eas-quota.json). D17 confirmée,
+constats techniques de clôture traités ; réception terrain toujours ouverte.

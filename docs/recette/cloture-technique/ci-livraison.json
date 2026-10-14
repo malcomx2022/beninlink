@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "pr": 259,
+  "sourceSha": "43fcb1fb17b4a891a6878906742214fa1cd979bf",
+  "mergeSha": "c6b661189d5b16772a864f2053349f577b1182ac",
+  "claudeSession": "S150",
+  "D17": "confirmed",
+  "runId": 38603217900,
+  "runUrl": "https://github.com/malcomx2022/beninlink/actions/runs/38603217900",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "Livraisons et retraits concurrents (MariaDB)",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38603217900/job/115987409854"
+    },
+    {
+      "name": "Suite de tests",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38603217900/job/115987410411"
+    },
+    {
+      "name": "Apps Expo (mobile-livreur)",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38603217900/job/115987410472"
+    },
+    {
+      "name": "Apps Expo (mobile)",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38603217900/job/115987410548"
+    },
+    {
+      "name": "Orchestration Maestro",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38603217900/job/115987410590"
+    },
+    {
+      "name": "Répétition de déploiement",
+      "conclusion": "success",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38603217900/job/115992177189"
+    },
+    {
+      "name": "Déploiement sur le VPS",
+      "conclusion": "skipped",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38603217900/job/115992665148"
+    },
+    {
+      "name": "Déploiement sur le serveur de recette",
+      "conclusion": "skipped",
+      "url": "https://github.com/malcomx2022/beninlink/actions/runs/38603217900/job/115992665597"
+    }
+  ],
+  "checks": {
+    "laravel": {
+      "tests": 1543,
+      "assertions": 54492
+    },
+    "merchant": {
+      "jestTests": 252,
+      "expoDoctor": "21/21"
+    },
+    "courier": {
+      "jestTests": 247,
+      "expoDoctor": "21/21"
+    },
+    "concurrency": {
+      "tests": 8,
+      "assertions": 140
+    },
+    "ciToolsTests": 94
+  },
+  "nativeBuilds": {
+    "runId": 38604867641,
+    "sourceSha": "c6b661189d5b16772a864f2053349f577b1182ac",
+    "status": "failure",
+    "diagnostics": {
+      "mobile": "EAS_QUOTA",
+      "mobile-livreur": "EAS_QUOTA"
+    },
+    "runUrl": "https://github.com/malcomx2022/beninlink/actions/runs/38604867641",
+    "newApks": "none",
+    "maestroOnNewApks": "not_run"
+  },
+  "limits": [
+    "Maestro sur nouveaux APK et réception terrain non déduits de cette CI.",
+    "8 cas terrain, 9 contrôles humains et 5 PME restent à exécuter."
+  ]
+}

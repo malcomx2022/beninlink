@@ -658,7 +658,8 @@ demandes, règlements, annulations et administration. S78 : filet récursif
 des dépôts imbriqués, 14 routes paginées ; comptes/retraits Expo suivent les pages.
 Numéros export internationaux préservés, indicatif exigé ; filtres date en422,
 429 français, FedaPay limité sans changer webhook signé/idempotent.
-Concurrence réelle MySQL vérifiée séparément et requise avant déploiement.
+Concurrence réelle MariaDB / lectures MySQL vérifiée et requise avant déploiement ;
+configuration du moteur réel à relever pendant la recette.
 D1–D16 conservées ; D17 confirmée explicitement par le porteur le 2026-10-14.
 
 Intégration de Claude PR #255 : contrat d’événements sans comptes utilisateurs,
@@ -666,3 +667,7 @@ Intégration de Claude PR #255 : contrat d’événements sans comptes utilisate
 Main bd3805d / #256 intègre #255 et S150 / #257. CI38594876361 verte :
 1 543 tests Laravel / 54 492 assertions, 8 essais concurrents / 140 assertions ;
 déploiements VPS et recette réussis. Nouveaux APK / Maestro et terrain à établir.
+
+Livraison #259 / c6b6611 : CI38603217900 verte (1 543 tests / 54 492 assertions,
+8 concurrents / 140 assertions). EAS38604867641 bloque les deux apps par quota,
+après contrôles verts ; aucun nouveau APK / Maestro ni réception terrain déduit.

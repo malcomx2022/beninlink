@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "runId": 38604867641,
+  "runUrl": "https://github.com/malcomx2022/beninlink/actions/runs/38604867641",
+  "sourceSha": "c6b661189d5b16772a864f2053349f577b1182ac",
+  "status": "failure",
+  "apps": {
+    "mobile": {
+      "code": "EAS_QUOTA",
+      "jobId": 115993108940,
+      "jobUrl": "https://github.com/malcomx2022/beninlink/actions/runs/38604867641/job/115993108940",
+      "diagnosticArtifactId": 11915357071,
+      "diagnosticArtifactName": "recette-diagnostic-mobile-c6b661189d5b16772a864f2053349f577b1182ac",
+      "diagnostic": {
+        "schemaVersion": 1,
+        "app": "mobile",
+        "sourceSha": "c6b661189d5b16772a864f2053349f577b1182ac",
+        "code": "EAS_QUOTA"
+      },
+      "jestTests": 252,
+      "expoDoctor": "21/21",
+      "newApk": null
+    },
+    "mobile-livreur": {
+      "code": "EAS_QUOTA",
+      "jobId": 115993108870,
+      "jobUrl": "https://github.com/malcomx2022/beninlink/actions/runs/38604867641/job/115993108870",
+      "diagnosticArtifactId": 11915600856,
+      "diagnosticArtifactName": "recette-diagnostic-mobile-livreur-c6b661189d5b16772a864f2053349f577b1182ac",
+      "diagnostic": {
+        "schemaVersion": 1,
+        "app": "mobile-livreur",
+        "sourceSha": "c6b661189d5b16772a864f2053349f577b1182ac",
+        "code": "EAS_QUOTA"
+      },
+      "jestTests": 247,
+      "expoDoctor": "21/21",
+      "newApk": null
+    }
+  },
+  "evidenceSource": "Diagnostic fermé émis par recette-builds.mjs dans les journaux des jobs ; aucun journal EAS privé publié.",
+  "nextAction": "Rétablir le quota du compte Expo ulrichseglas-team ou attendre son renouvellement, puis nouvelle exécution depuis main.",
+  "limits": [
+    "Cause de la première tentative 38599497717 non identifiée ; ce diagnostic porte sur 38604867641.",
+    "Aucun nouveau résultat Maestro ni réception humaine déduit."
+  ]
+}
