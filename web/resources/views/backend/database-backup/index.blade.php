@@ -37,7 +37,7 @@
                             </div>
                         </div>
                             <div class="col-md-2">
-                                <a href="{{ route('database.backup.download') }}" class="btn btn-success btn-sm" data-toggle="tooltip" data-placement="top" title="download">{{ __('backup.database_backup') }}</a>
+                                <a href="{{ route('database.backup.download') }}" class="btn btn-success btn-sm" data-toggle="tooltip" data-placement="top" title="{{ __('levels.download') }}">{{ __('backup.database_backup') }}</a>
                             </div>
                         </div>
 

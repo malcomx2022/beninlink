@@ -107,7 +107,7 @@ return [
     'recent_parcels'                => 'Colis récents',
     'bank_transaction'              => 'Transaction bancaire',
     'calendar'                      => 'Calendrier',
-    'regular'                       => 'Ordinaire',
+    'regular'                       => 'Régulier',
     'express'                       => 'Express',
     'pickup_request'                => 'Demande de ramassage',
     'subscribe'                     => 'S\'abonner',

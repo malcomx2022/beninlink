@@ -1,7 +1,7 @@
 <?php
 
 return array (
-  'title'                    => 'Transfert de Fonds',
+  'title'                    => 'Transfert de fonds',
   'create_fund_transfer'     => 'Créer un transfert de fonds',
   'edit_fund_transfer'       => 'Modifier un transfert de fonds',
   'added_msg'                => 'Transfert de fonds effectué avec succès.',

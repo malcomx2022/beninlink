@@ -87,8 +87,8 @@
                         <div class="d-flex   parcelsearchFlex parcel-import-export-btn">
                             <p class="h3 mr-5">{{ __('parcel.title') }} </p>
                             <div class="d-flex justify-content-start mt-md-0 d-lg-block   ">
-                                <a href="{{route('merchant-panel.parcel.file-export',['parcel_date' =>$request->parcel_date, 'parcel_status' => $request->parcel_status,'parcel_customer' => $request->parcel_customer,'parcel_customer_phone' =>$request->parcel_customer_phone])}}" class="btn btn-success btn-sm " data-toggle="tooltip" data-placement="top" title="Add"> <i class="fa fa-download"></i> {{ __('parcel.export_xlsx') }}</a>
-                                <a href="{{route('merchant-panel.parcel.file-export',['parcel_date' =>$request->parcel_date, 'parcel_status' => $request->parcel_status,'parcel_customer' => $request->parcel_customer,'parcel_customer_phone' =>$request->parcel_customer_phone,'type'=>'csv'])}}" class="btn btn-success btn-sm " data-toggle="tooltip" data-placement="top" title="Add"> <i class="fa fa-download"></i> {{ __('parcel.export_csv') }}</a>
+                                <a href="{{route('merchant-panel.parcel.file-export',['parcel_date' =>$request->parcel_date, 'parcel_status' => $request->parcel_status,'parcel_customer' => $request->parcel_customer,'parcel_customer_phone' =>$request->parcel_customer_phone])}}" class="btn btn-success btn-sm " data-toggle="tooltip" data-placement="top" title="{{ __('levels.download') }}"> <i class="fa fa-download"></i> {{ __('parcel.export_xlsx') }}</a>
+                                <a href="{{route('merchant-panel.parcel.file-export',['parcel_date' =>$request->parcel_date, 'parcel_status' => $request->parcel_status,'parcel_customer' => $request->parcel_customer,'parcel_customer_phone' =>$request->parcel_customer_phone,'type'=>'csv'])}}" class="btn btn-success btn-sm " data-toggle="tooltip" data-placement="top" title="{{ __('levels.download') }}"> <i class="fa fa-download"></i> {{ __('parcel.export_csv') }}</a>
                        
                             </div>
                         </div>
@@ -103,14 +103,14 @@
                             </form>
                             {{-- end multiple parcel label print --}}
                         
-                            <a href="{{route('merchant-panel.parcel.create')}}" class="btn btn-primary btn-sm mr-2" data-toggle="tooltip" data-placement="top" title="Add"><i class="fa fa-plus"></i> {{ __('levels.add') }}</a>
-                            <a href="{{route('merchant-panel.parcel.parcel-import')}}" class="btn btn-success btn-sm " data-toggle="tooltip" data-placement="top" title="Add"><i class="fa fa-plus"></i> {{ __('parcel.import_parcel') }}</a>
+                            <a href="{{route('merchant-panel.parcel.create')}}" class="btn btn-primary btn-sm mr-2" data-toggle="tooltip" data-placement="top" title="{{ __('levels.add') }}"><i class="fa fa-plus"></i> {{ __('levels.add') }}</a>
+                            <a href="{{route('merchant-panel.parcel.parcel-import')}}" class="btn btn-success btn-sm " data-toggle="tooltip" data-placement="top" title="{{ __('levels.add') }}"><i class="fa fa-plus"></i> {{ __('parcel.import_parcel') }}</a>
                         </div>
                     </div>
                     <div class="col-12 d-lg-none mt-2 ">
                         <div class="d-flex justify-content-end mt-md-0   ">
-                            <a href="{{route('merchant-panel.parcel.file-export',['parcel_date' =>$request->parcel_date, 'parcel_status' => $request->parcel_status,'parcel_customer' => $request->parcel_customer,'parcel_customer_phone' =>$request->parcel_customer_phone])}}" class="btn btn-success btn-sm " data-toggle="tooltip" data-placement="top" title="Add"> <i class="fa fa-download"></i> {{ __('parcel.export_xlsx') }}</a>
-                            <a href="{{route('merchant-panel.parcel.file-export',['parcel_date' =>$request->parcel_date, 'parcel_status' => $request->parcel_status,'parcel_customer' => $request->parcel_customer,'parcel_customer_phone' =>$request->parcel_customer_phone,'type'=>'csv'])}}" class="btn btn-success btn-sm " data-toggle="tooltip" data-placement="top" title="Add"> <i class="fa fa-download"></i> {{ __('parcel.export_csv') }}</a>
+                            <a href="{{route('merchant-panel.parcel.file-export',['parcel_date' =>$request->parcel_date, 'parcel_status' => $request->parcel_status,'parcel_customer' => $request->parcel_customer,'parcel_customer_phone' =>$request->parcel_customer_phone])}}" class="btn btn-success btn-sm " data-toggle="tooltip" data-placement="top" title="{{ __('levels.download') }}"> <i class="fa fa-download"></i> {{ __('parcel.export_xlsx') }}</a>
+                            <a href="{{route('merchant-panel.parcel.file-export',['parcel_date' =>$request->parcel_date, 'parcel_status' => $request->parcel_status,'parcel_customer' => $request->parcel_customer,'parcel_customer_phone' =>$request->parcel_customer_phone,'type'=>'csv'])}}" class="btn btn-success btn-sm " data-toggle="tooltip" data-placement="top" title="{{ __('levels.download') }}"> <i class="fa fa-download"></i> {{ __('parcel.export_csv') }}</a>
      
                         </div>
                     </div>

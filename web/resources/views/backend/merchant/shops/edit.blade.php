@@ -152,7 +152,7 @@
         var mapLong = '{{ $edit_shop->merchant_long }}'
     </script>
     <script type="text/javascript" src="{{ static_asset('backend/js/map/map-current.js') }}"></script>
-    <script async defer src="https://maps.googleapis.com/maps/api/js?key={{ googleMapSettingKey() }}&libraries=places&callback=initMap">
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key={{ googleMapSettingKey() }}&language={{ app()->getLocale() }}&region=BJ&libraries=places&callback=initMap">
     </script>
 
 @endpush

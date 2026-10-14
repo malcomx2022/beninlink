@@ -161,7 +161,7 @@ return [
    'client_secret'          =>  'Client secret',
    'hindi'                  => 'हिन्दी',
    'arabic'                 => 'عربي',
-   'franch'                 => 'Franch',
+   'franch'                 => 'French',
    'spanish'                => 'Spanish',
    'chinese'                => 'Chinese',
 
@@ -411,4 +411,5 @@ return [
     'import' => 'Import',
     'payout' => 'Payouts',
     'select' => 'Select',
+    'download' => 'Download',
 ];

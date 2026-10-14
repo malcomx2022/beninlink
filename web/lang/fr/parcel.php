@@ -7,6 +7,7 @@ return array (
   'merchant'            => 'Marchand',
   'delivery_charge'     => 'Frais de livraison',
   'vat'                 => 'TVA',
+  'total_charge'        => 'Total des frais',
   'cod_charges'         => 'Frais COD',
   'weight'              => 'Poids',
   'weight_kg'           => 'Poids (KG)',

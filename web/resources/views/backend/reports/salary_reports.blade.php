@@ -71,7 +71,7 @@
                         </div>
                         <div class="col-md-6 text-right">
                             @if($salaries->count() > 0)
-                                <button type="button" id="exportTable" data-title="Salary Reports" data-filename="SalaryReports" class="btn btn-success">{{ __('menus.export') }}</button>
+                                <button type="button" id="exportTable" data-title="{{ __('reports.salary_reports') }}" data-filename="SalaryReports" class="btn btn-success">{{ __('menus.export') }}</button>
                                 <a href="{{ route('salary.reports.print.page',['salary_date'=>$request->salary_date,'month'=>$request->month,'user_id[]'=>$request->user_id,]) }}" class="btn btn-primary" target="_blank">{{ __('reports.print') }}</a>
                             @endif
                         </div>

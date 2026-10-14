@@ -37,7 +37,7 @@
                             </div>
                         </div>
                             <div class="col-md-2">
-                                <a href="{{ route('invoice.generate.menually') }}" class="btn btn-success btn-sm" data-toggle="tooltip" data-placement="top" title="download">{{ __('invoice.generate') }}</a>
+                                <a href="{{ route('invoice.generate.menually') }}" class="btn btn-success btn-sm" data-toggle="tooltip" data-placement="top" title="{{ __('levels.download') }}">{{ __('invoice.generate') }}</a>
                             </div>
                         </div>
                     </div>

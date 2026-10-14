@@ -47,7 +47,7 @@ class MerchantDeliveryChargeRequest extends FormRequest
 
         $validator->after(function ($validator) {
                 if ($this->userUniqueCheck()) {
-                    $validator->errors()->add('delivery_charge_id', trans('validation.attributes.delivery_category'));
+                    $validator->errors()->add('delivery_charge_id', trans('validation.delivery_category_taken'));
                 }
         });
     }

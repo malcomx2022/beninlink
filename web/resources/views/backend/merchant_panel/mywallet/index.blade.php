@@ -150,7 +150,7 @@
                             <div class="card-body text-center">
                                 <a href="#" class="d-block modalBtn"
                                     data-url="{{ route('merchant-panel.my.wallet.recharge') }}"
-                                    data-title="Recharge your Wallet" data-bs-toggle="modal"
+                                    data-title="{{ __('Recharge Wallet') }}" data-bs-toggle="modal"
                                     data-modalsize="modal-lg"
                                     data-bs-target="#dynamic-modal">
                                     <p>{{ __('Recharge Wallet') }}</p>

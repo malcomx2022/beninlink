@@ -116,7 +116,7 @@ return [
 'print_label'            => 'Imprimer l\'étiquette',
 'parcel_bank'            => 'S\'agit-il d\'une banque de colis ?',
 'select_bulk_type'       => 'Sélectionnez la catégorie',
-'account_heads'          => 'Têtes de compte',
+'account_heads'          => 'Rubriques de compte',
 'account'                => 'Compte',
 'type'                   => 'Type',
 'apiKey'                 => 'Clé API',
@@ -414,4 +414,6 @@ return [
     'import' => 'Importer',
     'payout' => 'Versements',
     'select' => 'Choisir',
+    // S150 : info-bulles des boutons de téléchargement (CSV, modèle d'import, sauvegarde).
+    'download' => 'Télécharger',
 ];

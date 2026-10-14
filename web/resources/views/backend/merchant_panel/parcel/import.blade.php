@@ -31,7 +31,7 @@
                         <p class="h3">{{ __('parcel.parcel_import') }}</p>
                     </div>
                     <div class="col-6">
-                        <a href="{{static_asset('sample-parcel/merchantParcel/import-parcel.xlsx')}}" download class="btn btn-success btn-sm float-right" data-toggle="tooltip" data-placement="top" title="download">{{ __('parcel.sample') }}</a>
+                        <a href="{{static_asset('sample-parcel/merchantParcel/import-parcel.xlsx')}}" download class="btn btn-success btn-sm float-right" data-toggle="tooltip" data-placement="top" title="{{ __('levels.download') }}">{{ __('parcel.sample') }}</a>
                     </div>
                 </div>
                 <div class="card-body">

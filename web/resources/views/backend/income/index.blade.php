@@ -1,6 +1,6 @@
 @extends('backend.partials.master')
 @section('title')
-    {{ __('incharge.title') }} {{ __('levels.list') }}
+    {{ __('income.title') }} {{ __('levels.list') }}
 @endsection
 @section('maincontent')
 <!-- wrapper  -->
