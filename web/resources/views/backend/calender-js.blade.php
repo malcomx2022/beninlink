@@ -14,7 +14,7 @@
         events: [
                 @php if(calendarnewsoffer(date("Y-m-d")) !==null){  @endphp
             {
-                title: 'News & Offer : {{  calendarnewsoffer(date("Y-m-d"))->title }}',
+                title: @json(__('news_offer.title') . ' : ' . calendarnewsoffer(date("Y-m-d"))->title), {{-- S150 --}}
                 start: '{{ date("Y-m-d") }}'
             }
             @php } @endphp

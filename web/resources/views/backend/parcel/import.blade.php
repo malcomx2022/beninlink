@@ -29,7 +29,7 @@
                         <p class="h3">{{ __('parcel.title') }} {{ __('parcel.import') }}</p>
                     </div>
                     <div class="col-2">
-                        <a href="{{static_asset('sample-parcel/parcel/import-parcel.xlsx')}}" download class="btn btn-success btn-sm float-right" data-toggle="tooltip" data-placement="top" title="download">{{ __('parcel.sample') }}</a>
+                        <a href="{{static_asset('sample-parcel/parcel/import-parcel.xlsx')}}" download class="btn btn-success btn-sm float-right" data-toggle="tooltip" data-placement="top" title="{{ __('levels.download') }}">{{ __('parcel.sample') }}</a>
                     </div>
                 </div>
                 <div class="card-body">

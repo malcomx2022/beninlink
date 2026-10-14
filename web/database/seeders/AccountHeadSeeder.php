@@ -22,19 +22,19 @@ class AccountHeadSeeder extends Seeder
         //income
         $account_heads         = new AccountHead();
         $account_heads->type   = AccountHeads::INCOME;
-        $account_heads->name   = 'Payment received from Merchant';
+        $account_heads->name   = 'Paiement reçu du marchand';
         $account_heads->status = Status::ACTIVE;
         $account_heads->save();
 
         $account_heads         = new AccountHead();
         $account_heads->type   = AccountHeads::INCOME;
-        $account_heads->name   = 'Cash received from delivery man';
+        $account_heads->name   = 'Espèces reçues du livreur';
         $account_heads->status = Status::ACTIVE;
         $account_heads->save();
 
         $account_heads         = new AccountHead();
         $account_heads->type   = AccountHeads::INCOME;
-        $account_heads->name   = 'Others';
+        $account_heads->name   = 'Autres';
         $account_heads->status = Status::ACTIVE;
         $account_heads->save();
 
@@ -42,19 +42,19 @@ class AccountHeadSeeder extends Seeder
         //expense
         $account_heads         = new AccountHead();
         $account_heads->type   = AccountHeads::EXPENSE;
-        $account_heads->name   = 'Payment paid to merchant';
+        $account_heads->name   = 'Paiement versé au marchand';
         $account_heads->status = Status::INACTIVE;
         $account_heads->save();
 
         $account_heads         = new AccountHead();
         $account_heads->type   = AccountHeads::EXPENSE;
-        $account_heads->name   = 'Commission paid to delivery man';
+        $account_heads->name   = 'Commission versée au livreur';
         $account_heads->status = Status::ACTIVE;
         $account_heads->save();
 
         $account_heads         = new AccountHead();
         $account_heads->type   = AccountHeads::EXPENSE;
-        $account_heads->name   = 'Others';
+        $account_heads->name   = 'Autres';
         $account_heads->status = Status::ACTIVE;
         $account_heads->save();
 
@@ -69,7 +69,7 @@ class AccountHeadSeeder extends Seeder
 
         $account_heads         = new AccountHead();
         $account_heads->type   = AccountHeads::INCOME;
-        $account_heads->name   = 'Payment receive from hub';
+        $account_heads->name   = 'Paiement reçu de l\'agence';
         $account_heads->status = Status::ACTIVE;
         $account_heads->save();
 

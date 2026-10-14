@@ -1,6 +1,6 @@
 @extends('backend.partials.master')
 @section('title')
-   {{ __('smsSettings.title') }} {{ __('levels.list') }}
+   {{ __('smsSendSettings.title') }} {{ __('levels.list') }}
 @endsection
 @section('maincontent')
     <div class="container-fluid  dashboard-content">

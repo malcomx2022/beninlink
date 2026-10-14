@@ -15,7 +15,7 @@
 --}}
 @php($fmt = fn ($v) => number_format((int) $v, 0, ',', ' ') . ' FCFA')
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">

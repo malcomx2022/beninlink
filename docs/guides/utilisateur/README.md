@@ -1,0 +1,35 @@
+# Guides utilisateur BeninLink
+
+Trois guides en français, au format Word (.docx), produits le 14 octobre 2026 (lot 19) :
+
+| Guide | Public | Illustrations |
+|---|---|---|
+| `Guide_utilisateur_livreur_BeninLink.docx` | Livreurs (application **BeninLink Livreur**, APK de recette b97b5fce) | Maquettes de l'application (`maquettes/2_app_livreur.html`) |
+| `Guide_utilisateur_marchand_BeninLink.docx` | PME marchandes (application **BeninLink Marchand**, APK de recette 24a31c53) | Maquettes de l'application (`maquettes/1_app_marchand.html`) |
+| `Guide_utilisateur_back_office_BeninLink.docx` | Utilisateurs du back-office web : administrateur du transporteur, responsable d'agence, PME sur le panneau marchand, super-administrateur | Captures réelles d'une installation locale de recette (jeu `beninlink:pilote`) |
+
+Le contenu des guides est relevé dans le code (libellés exacts des écrans, messages du serveur, règles
+de validation), pas rédigé de mémoire. Les écarts constatés entre les applications et leur description
+attendue sont consignés dans `docs/REVUE_BACKEND_MOBILE_2026_10_13.md` (§ 6) et ne sont pas présentés
+dans les guides comme des fonctions.
+
+## Régénérer les guides
+
+Les sources vivent dans `sources/` (scripts Node, bibliothèque `docx`) :
+
+1. **Captures des applications mobiles** — `node sources/render-maquettes.js` rend chaque écran des
+   maquettes HTML en PNG dans `sources/captures/` (Playwright et Chromium nécessaires ;
+   `PLAYWRIGHT_MODULE` pointe vers le module si Playwright n'est pas résolu localement).
+2. **Captures du back-office** — `sources/preparer-backoffice-local.sh` monte un back-office local
+   (SQLite, semences, jeu pilote, locataire `pme.test`, serveur sur le port 8089), puis
+   `node sources/capturer-backoffice-2.js` parcourt les écrans des quatre profils et écrit
+   `sources/captures/bo-*.png`. Lancer le serveur avec `APP_DEBUG=false DEBUGBAR_ENABLED=false`
+   pour des captures sans barre de débogage ; le compte « responsable d'agence » est créé à la main
+   (voir le script de capture pour l'adresse et le mot de passe locaux).
+3. **Documents** — `node sources/guide-livreur.js`, `node sources/guide-marchand.js`,
+   `node sources/guide-backoffice.js` écrivent les trois `.docx` dans ce dossier. Le paquet `docx`
+   doit être installé (`npm install docx` dans `sources/`). La variable `CAPTURES` peut désigner un
+   autre dossier de captures.
+
+Les captures ne sont pas versionnées : elles se régénèrent à chaque lot pour suivre les écrans.
+Vérification visuelle : convertir en PDF (LibreOffice) et feuilleter les pages.

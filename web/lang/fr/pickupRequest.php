@@ -2,7 +2,7 @@
 
 return [
     'pickup_requested_succesfully'        => 'Demande de ramassage effectuée avec succès',
-    'regular'                             => 'Ordinaire',
+    'regular'                             => 'Régulier',
     'express'                             => 'Express',
     'pickup_request'                      => 'Demande de ramassage',
     'cod_amount'                          => 'Montant de la livraison contre remboursement',

@@ -130,7 +130,7 @@
 
     <script>
         function ConfirmDialog() {
-            var x=confirm("Are you sure to delete this record?")
+            var x=confirm(trad.confirm_delete) // S150
             if (x) {
                 return true;
             } else {

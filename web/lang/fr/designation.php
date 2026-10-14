@@ -1,7 +1,7 @@
 <?php
 
 return array (
-  'title'               => 'Département',
+  'title'               => 'Désignation',
   'create_department'   => 'Créer un département',
   'edit_department'     => 'Modifier le département',
   'added_msg'           => 'Département ajouté avec succès.',

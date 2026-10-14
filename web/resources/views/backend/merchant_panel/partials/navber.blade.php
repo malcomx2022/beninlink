@@ -4,7 +4,7 @@
         <div class="navbar-collapse offcanvas offcanvas-nav offcanvas-start text-bg-dark " tabindex="-1" id="offcanvasDarkNavbar" aria-labelledby="offcanvasDarkNavbarLabel">
             <div class="offcanvas-header w-90 ">
                 <h3 class="text-white fs-30 mb-0">{{ settings()->name }}</h3>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="{{ __('Close') }}"></button>
             </div>
             <div class="offcanvas-body ms-lg-auto d-flex flex-column h-100 w-90">
                     <div class="dashboard-header">

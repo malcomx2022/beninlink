@@ -19,7 +19,7 @@ class PackagingSeeder extends Seeder
      */
     public function run()
     {
-        $packages=['Poly','Bubble Poly','Box','Box Poly'];
+        $packages=['Sachet','Sachet à bulles','Carton','Carton et sachet']; // S150
         $i=1;
         foreach ($packages as $value) { 
                   

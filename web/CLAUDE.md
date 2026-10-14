@@ -402,6 +402,17 @@ avant les apps.
   Un **numéro de téléphone** saisi entre au format rangé `2290197010007` (**S133**, `App\Support\BeninPhone`,
   middleware global `NormalizePhoneNumbers` sur les écritures) : une règle valide cette forme, une recherche en `GET`
   garde ce qu'on tape, un champ téléphone neuf s'ajoute à `NormalizePhoneNumbers::CHAMPS` (`BeninPhoneNumbersTest`).
+  Le back-office est **français par défaut jusque dans ses attributs, scripts et bibliothèques** (**S150**,
+  `../docs/LOT_19_BACK_OFFICE_FRANCAIS.md`) : un attribut affiché (`title`, `data-title`, `aria-label`, `placeholder`)
+  passe par `__()`, une page servie déclare `lang="{{ … app()->getLocale() }}"`, un script de vue lit `trad.*` ou
+  `(__())`, une carte Google se charge avec `&language={{ app()->getLocale() }}&region=BJ`
+  (`BackOfficeAttributesSpeakFrenchTest`). Les bibliothèques (moment, Select2, datepicker, Summernote) prennent leur
+  langue dans `public/backend/libs/js/i18n/langue.js`, appelé par le pied de page avant **et après** `('scripts')`
+  — jamais le format d'une date, lu côté serveur. Tout champ validé a son libellé dans `validation.attributes`, `fr` et
+  `en` (`ValidationAttributesSpeakFrenchTest`) ; un libellé nomme le champ, un message a sa clé. Une semence écrit le
+  français et garde ses **slugs** ; un libellé d'usine anglais d'une base déjà amorcée est rattrapé par la migration
+  `translate_seeded_labels_to_french`, valeurs d'usine seules (`SeededLabelsSpeakFrenchTest`). Une session neuve est
+  française quoi que dise le navigateur (`FreshSessionSpeaksFrenchTest`).
 - **Le livreur voit l'alerte douanière de sa course, en lecture seule** (**S95**).
   `deliveryman/parcel/details/{id}` porte `customs_alerts` (même `CustomsAlertResource` que S82)
   sur le colis déjà vérifié par `notOwned()` ; un domestique rend `[]`, la course d'un collègue

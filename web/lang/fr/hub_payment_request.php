@@ -1,6 +1,6 @@
 <?php
 return [
-        'title'           => 'Demande de Paiement de Centre',
+        'title'           => 'Demande de Paiement d\'agence',
         'request_date'    => 'Date de demande',
         'account'         => 'Compte',
         'account_details' => 'Détails du compte',

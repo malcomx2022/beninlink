@@ -450,7 +450,7 @@
     </script>
     <script type="text/javascript" src="{{ static_asset('backend/js/parcel/edit-map-current.js') }}"></script>
     <script async
-        src="https://maps.googleapis.com/maps/api/js?key={{ googleMapSettingKey() }}&libraries=places&callback=initMap">
+        src="https://maps.googleapis.com/maps/api/js?key={{ googleMapSettingKey() }}&language={{ app()->getLocale() }}&region=BJ&libraries=places&callback=initMap">
     </script>
     <script src="{{ static_asset('backend/js/parcel/edit.js') }}"></script>
 @endpush

@@ -86,7 +86,7 @@
                             </div>
                             <div class="col-lg-6 text-right pr-2 ">
                                 @if(!blank($parcel_ids) )
-                                <button type="button" id="exportTable" data-title="Parcel Status Reports" data-filename="ParcelStatusReports" class="btn btn-success">{{ __('menus.export') }}</button>
+                                <button type="button" id="exportTable" data-title="{{ __('reports.parcel_reports') }}" data-filename="ParcelStatusReports" class="btn btn-success">{{ __('menus.export') }}</button>
                                 <a href="{{ route('parcel.reports.print.page',$parcel_ids) }}" class="btn btn-primary" target="_blank">{{ __('reports.print') }}</a>
                                 @endif
                             </div>

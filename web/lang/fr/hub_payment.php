@@ -2,14 +2,14 @@
 
 return [
 
-    'title'                           => 'Paiement de Centre',
-    'added_msg'                       => 'Paiement de Centre ajouté avec succès.',
-    'update_msg'                      => 'Paiement de Centre mis à jour avec succès.',
+    'title'                           => 'Paiement d\'agence',
+    'added_msg'                       => 'Paiement d\'agence ajouté avec succès.',
+    'update_msg'                      => 'Paiement d\'agence mis à jour avec succès.',
     'error_msg'                       => 'Quelque chose s\'est mal passé.',
-    'delete_msg'                      => 'Paiement de Centre supprimé avec succès.',
-    'rejected_msg'                    => 'Paiement de Centre rejeté avec succès.',
+    'delete_msg'                      => 'Paiement d\'agence supprimé avec succès.',
+    'rejected_msg'                    => 'Paiement d\'agence rejeté avec succès.',
     'cancel_rejected_msg'             => 'Paiement annulé rejeté.',
-    'processed_msg'                   => 'Paiement de Centre traité avec succès.',
+    'processed_msg'                   => 'Paiement d\'agence traité avec succès.',
     'cancel_processed_msg'            => 'Paiement annulé traité.',
     'create_payment'                  => 'Créer un paiement',
     'edit_payment'                    => 'Modifier le paiement',
@@ -26,6 +26,6 @@ return [
     'payment_process'                 => 'Processus de paiement',
     'current_balance'                 => 'Solde actuel',
     'details'                         => 'Détails',
-    'hub_payment_withdrawal'          => 'Retrait du paiement de Centre',
-    'cancel_hub_payment_withdrawal'   => 'Annuler le retrait du paiement de Centre',
+    'hub_payment_withdrawal'          => 'Retrait du paiement d\'agence',
+    'cancel_hub_payment_withdrawal'   => 'Annuler le retrait du paiement d\'agence',
 ];
