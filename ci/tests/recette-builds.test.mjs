@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { artifactUrl, prepare, record, verify } from '../recette-builds.mjs';
+import { artifactUrl, diagnose, prepare, record, verify } from '../recette-builds.mjs';
 
 // Git et les fichiers sont réels. Seules les métadonnées EAS/archives sont fictives.
 const ids = ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222'];
@@ -151,4 +151,113 @@ test('refuse plusieurs builds et un APK local inexploitable', (t) => {
   assert.throws(c.run, /Un seul build/);
   const next = collect(f, easData(f)); writeFileSync(path.join(f.dir, 'app.apk'), 'ceci-n-est-pas-un-apk');
   assert.throws(next.run, /Archive APK/); assert.equal(existsSync(c.output), false);
+});
+
+const PRIVATE_TRAPS = ['TOKEN_NE_JAMAIS_PUBLIER_123', 'MOT_DE_PASSE_PRIVE_456', 'URL_SIGNEE_PRIVEE_789'];
+function diagnostic(f, log, raw = { error: { message: '' }, token: PRIVATE_TRAPS[0] }, suffix = '') {
+  const easFile = path.join(f.dir, `eas-prive${suffix}.json`);
+  const logFile = path.join(f.dir, `eas-prive${suffix}.log`);
+  const output = path.join(f.dir, `diagnostic${suffix}.json`);
+  writeFileSync(easFile, typeof raw === 'string' ? raw : JSON.stringify(raw));
+  writeFileSync(logFile, `${log}\nEXPO_TOKEN=${PRIVATE_TRAPS[0]}\npassword=${PRIVATE_TRAPS[1]}\nhttps://private.test/log?token=${PRIVATE_TRAPS[2]}\n`);
+  return { easFile, logFile, output, run: () => diagnose(f.target, f.proof, 'mobile', easFile, logFile, output) };
+}
+
+for (const [code, message] of [
+  ['EAS_AUTH', 'The EXPO_TOKEN is invalid or expired.'],
+  ['EAS_AUTH', 'You must be logged in to use this command.'],
+  ['EAS_AUTH', 'The specified token is not valid.'],
+  ['EAS_PERMISSION', "You don't have the required permissions to perform this operation."],
+  ['EAS_PERMISSION', 'Entity not authorized: AppEntity.'],
+  ['EAS_QUOTA', 'You have reached the limit of Android builds on the Free plan.'],
+  ['EAS_CREDENTIALS', 'Generating a new Keystore is not supported in --non-interactive mode.'],
+  ['EAS_CREDENTIALS', 'Build credentials are missing.'],
+  ['EAS_CREDENTIALS', 'Credentials are not available for this project.'],
+  ['EAS_CONFIG', 'The Android package name in your app.json needs to be defined.'],
+  ['EAS_NETWORK', 'fetch failed: ECONNRESET'],
+  ['EAS_NATIVE_BUILD', 'Gradle build failed with unknown error.'],
+  ['EAS_UNKNOWN', 'Unrecognized error with sensitive details.'],
+  ['EAS_UNKNOWN', 'Running eas build --freeze-credentials: unrecognized error.'],
+]) {
+  test(`diagnostic fermé ${code}, sans publier de message ni de secret`, (t) => {
+    const f = fixture(t); f.start(); const d = diagnostic(f, message);
+    const report = d.run();
+    assert.deepEqual(report, { schemaVersion: 1, app: 'mobile', sourceSha: f.source, code });
+    const published = readFileSync(d.output, 'utf8');
+    for (const value of [...PRIVATE_TRAPS, message]) assert.equal(published.includes(value), false);
+    assert.doesNotMatch(published, /password|token|private\.test|error|message|logFiles|initiatingActor/i);
+    assert.equal(readFileSync(d.logFile, 'utf8').includes(PRIVATE_TRAPS[0]), true, 'le fixture privé contient réellement le piège');
+  });
+}
+
+test('les erreurs JSON et un JSON inexploitable restent privés', (t) => {
+  const f = fixture(t); f.start();
+  const d = diagnostic(f, '', { error: { message: `credentials missing: ${PRIVATE_TRAPS[1]}` }, env: { EXPO_TOKEN: PRIVATE_TRAPS[0] } });
+  assert.equal(d.run().code, 'EAS_CREDENTIALS');
+  const invalide = diagnostic(f, '', `JSON brisé ${PRIVATE_TRAPS[0]}`, '-invalide');
+  assert.equal(invalide.run().code, 'EAS_UNKNOWN');
+  for (const output of [d.output, invalide.output]) {
+    for (const trap of PRIVATE_TRAPS) assert.equal(readFileSync(output, 'utf8').includes(trap), false);
+  }
+});
+
+test('ne classe pas les mots de diagnostic cachés dans un acteur ou des variables JSON', (t) => {
+  const f = fixture(t); f.start();
+  const d = diagnostic(f, '', { initiatingActor: { displayName: 'EXPO_TOKEN invalid' }, env: { text: 'credentials missing' } });
+  assert.equal(d.run().code, 'EAS_UNKNOWN');
+});
+
+test('publie une page construite seulement pour un build vérifié de la bonne source', (t) => {
+  const f = fixture(t); f.start(); const build = easData(f); build.status = 'ERRORED';
+  build.error = { errorCode: 'BUILD_FAILED', message: PRIVATE_TRAPS[0] };
+  build.logFiles = [`https://private.test/${PRIVATE_TRAPS[1]}`];
+  build.buildPage = `https://private.test/${PRIVATE_TRAPS[2]}`;
+  const d = diagnostic(f, '', [build]); const report = d.run();
+  assert.equal(report.code, 'EAS_NATIVE_BUILD'); assert.equal(report.buildId, build.id);
+  assert.equal(report.projectId, ids[0]); assert.equal(report.platform, 'ANDROID');
+  assert.equal(report.buildPage, `https://expo.dev/accounts/equipe-pilote/projects/beninlink-marchand/builds/${build.id}`);
+  assert.deepEqual(Object.keys(report).sort(), ['app', 'buildId', 'buildPage', 'code', 'platform', 'projectId', 'schemaVersion', 'sourceSha'].sort());
+  for (const trap of PRIVATE_TRAPS) assert.equal(readFileSync(d.output, 'utf8').includes(trap), false);
+});
+
+for (const [label, change] of [
+  ['identifiant non UUID', b => { b.id = PRIVATE_TRAPS[0]; }],
+  ['autre plateforme', b => { b.platform = 'IOS'; }],
+  ['autre projet', b => { b.app.id = ids[1]; }],
+  ['autre propriétaire', b => { b.app.ownerAccount.name = 'autre-equipe'; }],
+  ['autre app', b => { b.appIdentifier = 'app.beninlink.livreur'; }],
+  ['source manquante', b => { delete b.gitCommitHash; }],
+  ['autre source', b => { b.gitCommitHash = '0'.repeat(40); }],
+  ['profil production', b => { b.buildProfile = 'production'; }],
+  ['distribution publique', b => { b.distribution = 'STORE'; }],
+]) {
+  test(`ne publie aucune identité de build non vérifié : ${label}`, (t) => {
+    const f = fixture(t); f.start(); const build = easData(f); build.status = 'ERRORED'; change(build);
+    assert.deepEqual(diagnostic(f, '', build).run(), { schemaVersion: 1, app: 'mobile', sourceSha: f.source, code: 'EAS_UNKNOWN' });
+  });
+}
+
+test('la CLI diagnose ne publie que le rapport fermé et tait ses erreurs internes', (t) => {
+  const f = fixture(t); f.start(); const d = diagnostic(f, `Credentials missing; password=${PRIVATE_TRAPS[1]}`);
+  const script = path.resolve('ci/recette-builds.mjs');
+  const stdout = execFileSync(process.execPath, [script, 'diagnose', f.target, f.proof, 'mobile', d.easFile, d.logFile, d.output], { encoding: 'utf8' });
+  assert.equal(JSON.parse(stdout).code, 'EAS_CREDENTIALS');
+  for (const trap of PRIVATE_TRAPS) assert.equal(stdout.includes(trap), false);
+  try {
+    execFileSync(process.execPath, [script, 'diagnose', f.target, `${f.proof}-${PRIVATE_TRAPS[0]}`, 'mobile', d.easFile, d.logFile, d.output], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    assert.fail('preuve inexistante acceptée');
+  } catch (error) {
+    assert.equal(error.status, 1);
+    assert.match(error.stderr, /Diagnostic EAS indisponible/);
+    for (const trap of PRIVATE_TRAPS) assert.equal(error.stderr.includes(trap), false);
+  }
+});
+
+test('le workflow diagnostique les fichiers privés sans les archiver', () => {
+  const workflow = readFileSync('.github/workflows/eas-recette.yml', 'utf8');
+  assert.match(workflow, /recette-builds\.mjs" diagnose .*eas-prive\.json.*eas-prive\.log.*diagnostic\.json/);
+  assert.match(workflow, /if: failure\(\) && steps\.eas-build\.outcome == 'failure'/);
+  const published = workflow.slice(workflow.indexOf('- name: Diagnostic EAS sans données privées'));
+  assert.match(published, /path: \$\{\{ runner\.temp \}\}\/recette\/diagnostic\.json/);
+  assert.doesNotMatch(published, /(?:path:|^\s+\$\{\{ runner\.temp \}\}\/recette\/).*eas-prive/m);
 });

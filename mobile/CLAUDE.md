@@ -178,3 +178,7 @@ Comptes/retraits : toutes les pages servies S78 sont parcourues (pas seulement
 les dix premiers). Numéro export : indicatif requis, jamais préfixé en béninois.
 Plan et preuves : `../docs/PLAN_CLOTURE_TECHNIQUE.md`. Nouveau build requis ;
 24a31c53 est antérieur à ces corrections, preuves terrain toujours ouvertes.
+
+CI main bd3805d / #256 réussie : 252 tests Jest, typage / lint, Doctor 21/21.
+Build de clôture EAS38599497717 échoué ; diagnostic avant reprise. Aucun nouveau
+APK / Maestro validé ; 24a31c53 reste une version antérieure à remplacer.

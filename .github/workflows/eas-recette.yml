@@ -69,6 +69,7 @@ jobs:
           node "$GITHUB_WORKSPACE/ci/recette-builds.mjs" verify "$RUNNER_TEMP/recette/source" "$RUNNER_TEMP/recette/preparation.json"
 
       - name: Build EAS et collecte
+        id: eas-build
         env:
           APP: ${{ matrix.app }}
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -76,12 +77,21 @@ jobs:
           umask 077
           cd "$RUNNER_TEMP/recette/source/$APP"
           if ! npx eas-cli@24.12.1 build -p android --profile recette --non-interactive --freeze-credentials --wait --json > "$RUNNER_TEMP/recette/eas-prive.json" 2> "$RUNNER_TEMP/recette/eas-prive.log"; then
+            node "$GITHUB_WORKSPACE/ci/recette-builds.mjs" diagnose "$RUNNER_TEMP/recette/source" "$RUNNER_TEMP/recette/preparation.json" "$APP" "$RUNNER_TEMP/recette/eas-prive.json" "$RUNNER_TEMP/recette/eas-prive.log" "$RUNNER_TEMP/recette/diagnostic.json"
             echo '::error::EAS a refusé ou échoué le build. Vérifier le compte, les variables preview et le projet dans Expo ; aucun journal privé publié.'
             exit 1
           fi
           APK_URL=$(node "$GITHUB_WORKSPACE/ci/recette-builds.mjs" url "$RUNNER_TEMP/recette/source" "$RUNNER_TEMP/recette/preparation.json" "$APP" "$RUNNER_TEMP/recette/eas-prive.json")
           curl --fail --location --proto '=https' --proto-redir '=https' --output "$RUNNER_TEMP/recette/app.apk" "$APK_URL"
           node "$GITHUB_WORKSPACE/ci/recette-builds.mjs" record "$RUNNER_TEMP/recette/source" "$RUNNER_TEMP/recette/preparation.json" "$APP" "$RUNNER_TEMP/recette/eas-prive.json" "$RUNNER_TEMP/recette/app.apk" "$RUNNER_TEMP/recette/rapport.json"
+
+      - name: Diagnostic EAS sans données privées
+        if: failure() && steps.eas-build.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: recette-diagnostic-${{ matrix.app }}-${{ github.sha }}
+          path: ${{ runner.temp }}/recette/diagnostic.json
+          if-no-files-found: ignore
 
       - name: Rapports de version
         uses: actions/upload-artifact@v4

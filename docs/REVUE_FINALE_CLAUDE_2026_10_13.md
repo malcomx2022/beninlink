@@ -64,3 +64,14 @@ sur ces APK (ou leurs remplaçants si corrigés), puis huit cas terrain, neuf
 contrôles humains et chaque parcours des cinq PME. Disponibilités encore à
 organiser. D17 est une règle réversible actuellement implémentée, à confirmer
 par le porteur ; la revue ne vaut pas cet accord.
+
+## Suivi des constats — 2026-10-14
+
+L'état de cette revue demeure historique. Les P1 et les corrections techniques
+suivantes sont livrés dans PR #255 / #256, intégrés avec Claude S150 / #257.
+Main `bd3805d` : CI `38594876361` verte, 1 543 tests / 54 492 assertions,
+252 / 247 Jest, Doctor 21/21 et 8 essais concurrents / 140 assertions ; VPS
+et recette déployés. Voir [CLOTURE_TECHNIQUE.md](CLOTURE_TECHNIQUE.md).
+D17 confirmée explicitement par le porteur : « Confirmer cette règle ».
+Les APK antérieurs ne prouvent pas la nouvelle clôture ; builds EAS / Maestro
+à reprendre. Huit cas terrain, neuf contrôles humains et cinq PME ouverts.

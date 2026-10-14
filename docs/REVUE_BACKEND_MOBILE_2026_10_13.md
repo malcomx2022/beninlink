@@ -69,9 +69,9 @@ Gravité : **critique** = argent ou données d'autrui ; **majeur** = parcours ca
 
 Toutes les clés de langue ajoutées existent en `fr` et en `en` (filets S112/S118).
 
-## 4. Décision proposée — issue d'une course par le livreur (à acter par le porteur)
+## 4. D17 confirmée — issue d'une course par le livreur
 
-> **D17 (proposée)** — Un livreur ne déclare l'issue d'un colis (livré, livraison partielle, retour)
+> **D17 (confirmée par le porteur le 2026-10-14 : « Confirmer cette règle »)** — Un livreur ne déclare l'issue d'un colis (livré, livraison partielle, retour)
 > que depuis **« Livreur assigné » (7)** ou **« Livraison reprogrammée » (8)**. Un colis au ramassage,
 > à l'entrepôt, déjà livré, partiellement livré ou retourné est refusé (422) sans rien écrire. Le
 > retour est **final pour le livreur** : la suite (retour à l'entrepôt, au marchand) appartient à
@@ -80,8 +80,8 @@ Toutes les clés de langue ajoutées existent en `fr` et en `en` (filets S112/S1
 
 Le code tient cette règle dans une **constante réversible** (`ParcelRepository::COURIER_OUTCOME_FROM`,
 recopiée dans `COURIER_OUTCOME_FROM` des deux apps) : l'étendre, c'est une ligne de chaque côté et un
-test. Elle n'ajoute ni ne retire aucun état ; elle dit depuis lesquels le livreur franchit. Jusqu'à
-décision contraire, c'est la règle en vigueur, parce que son absence doublait les comptes (C1).
+test. Elle n'ajoute ni ne retire aucun état ; elle dit depuis lesquels le livreur franchit. La
+confirmation acte la règle déjà en vigueur ; elle ne vaut pas recette terrain.
 
 ## 5. Vérifications
 
@@ -163,3 +163,18 @@ Vérification : suite complète Laravel **1478 tests / 52 164 assertions** réus
 SQLite ignore `lockForUpdate()`, MySQL le tient ; la sérialisation est relue par le test (statut relu sous
 verrou, disponible recalculé), pas reproduite sous deux connexions concurrentes. Les P2 (pagination des
 dépôts imbriqués, numéro CEDEAO à huit chiffres) restent au § 6, à trancher par le porteur.
+
+## 10. État vérifié après intégration S150 et clôture #256 (2026-10-14)
+
+Les constats techniques 2.2 / 2.5 / D / E / F et ceux portant sur dates,
+cadence FedaPay et OTP sont traités dans [CLOTURE_TECHNIQUE.md](CLOTURE_TECHNIQUE.md).
+Les paragraphes précédents décrivent leurs versions historiques. Le volume des
+listes, la suppression de colis dans l'app et la sélection explicite d'un second
+transporteur restent des observations produit / performance à mesurer ou décider.
+
+Main `bd3805d`, conservant Claude #255 et S150 / #257 : CI `38594876361` réussie,
+1 543 tests Laravel / 54 492 assertions, 252 tests Jest marchand, 247 livreur,
+Expo Doctor 21/21 pour chaque app, 8 essais concurrents / 140 assertions.
+Déploiements VPS et recette réussis. D17 est désormais confirmée.
+Les APK `24a31c53` / `b97b5fce` précèdent cette clôture ; les nouveaux builds et
+Maestro restent à établir. Réception terrain toujours ouverte.

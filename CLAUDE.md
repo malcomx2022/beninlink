@@ -58,9 +58,9 @@ l'`payment_url` renvoyée par le backend ; elles n'accèdent jamais aux clés.
 ## Travailler avec Claude Code
 - Guides utilisateur (2026-10-14) : `docs/guides/utilisateur/` — trois .docx en français (app livreur, app marchand, back-office web par profil : administrateur, responsable d'agence, panneau marchand, super-administrateur), libellés relevés dans le code, captures réelles du back-office local de recette ; sources et procédure de régénération dans `docs/guides/utilisateur/README.md`.
 - Lot 19, français par défaut (2026-10-14) : `docs/LOT_19_BACK_OFFICE_FRANCAIS.md` ; libellés de validation (170), exports en FCFA, six semences et migration de rattrapage (valeurs d'usine seules), modèles d'import béninois, bibliothèques JS en français (`public/backend/libs/js/i18n/`), attributs et pages ; quatre filets (`BackOfficeAttributesSpeakFrenchTest`, `ValidationAttributesSpeakFrenchTest`, `FreshSessionSpeaksFrenchTest`, `SeededLabelsSpeakFrenchTest`).
-- Revue backend ↔ apps (2026-10-13) : `docs/REVUE_BACKEND_MOBILE_2026_10_13.md` ; aucun appel d'app sans route. Vingt écarts corrigés par extension, dont trois critiques (livraison rejouée par un retour, COD négatif créditant le portefeuille, colis livré modifiable) et trois fuites de périmètre (`wallet/history?search`, `dashboard/filter`, suivi public) ; `BackendMobileAlignmentTest` (18 cas) les fige. Règle **D17 proposée** : un livreur ne conclut qu'un colis confié ou reprogrammé (`COURIER_OUTCOME_FROM`, serveur et apps). Suite (2026-10-14) : les trois P1 de la revue finale (#254) traités — charge utile livreur limitée (`deliveryManParcelEvents()`), statut relu sous verrou dans la transaction (`colisVerrouille()`), disponible d'un retrait réservé sous verrou marchand (`reserverLeDisponible()`, `InsufficientMerchantBalance`) ; `BackendMobileAlignmentTest` 21 cas, § 9 du rapport. Constats restants au § 6 (dont pagination S78 de deux listes de retrait et numéro CEDEAO à 8 chiffres) ; D1–D16 et S149 inchangés.
-- APK courants après la revue backend ↔ apps (2026-10-13, run 38433296094 depuis `main` 334fd3c) : marchand **24a31c53**, livreur **b97b5fce**, FINISHED, rapports `docs/recette/revue-2026-10-13/` (§ 8 du rapport de revue). Ils embarquent `Accept-Language: fr`, l'issue de course limitée aux statuts 7/8 et la boutique nulle ignorée ; aucun passage Maestro ni cas terrain encore rejoué sur eux — les lignes suivantes décrivent les versions précédentes.
-- APK marchand courant après correction Profil (PR #246/#247) : 4bd04f43 depuis b1f2f28, FINISHED ; rapport `docs/recette/lot-16/profil-marchand-build.json`. Maestro 38387998670, 7/7 avec trois boutons confirmés ; porteur confirme le Profil accessible sur son téléphone après installation. Preuves `profil-marchand-maestro.json` et `profil-telephone.json` ; premier arrêt du runner conservé. Livreur courant : da6298ae depuis 541d2a4.
+- Revue backend ↔ apps (2026-10-13) : `docs/REVUE_BACKEND_MOBILE_2026_10_13.md` ; aucun appel d'app sans route. Vingt écarts corrigés par extension, dont trois critiques (livraison rejouée par un retour, COD négatif créditant le portefeuille, colis livré modifiable) et trois fuites de périmètre (`wallet/history?search`, `dashboard/filter`, suivi public) ; `BackendMobileAlignmentTest` (18 cas) les fige. Règle **D17 confirmée le 2026-10-14** : un livreur ne conclut qu'un colis confié ou reprogrammé (`COURIER_OUTCOME_FROM`, serveur et apps). Suite (2026-10-14) : les trois P1 de la revue finale (#254) traités — charge utile livreur limitée (`deliveryManParcelEvents()`), statut relu sous verrou dans la transaction (`lockOutcomeParcel()` dans le code intégré), disponible d'un retrait réservé par `MerchantWithdrawalService` (`InsufficientMerchantBalance` conservée) ; `BackendMobileAlignmentTest` 21 cas, § 9 du rapport. Constats historiques au § 6 : pagination et export traités par #256, suivi au § 10 ; D1–D16 et S149 inchangés.
+- APK disponibles avant clôture après la revue backend ↔ apps (2026-10-13, run 38433296094 depuis `main` 334fd3c) : marchand **24a31c53**, livreur **b97b5fce**, FINISHED, rapports `docs/recette/revue-2026-10-13/` (§ 8 du rapport de revue). Ils embarquent `Accept-Language: fr`, l'issue de course limitée aux statuts 7/8 et la boutique nulle ignorée ; aucun passage Maestro ni cas terrain encore rejoué sur eux — les lignes suivantes décrivent les versions précédentes.
+- APK marchand historique après correction Profil (PR #246/#247) : 4bd04f43 depuis b1f2f28, FINISHED ; rapport `docs/recette/lot-16/profil-marchand-build.json`. Maestro 38387998670, 7/7 avec trois boutons confirmés ; porteur confirme le Profil accessible sur son téléphone après installation. Preuves `profil-marchand-maestro.json` et `profil-telephone.json` ; premier arrêt du runner conservé. Livreur historique : da6298ae depuis 541d2a4.
 - Correction terrain marchand (2026-10-13) : SafeAreaView protège le bas du tableau de bord, Profil accessible au-dessus des boutons Android. PR #246/#247 fusionnées ; anomalie confirmée corrigée par le porteur avec APK 4bd04f43. Autres cas du lot 16 encore ouverts, Claude S149 et D1–D16 inchangés.
 - Lot 17, préparation technique (2026-10-13) : `docs/LOT_17_CONTROLE_METIER_VISUEL.md` ; 89 tests comptables/pilote et 450 assertions réussis, PDF/CSV fictifs concordants dans `docs/recette/lot-17/`. Suivi humain C1–C4/V1–V4/L6 à exécuter ; lot 16 terrain ouvert, aucune nouvelle session Claude ni décision D1–D16.
 - Contrôle des comptes de recette (lot 15, PR #240) : run 38224560693 tentative 2, READY pour les deux paires après actualisation des secrets confirmée ; preuve `docs/recette/lot-15/comptes-reprise.json`. Tentative 1 refusée conservée. Validation Laravel en lecture seule autorisée, aucun compte modifié ; Claude S149 inchangé.
@@ -107,17 +107,21 @@ disponibilités à convenir ; aucun résultat terrain ajouté.
 
 Relecture après PR #251–253 : `docs/REVUE_FINALE_CLAUDE_2026_10_13.md`.
 18 tests/95 assertions backend et 35/38 tests ciblés apps verts. Données
-internes fiche livreur et concurrence transitions/retraits restent à traiter ;
-concurrence non reproduite sous MySQL. APK courants 24a31c53/b97b5fce,
-Maestro et terrain à rejouer. D17 proposée, non actée.
+internes et concurrence étaient ouverts à cette revue ; traités ensuite par
+#255/#256 et vérifiés sous concurrence MariaDB / lectures MySQL. APK antérieurs
+24a31c53/b97b5fce à remplacer ; D17 explicitement confirmée par le porteur.
 
 ## Clôture technique après revue finale
 Plan : `docs/PLAN_CLOTURE_TECHNIQUE.md`. Sérialisation, transitions/retraits
 verrouillés, OTP par société, pagination imbriquée, export et dates corrigés.
-Tests de concurrence MariaDB dédiés ; code et pipeline attendent leurs preuves
-finales. Nouveaux APK requis : 24a31c53/b97b5fce sont antérieurs à ce chantier.
-D1–D16 et D17 réversible conservées ; réception terrain non prononcée.
+Main bd3805d / #256 conserve Claude #255 et S150/#257. CI38594876361 verte :
+1 543 tests / 54 492 assertions, 252 / 247 Jest, Doctor 21/21,
+8 essais concurrents / 140 assertions ;
+VPS et recette déployés. Synthèse `docs/recette/cloture-technique/ci-main.json`. Nouveaux APK requis : 24a31c53/b97b5fce sont antérieurs à ce chantier.
+D1–D16 conservées ; D17 confirmée le 2026-10-14, réception terrain ouverte.
 
 Intégration de Claude PR #255 : contrat d’événements sans comptes utilisateurs,
 `User::$hidden`, statuts de départ explicites et exception de solde conservés.
-Compléments de clôture technique et tests de concurrence à revérifier dans la CI.
+Contrôles intégrés réussis. Reprise livraison : `docs/PLAN_CLOTURE_LIVRAISON.md` ;
+builds EAS38599497717 échoués, diagnostic fermé en cours avant reprise et Maestro.
+Huit cas terrain, neuf contrôles humains et cinq PME restent à réceptionner.

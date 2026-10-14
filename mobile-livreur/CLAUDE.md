@@ -146,5 +146,9 @@ Icônes Ionicons ; visuels d'app générés depuis `assets/source/generate.py`.
 Contacts et preuves conservés sans champs internes utilisateur ; dates françaises
 au fuseau béninois ; compteurs « Livrés ou partiels » et « À retourner » suivent
 les statuts effectifs, pas les mouvements financiers. Backend conclut une seule
-fois sous verrou de course ; D17 réversible inchangée. Nouveau build requis ;
+fois sous verrou de course ; D17 confirmée par le porteur le 2026-10-14. Nouveau build requis ;
 b97b5fce précède ces corrections. Terrain et avis humains restent ouverts.
+
+CI main bd3805d / #256 réussie : 247 tests Jest, typage / lint, Doctor 21/21.
+Build de clôture EAS38599497717 échoué ; diagnostic avant reprise. Aucun nouveau
+APK / Maestro validé ; b97b5fce reste une version antérieure à remplacer.

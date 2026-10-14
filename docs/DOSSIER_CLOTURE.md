@@ -1,6 +1,7 @@
-# Dossier de clôture — préparation du 2026-10-13
+# Dossier de clôture — actualisation du 2026-10-14
 
-Référence de départ : main c14aede, Claude S149, D1–D16. **Réception finale
+Référence actuelle : main `bd3805d` / PR #256, après Claude #255 et S150 / #257.
+D1–D16 conservées, D17 confirmée par le porteur le 2026-10-14. **Réception finale
 non prononcée**. Ce dossier rassemble les livrables et les preuves disponibles ;
 les résultats terrain manquants restent à obtenir.
 
@@ -8,14 +9,16 @@ les résultats terrain manquants restent à obtenir.
 
 | Élément | Référence vérifiable |
 |---|---|
-| Marchand courant | Build 24a31c53-618c-4de8-b97f-08d185cadd2c, source 334fd3c ; `recette/revue-2026-10-13/marchand-build.json` contient URL et SHA-256 ; Maestro et installation à confirmer |
+| Marchand disponible avant clôture | Build 24a31c53-618c-4de8-b97f-08d185cadd2c, source 334fd3c ; `recette/revue-2026-10-13/marchand-build.json` contient URL et SHA-256 ; Maestro et installation à confirmer |
 | Marchand Android historique | 7/7 sur l’APK 4bd04f43 avec trois boutons ; `recette/lot-16/profil-marchand-maestro.json` |
 | Confirmation physique marchand historique | Sur 4bd04f43, installation et accès au Profil confirmés par le porteur ; `recette/lot-16/profil-telephone.json` — accès Profil uniquement |
-| Livreur courant | Build b97b5fce-71c9-471b-b879-942c68ef4460, source 334fd3c ; `recette/revue-2026-10-13/livreur-build.json` ; Maestro et installation à confirmer |
+| Livreur disponible avant clôture | Build b97b5fce-71c9-471b-b879-942c68ef4460, source 334fd3c ; `recette/revue-2026-10-13/livreur-build.json` ; Maestro et installation à confirmer |
 | Livreur Android historique | 4/4 sur da6298ae ; historique et résultats dans `recette/lot-16/maestro-resultats.json` ; installation physique à confirmer |
-| Contrôles de code | CI de la correction Profil et de l'orchestration vertes ; `recette/lot-16/profil-ci.json` et PR #246/#247 |
+| Contrôles de code intégrés | CI main `38594876361` verte : 1 543 tests Laravel / 54 492 assertions, 252 / 247 Jest, Doctor 21/21 par app, 8 essais concurrents / 140 assertions ; `recette/cloture-technique/ci-main.json` |
+| Serveurs | Déploiements VPS et recette réussis dans le même run, source `bd3805d` |
+| Nouveaux APK de clôture | Build EAS `38599497717` échoué pour les deux apps ; diagnostic et reprise en cours, aucun nouvel APK validé |
 | Comptabilité technique | 89 tests / 450 assertions ; PDF/CSV fictifs concordants ; `recette/lot-17/README.md` et `controles.json` |
-| DAT | `BeninLink_Documentation_maitre_DAT.docx`, version documentaire actualisée au 2026-10-13 ; décisions et état du pilote resynchronisés |
+| DAT | `BeninLink_Documentation_maitre_DAT.docx`, version documentaire actualisée au 2026-10-14 ; décisions et état du pilote resynchronisés |
 | Exploitation | Guides `guides/infra/` : déploiement, file, supervision, sauvegarde et reprise ; infrastructure déclarée opérationnelle dans Claude S109/S110 |
 
 Un commit ultérieur qui ne change que CI/documentation ne change pas le code
@@ -64,15 +67,14 @@ Organisation pratique : [fiche de séance](guides/recette-pilote/SEANCE.md).
 Date à convenir ; versions, ordre des opérations et preuves à relever y sont
 regroupés. Les suivis existants restent la source des résultats observés.
 
-Revue finale après PR #251–253 : `REVUE_FINALE_CLAUDE_2026_10_13.md`.
-P1 à traiter avant réception : données internes des événements livreur et
-atomicité des transitions/retraits concurrents. D17 proposée, non actée.
-Les constats de concurrence sont issus de lecture, non reproduits sous MySQL.
-Le DAT reste un instantané antérieur à cette revue ; le présent complément
-et les rapports EAS décrivent les versions courantes.
+Revue historique : `REVUE_FINALE_CLAUDE_2026_10_13.md`. Les trois P1 sont
+traités par Claude #255 et la clôture #256 ; la CI intégrée vérifie les
+transitions / retraits concurrents sur MariaDB avec lectures courantes MySQL
+(`innodb_snapshot_isolation=OFF`). D17 est confirmée. Le DAT est resynchronisé
+avec cet état et S150 ; les observations terrain restent à recueillir.
 
 Correctifs après revue finale : [CLOTURE_TECHNIQUE.md](CLOTURE_TECHNIQUE.md).
 Les P1 de la revue sont traités dans le code ; preuves de concurrence dédiées.
-CI finale et nouveaux APK à consigner avant réception ; versions 24a31c53/b97b5fce
+CI finale consignée ; nouveaux APK et Maestro à établir avant réception. Versions 24a31c53/b97b5fce
 antérieures à ce chantier. Ne pas appliquer les observations anciennes aux
 nouveaux builds sans les rejouer. Les suivis humains restent inchangés.

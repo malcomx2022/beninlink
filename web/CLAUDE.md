@@ -659,8 +659,10 @@ des dépôts imbriqués, 14 routes paginées ; comptes/retraits Expo suivent les
 Numéros export internationaux préservés, indicatif exigé ; filtres date en422,
 429 français, FedaPay limité sans changer webhook signé/idempotent.
 Concurrence réelle MySQL vérifiée séparément et requise avant déploiement.
-D1–D16 et D17 réversible conservées ; aucune nouvelle session Claude inventée.
+D1–D16 conservées ; D17 confirmée explicitement par le porteur le 2026-10-14.
 
 Intégration de Claude PR #255 : contrat d’événements sans comptes utilisateurs,
 `User::$hidden`, statuts de départ explicites et exception de solde conservés.
-Compléments de clôture technique et tests de concurrence à revérifier dans la CI.
+Main bd3805d / #256 intègre #255 et S150 / #257. CI38594876361 verte :
+1 543 tests Laravel / 54 492 assertions, 8 essais concurrents / 140 assertions ;
+déploiements VPS et recette réussis. Nouveaux APK / Maestro et terrain à établir.
