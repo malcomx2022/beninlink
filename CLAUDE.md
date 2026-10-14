@@ -129,3 +129,8 @@ Huit cas terrain, neuf contrôles humains et cinq PME restent à réceptionner.
 Preuve CI de PR conservée (#258) : `docs/recette/cloture-technique/ci.json`,
 complétée par la preuve de main. `lockOutcomeParcel` et
 `MerchantWithdrawalService` portent les transactions communes.
+
+Patches Expo requis après CI38601714136 : six dépendances directes et six
+transitives SDK alignées dans les deux lockfiles ; React / RN et autres
+bibliothèques natives conservés. npm ci, typage / lint et Jest 252 / 247 verts.
+Doctor local : versions valides, deux contrôles réseau à vérifier dans la CI.

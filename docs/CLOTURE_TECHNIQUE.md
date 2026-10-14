@@ -108,3 +108,12 @@ complétée ci-dessus par la CI de main et ses déploiements. Le décor S53
 d'annulation porte les frais inscrits ; un cas protège l'absence de cette
 écriture (refus sans changement), sans masquer le contrôle de périmètre.
 Les réussites incluent les tests Claude #255 et les filets S150.
+
+## Patches Expo après publication SDK
+
+La CI de livraison `38601714136` détecte six nouveaux patches requis, après
+la preuve verte ci-dessus. Les deux apps sont alignées, avec six transitives
+SDK imposées seulement ; React, React Native et les autres bibliothèques
+natives gardent leurs versions. npm ci, typage, lint et Jest 252 / 247 réussis.
+Le Doctor local valide les versions ; ses deux accès externes indisponibles
+sont rejoués dans la CI avant fusion. Aucun contrôle exclu.

@@ -136,7 +136,7 @@ const chapitres = [
   h1('7. Profil, mot de passe et déconnexion'),
   ...image('livreur-profile.png', 'L\'onglet « Profil » (maquette).', 70),
   h2('7.1 Le profil'),
-  p('L\'onglet « Profil » affiche votre nom, « Téléphone », « E-mail », « Agence », les compteurs « En cours », « Livrés », « Retours », les tuiles « Solde », « Gains », « COD à reverser » et « Mes tarifs ». Rien n\'est modifiable dans l\'application : nom, téléphone, e-mail et agence se corrigent auprès du transporteur.'),
+  p('L\'onglet « Profil » affiche votre nom, « Téléphone », « E-mail », « Agence », les compteurs « En cours », « Livrés ou partiels », « À retourner », les tuiles « Solde », « Gains », « COD à reverser » et « Mes tarifs ». Rien n\'est modifiable dans l\'application : nom, téléphone, e-mail et agence se corrigent auprès du transporteur.'),
   h2('7.2 Changer le mot de passe'),
   ...etapes([
     'Dans « Profil », touchez « Changer le mot de passe ».',
@@ -198,7 +198,7 @@ const chapitres = [
   h1('11. Assistance'),
   p('Pour tout ce que l\'application ne permet pas, adressez-vous à votre agence ou au transporteur : annuler une déclaration, retrouver votre identifiant, changer votre téléphone ou votre e-mail, obtenir un nouveau mot de passe, marquer une alerte douanière comme traitée.'),
   h2('Version décrite'),
-  puce('Application livreur : APK de recette b97b5fce (source main 334fd3c, 13 octobre 2026).'),
+  puce('Application livreur : APK de recette b97b5fce (source main 334fd3c, 13 octobre 2026) — version historique, antérieure à la clôture technique #256. De nouveaux builds et passages Maestro sont requis pour valider les corrections de clôture. Leur installation et la réception terrain restent à constater.'),
   puce('Serveur : API BeninLink, langue française, montants en FCFA entiers.'),
   puce('Les illustrations sont les maquettes de l\'application (même charte) ; les écrans réels peuvent différer par le détail.'),
 ];
