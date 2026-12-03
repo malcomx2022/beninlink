@@ -26,7 +26,10 @@ class Kernel extends ConsoleKernel
         // silence — `schedule:run` écrit dans /dev/null.
         // La sauvegarde du projet : docs/guides/infra/sauvegarde/
 
-        $schedule->command('invoice:generate')->daily('13:00');
+        // Chaque nuit à minuit, heure validée le 2026-12-03. L'ancien
+        // `daily('13:00')` affichait 13h mais `daily()` ignore tout argument :
+        // la tâche a toujours tourné à minuit. Pour une autre heure : `dailyAt()`.
+        $schedule->command('invoice:generate')->daily();
     }
 
     /**
