@@ -49,4 +49,17 @@ class AutoBackupNeutralizedTest extends TestCase
 
         $this->assertCount(1, $planifiees, "`invoice:generate` a disparu de la planification.");
     }
+
+    public function test_the_invoice_schedule_runs_at_midnight(): void
+    {
+        // Minuit est l'heure voulue (2026-12-03). L'ancien `daily('13:00')`
+        // laissait croire à 13h : on fige l'expression réelle.
+        $expressions = collect(app(Schedule::class)->events())
+            ->filter(fn ($event) => str_contains($event->command ?? '', 'invoice:generate'))
+            ->map(fn ($event) => $event->expression)
+            ->values()
+            ->all();
+
+        $this->assertSame(['0 0 * * *'], $expressions, "`invoice:generate` ne tourne plus à minuit.");
+    }
 }
