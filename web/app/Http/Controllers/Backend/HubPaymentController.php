@@ -115,8 +115,11 @@ class HubPaymentController extends Controller
     }
 
     public function destroy($id){
-        $this->payment->delete($id);
-        Toastr::success(__('hub_payment.delete_msg'),__('message.success'));
+        if($this->payment->delete($id)){
+            Toastr::success(__('hub_payment.delete_msg'),__('message.success'));
+        }else{
+            Toastr::error(__('hub_payment.error_msg'),__('message.error'));
+        }
         return back();
     }
 

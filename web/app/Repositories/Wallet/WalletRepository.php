@@ -14,6 +14,7 @@ use App\Repositories\Wallet\WalletInterface;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 class WalletRepository implements WalletInterface{
     public function get($request=null){
@@ -159,6 +160,10 @@ class WalletRepository implements WalletInterface{
      *
      * Le SMS part **hors transaction** : un envoi lent ne doit pas tenir le
      * verrou, et son echec ne doit pas defaire un credit deja acquis.
+     * Revue 2026-12-25 — ni le NIER : un operateur SMS injoignable faisait rendre
+     * `false` apres un credit reussi, donc « Erreur » a l'administrateur. Et le
+     * solde du marchand se lit sous verrou, comme `WalletDebit` : une course
+     * creee au meme instant effacait la recharge, ou l'inverse.
      */
     public function approved($id){
         try {
@@ -170,7 +175,7 @@ class WalletRepository implements WalletInterface{
                     return null; // deja traitee, rejetee, ou inexistante
                 }
 
-                $merchant = Merchant::find($wallet->merchant_id);
+                $merchant = Merchant::lockForUpdate()->find($wallet->merchant_id);
                 if (blank($merchant)) {
                     return null;
                 }
@@ -199,12 +204,11 @@ class WalletRepository implements WalletInterface{
             // de cette autre societe et factures a elle.
             // La marque et la devise du message suivent la meme regle : c'est
             // `SmsTemplate::forCompany()` qui les lit sur CETTE societe.
-            $sms = SmsTemplate::forCompany($wallet->company_id);
-            $msg = $sms->render('wallet_recharged', [
+            // `afterCommit` : le webhook appelle ici depuis SA transaction.
+            DB::afterCommit(fn () => $this->prevenir($wallet, $merchant, fn ($sms) => $sms->render('wallet_recharged', [
                 'merchant' => $merchant->business_name,
                 'amount'   => $sms->amount($wallet->amount),
-            ]);
-            $response = app(SmsService::class)->forCompany($wallet->company_id)->sendSms($merchant->user->mobile, $msg);
+            ])));
 
             return true; 
         } catch (\Throwable $th) {
@@ -213,12 +217,30 @@ class WalletRepository implements WalletInterface{
         }
     }
      
+    /** Le SMS de recharge : une information, jamais une condition du credit. */
+    private function prevenir(Wallet $wallet, Merchant $merchant, \Closure $message): void
+    {
+        try {
+            app(SmsService::class)->forCompany($wallet->company_id)
+                ->sendSms($merchant->user->mobile, $message(SmsTemplate::forCompany($wallet->company_id)));
+        } catch (\Throwable $th) {
+            Log::warning('Portefeuille : SMS de recharge non envoye', ['wallet_id' => $wallet->id, 'erreur' => $th->getMessage()]);
+        }
+    }
+
+    /** Seule une demande EN ATTENTE se rejette : creditee, elle garderait son credit. */
     public function rejected($id){
         try {
-            $wallet                   = $this->getFind($id); 
-            $wallet->status           = WalletStatus::REJECTED;
-            $wallet->save(); 
-            return true; 
+            return DB::transaction(function () use ($id) {
+                $wallet = Wallet::whereKey($id)->where('status', WalletStatus::PENDING)->lockForUpdate()->first();
+                if (blank($wallet)) {
+                    return false;
+                }
+                $wallet->status = WalletStatus::REJECTED;
+                $wallet->save();
+
+                return true;
+            });
         } catch (\Throwable $th) {
            return false;
         }
@@ -270,17 +292,17 @@ class WalletRepository implements WalletInterface{
             $wallet->type           = WalletType::INCOME;
             $wallet->status         = WalletStatus::APPROVED;
             $wallet->save();
+            $merchant = Merchant::companywise()->lockForUpdate()->findOrFail($merchant->id);
             $merchant->wallet_balance  = ($merchant->wallet_balance + $request->amount);
             $merchant->save();
+            DB::commit();
 
-            $sms = SmsTemplate::forCompany($wallet->company_id);
-            $msg = $sms->render('wallet_recharged_with_reference', [
+            // Hors transaction, comme `approved()`.
+            $this->prevenir($wallet, $merchant, fn ($sms) => $sms->render('wallet_recharged_with_reference', [
                 'merchant'  => $merchant->business_name,
                 'amount'    => $sms->amount($wallet->amount),
                 'reference' => $wallet->transaction_id,
-            ]);
-            $response = app(SmsService::class)->sendSms($merchant->user->mobile, $msg);
-            DB::commit();
+            ]));
             return true;
         } catch (\Throwable $th) {
          
@@ -289,18 +311,27 @@ class WalletRepository implements WalletInterface{
         }
     }
 
-  public function delete($id){
+    /**
+     * Supprimer un mouvement, c'est l'ANNULER : une recharge se reprend, un debit
+     * se rend. Revue 2026-12-25 — le socle retranchait toujours le montant, si
+     * bien que supprimer un debit de course le prelevait une seconde fois. Sans
+     * verrou, un double-clic annulait aussi deux fois.
+     */
+    public function delete($id){
         try {
-            $wallet                     = Wallet::find($id);
-            $merchant                   = Merchant::find($wallet->merchant_id);
-            if($wallet->status == WalletStatus::APPROVED):
-                $merchant->wallet_balance   = ($merchant->wallet_balance - $wallet->amount);
-            endif;
-            $merchant->save();
-            $wallet->delete();
-            return true;
+            return DB::transaction(function () use ($id) {
+                $wallet   = Wallet::whereKey($id)->lockForUpdate()->firstOrFail();
+                $merchant = Merchant::lockForUpdate()->findOrFail($wallet->merchant_id);
+
+                if ((int) $wallet->status === WalletStatus::APPROVED) {
+                    $sens = (int) $wallet->type === WalletType::EXPENSE ? 1 : -1;
+                    $merchant->wallet_balance = $merchant->wallet_balance + $sens * $wallet->amount;
+                    $merchant->save();
+                }
+
+                return (bool) $wallet->delete();
+            });
         } catch (\Throwable $th) {
-            DB::rollBack();
             return false;
         }
 

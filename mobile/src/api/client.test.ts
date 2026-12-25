@@ -233,6 +233,25 @@ describe('erreurs', () => {
     expect(e.message).toBe('Connexion au serveur impossible.');
   });
 
+  it('applique le délai à la lecture du corps aussi (réseau figé après les en-têtes)', async () => {
+    jest.useFakeTimers();
+    fetchMock.mockImplementationOnce(async (_url: string, init: RequestInit) => ({
+      ok: true,
+      status: 200,
+      text: () =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        }),
+    }));
+
+    const verdict = expect(api.get('dashboard')).rejects.toMatchObject({
+      status: 0,
+      message: 'La requête a expiré. Vérifiez votre connexion.',
+    });
+    await jest.advanceTimersByTimeAsync(20_000);
+    await verdict;
+  });
+
   it('abandonne la requête au-delà du délai et le dit', async () => {
     jest.useFakeTimers();
     fetchMock.mockImplementationOnce(

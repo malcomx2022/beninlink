@@ -112,4 +112,17 @@ class ApiAuthThrottleTest extends TestCase
         $this->postJson('/api/v10/deliveryman/login', ['driver_id' => 'L-VISE', 'password' => 'faux-mot-de-passe'], ['apiKey' => self::CLE, 'Accept-Language' => ''])
             ->assertStatus(429);
     }
+
+    /** Un champ que la route ne lit pas ne change pas de compteur (revue 2026-12-25). */
+    public function test_an_unrelated_identifier_does_not_escape_the_account_limit(): void
+    {
+        $essai = fn (int $i) => $this->postJson('/api/v10/otp-verification',
+            ['mobile' => '2290197010998', 'otp' => (string) (10000 + $i), 'merchant_id' => 'leurre-' . $i],
+            ['apiKey' => self::CLE, 'Accept-Language' => '']);
+
+        foreach (range(1, 5) as $i) {
+            $this->assertNotSame(429, $essai($i)->getStatusCode());
+        }
+        $essai(6)->assertStatus(429);
+    }
 }

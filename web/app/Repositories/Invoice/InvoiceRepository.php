@@ -60,7 +60,10 @@ class InvoiceRepository implements InvoiceInterface
         try {  
             $releve = DB::transaction(function () use ($merchant_id) {
                   
-                $merchantFind         = Merchant::find($merchant_id);
+                // Revue 2026-12-25 — SOUS VERROU, et en premiere lecture : la tache de
+                // minuit et le bouton « Generer » lisaient sinon les memes colis
+                // sans releve, et en emettaient deux pour le meme argent.
+                $merchantFind         = Merchant::lockForUpdate()->find($merchant_id);
 
                 // La société vient du **marchand**, jamais de `settings()`.
                 //

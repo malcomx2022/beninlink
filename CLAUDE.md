@@ -56,6 +56,7 @@ Le module **FedaPay** vit **entièrement dans `web/`**. Les apps ouvrent seuleme
 l'`payment_url` renvoyée par le backend ; elles n'accèdent jamais aux clés.
 
 ## Travailler avec Claude Code
+- Revue complète (2026-12-25) : `docs/REVUE_COMPLETE_2026_12_25.md` ; mouvements d'argent hors colis et retraits rendus atomiques, verrouillés et faits une seule fois (webhook FedaPay, portefeuille, versements d'agence, remises, recettes, salaires, relevés) ; dépendances PHP corrigées dans les contraintes existantes ; `MoneyMovementIntegrityTest` et 12 cas concurrents. Restent : APK, Laravel 12, idempotence de `parcel/store`, réception humaine. D1–D17 inchangées.
 - Guides utilisateur (2026-10-14) : `docs/guides/utilisateur/` — trois .docx en français (app livreur, app marchand, back-office web par profil : administrateur, responsable d'agence, panneau marchand, super-administrateur), libellés relevés dans le code, captures réelles du back-office local de recette ; sources et procédure de régénération dans `docs/guides/utilisateur/README.md`.
 - Lot 19, français par défaut (2026-10-14) : `docs/LOT_19_BACK_OFFICE_FRANCAIS.md` ; libellés de validation (170), exports en FCFA, six semences et migration de rattrapage (valeurs d'usine seules), modèles d'import béninois, bibliothèques JS en français (`public/backend/libs/js/i18n/`), attributs et pages ; quatre filets (`BackOfficeAttributesSpeakFrenchTest`, `ValidationAttributesSpeakFrenchTest`, `FreshSessionSpeaksFrenchTest`, `SeededLabelsSpeakFrenchTest`).
 - Revue backend ↔ apps (2026-10-13) : `docs/REVUE_BACKEND_MOBILE_2026_10_13.md` ; aucun appel d'app sans route. Vingt écarts corrigés par extension, dont trois critiques (livraison rejouée par un retour, COD négatif créditant le portefeuille, colis livré modifiable) et trois fuites de périmètre (`wallet/history?search`, `dashboard/filter`, suivi public) ; `BackendMobileAlignmentTest` (18 cas) les fige. Règle **D17 confirmée le 2026-10-14** : un livreur ne conclut qu'un colis confié ou reprogrammé (`COURIER_OUTCOME_FROM`, serveur et apps). Suite (2026-10-14) : les trois P1 de la revue finale (#254) traités — charge utile livreur limitée (`deliveryManParcelEvents()`), statut relu sous verrou dans la transaction (`lockOutcomeParcel()` dans le code intégré), disponible d'un retrait réservé par `MerchantWithdrawalService` (`InsufficientMerchantBalance` conservée) ; `BackendMobileAlignmentTest` 21 cas, § 9 du rapport. Constats historiques au § 6 : pagination et export traités par #256, suivi au § 10 ; D1–D16 et S149 inchangés.
@@ -127,6 +128,8 @@ Première tentative EAS38599497717 échouée ; PR #259 fusionnée c6b6611 après
 CI38603217900 verte. Nouvelle tentative EAS38604867641 : **EAS_QUOTA** deux apps,
 Jest / Doctor21/21 réussis. Quota Expo à rétablir avant builds et Maestro ;
 preuve `docs/recette/cloture-technique/eas-quota.json`.
+Depuis (2026-12-03, run 47182206482, après #261/#262) : plus de refus de quota,
+mais job coupé à 50 minutes, builds en attente ; aucun APK consigné.
 Huit cas terrain, neuf contrôles humains et cinq PME restent à réceptionner.
 
 Preuve CI de PR conservée (#258) : `docs/recette/cloture-technique/ci.json`,

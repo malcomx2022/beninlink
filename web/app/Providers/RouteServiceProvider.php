@@ -91,13 +91,17 @@ class RouteServiceProvider extends ServiceProvider
         // frappe, la première ne laisse pas tourner un dictionnaire. La réponse garde
         // l'enveloppe de l'API et parle français, dans la locale négociée (S90).
         RateLimiter::for('connexion', function (Request $request) {
-            // `merchant_id` (signin), `driver_id` (deliveryman/login), `email` (réinitialisation), `mobile` (OTP).
-            $identifiant = strtolower(trim((string) ($request->input('merchant_id')
-                ?? $request->input('driver_id')
-                ?? $request->input('email')
-                ?? $request->input('mobile')
-                ?? $request->input('unique_id')
-                ?? '')));
+            // Le champ compté est celui que la ROUTE lit. Pris au premier champ présent, un
+            // `merchant_id` au hasard ajouté à une vérification de code changeait de compteur
+            // à chaque essai, et la borne par compte ne bornait plus rien (revue 2026-12-25).
+            $champ = match (true) {
+                $request->is('*/signin')            => 'merchant_id',
+                $request->is('*/deliveryman/login') => 'driver_id',
+                $request->is('*/password/*')        => 'email',
+                default                             => 'mobile',
+            };
+            $valeur = $request->input($champ);
+            $identifiant = strtolower(trim(is_scalar($valeur) ? (string) $valeur : ''));
             // ⚠️ `ThrottleRequests` est dans `$middlewarePriority` : il tourne AVANT `ApiLocale`
             // (S90). La langue se négocie donc ici, par la même règle.
             $refus = function (Request $r, array $headers) {

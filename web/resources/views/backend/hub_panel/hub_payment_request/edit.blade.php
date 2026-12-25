@@ -52,7 +52,7 @@
                         <div class="row">
                             <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 ">
                                 <button type="submit" class="btn btn-space btn-primary">{{ __('levels.save_change') }}</button>
-                                <a href="{{ route('merchant.manage.payment.index') }}" class="btn btn-space btn-secondary">{{ __('levels.cancel') }}</a>
+                                <a href="{{ route('hub-panel.payment-request.index') }}" class="btn btn-space btn-secondary">{{ __('levels.cancel') }}</a>
                             </div>
                         </div>
 

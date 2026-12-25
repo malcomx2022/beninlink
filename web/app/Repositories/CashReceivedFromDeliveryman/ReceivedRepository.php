@@ -29,6 +29,21 @@ class ReceivedRepository implements ReceivedInterface {
         return CashReceivedFromDeliveryman::companywise()->find($id);
     }
     /**
+     * Revue 2026-12-25 — la remise de MON agence, sous verrou.
+     *
+     * La liste ne montre que les remises de l'agence connectee, mais corriger ou
+     * supprimer acceptait celle d'une agence voisine de la meme societe, et la
+     * defaisait sur le solde de l'agence CONNECTEE : deux caisses fausses d'un
+     * coup. Le verrou empeche aussi un double-clic de la defaire deux fois.
+     */
+    private function remiseVerrouillee($id): ?CashReceivedFromDeliveryman
+    {
+        return CashReceivedFromDeliveryman::companywise()
+            ->where('hub_id', Auth::user()->hub_id)
+            ->lockForUpdate()->find($id);
+    }
+
+    /**
      * Remise d'especes du livreur a son agence — le pendant de la livraison.
      *
      * Livrer laisse le livreur DEBITEUR de l'argent encaisse chez le client ;
@@ -55,7 +70,11 @@ class ReceivedRepository implements ReceivedInterface {
 
         try {
             return DB::transaction(function () use ($request, $deliveryman, $account) {
-                $hub          = Hub::find(Auth::user()->hub_id);
+                // Soldes relus SOUS VERROU : lus avant, deux remises simultanees
+                // s'ecrasaient l'une l'autre.
+                $deliveryman  = DeliveryMan::lockForUpdate()->findOrFail($deliveryman->id);
+                $account      = Account::lockForUpdate()->findOrFail($account->id);
+                $hub          = Hub::lockForUpdate()->findOrFail(Auth::user()->hub_id);
                  //add hub statements
                  $cash_received                   = new CashReceivedFromDeliveryman();
                  $cash_received->company_id       = settings()->id;
@@ -141,10 +160,6 @@ class ReceivedRepository implements ReceivedInterface {
             return false;
         }
 
-        $cash_received = CashReceivedFromDeliveryman::companywise()->find($request->id);
-        if(blank($cash_received)){
-            return false;
-        }
 
         // Le livreur et le compte VISES par la correction, chez nous eux aussi.
         if(blank(DeliveryMan::companywise()->find($request->delivery_man_id))
@@ -153,12 +168,17 @@ class ReceivedRepository implements ReceivedInterface {
         }
 
         try {
-            return DB::transaction(function () use ($request, $cash_received) {
+            return DB::transaction(function () use ($request) {
+
+        $cash_received = $this->remiseVerrouillee($request->id);
+        if(blank($cash_received)){
+            return false;
+        }
 
         //start first reverse
-        $deliveryman  = DeliveryMan::find($cash_received->delivery_man_id);
-        $account      = Account::find($cash_received->account_id);
-        $hub          = Hub::find(Auth::user()->hub_id);
+        $deliveryman  = DeliveryMan::lockForUpdate()->find($cash_received->delivery_man_id);
+        $account      = Account::lockForUpdate()->find($cash_received->account_id);
+        $hub          = Hub::lockForUpdate()->find($cash_received->hub_id);
         //add hub statements
         $hub_statements                   = new HubStatement();
         $hub_statements->company_id       = settings()->id;
@@ -205,9 +225,9 @@ class ReceivedRepository implements ReceivedInterface {
         $deliveryman->save();
         // end all reverse
         //again store
-        $deliveryman  = DeliveryMan::find($request->delivery_man_id);
-        $account      = Account::find($request->account_id);
-        $hub          = Hub::find(Auth::user()->hub_id);
+        $deliveryman  = DeliveryMan::lockForUpdate()->find($request->delivery_man_id);
+        $account      = Account::lockForUpdate()->find($request->account_id);
+        $hub          = Hub::lockForUpdate()->find($cash_received->hub_id);
 
          //cash received from delivery man table
         //add hub statements
@@ -287,12 +307,12 @@ class ReceivedRepository implements ReceivedInterface {
             try {
                 return DB::transaction(function () use ($id) {
 
-                $cash_received = CashReceivedFromDeliveryman::companywise()->find($id);
+                $cash_received = $this->remiseVerrouillee($id);
                 if(!blank($cash_received)):
 
-                    $deliveryman   = DeliveryMan::find($cash_received->delivery_man_id);
-                    $account       = Account::find($cash_received->account_id);
-                    $hub           = Hub::find(Auth::user()->hub_id);
+                    $deliveryman   = DeliveryMan::lockForUpdate()->find($cash_received->delivery_man_id);
+                    $account       = Account::lockForUpdate()->find($cash_received->account_id);
+                    $hub           = Hub::lockForUpdate()->find($cash_received->hub_id);
                     //add hub statements
                     $hub_statements                   = new HubStatement();
                     $hub_statements->company_id       = settings()->id;

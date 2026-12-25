@@ -1,10 +1,13 @@
 <?php
 
 use App\Models\User;
+use App\Repositories\HubManage\HubPayment\HubPaymentInterface;
+use App\Repositories\Invoice\InvoiceInterface;
 use App\Repositories\MerchantManage\Payment\PaymentInterface;
 use App\Repositories\MerchantPanel\PaymentRequest\PaymentRequestInterface;
 use App\Repositories\Parcel\ParcelInterface;
 use App\Repositories\Merchant\MerchantInterface;
+use App\Repositories\Wallet\WalletInterface;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -45,6 +48,10 @@ try {
         'request' => app(PaymentRequestInterface::class)->store(new Request(['amount' => 60000, 'merchant_account' => $action['account'], 'description' => 'Test concurrent fictif'])),
         'update-request' => app(PaymentRequestInterface::class)->update(new Request(['id' => $action['id'], 'amount' => 60000, 'merchant_account' => $action['account'], 'description' => 'Test concurrent fictif'])),
         'otp' => app(MerchantInterface::class)->otpVerification(new Request(['mobile' => '2290197010999', 'otp' => '54321'])),
+        'recharge' => app(WalletInterface::class)->approved($action['id']),
+        'wallet-delete' => app(WalletInterface::class)->delete($action['id']),
+        'hub-payout' => app(HubPaymentInterface::class)->processed(new Request(['id' => $action['id'], 'from_account' => $action['account'], 'transaction_id' => 'FAKE-RACE'])),
+        'invoice' => app(InvoiceInterface::class)->store($action['id']),
         default => throw new LogicException('Opération inconnue.'),
     };
 } catch (ValidationException $exception) {

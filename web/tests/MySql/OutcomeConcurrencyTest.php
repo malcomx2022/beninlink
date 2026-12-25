@@ -5,16 +5,24 @@ namespace Tests\MySql;
 use App\Enums\ApprovalStatus;
 use App\Enums\ParcelStatus;
 use App\Enums\Status;
+use App\Enums\Wallet\WalletPaymentMethod;
+use App\Enums\Wallet\WalletStatus;
+use App\Enums\Wallet\WalletType;
 use App\Models\Backend\BankTransaction;
 use App\Models\Backend\CourierStatement;
 use App\Models\Backend\DeliveryMan;
 use App\Models\Backend\DeliverymanStatement;
+use App\Models\Backend\Hub;
+use App\Models\Backend\HubPayment;
+use App\Models\Backend\InvoiceParcel;
 use App\Models\Backend\Merchant;
 use App\Models\Backend\MerchantStatement;
+use App\Models\Backend\Merchantpanel\Invoice;
 use App\Models\Backend\Parcel;
 use App\Models\Backend\ParcelEvent;
 use App\Models\Backend\Payment;
 use App\Models\Backend\VatStatement;
+use App\Models\Backend\Wallet;
 use App\Models\MerchantPayment;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
@@ -212,6 +220,73 @@ class OutcomeConcurrencyTest extends TestCase
         $this->assertEqualsCanonicalizing([40000.0, 60000.0], array_map(fn ($payment) => (float) $payment->fresh()->amount, $payments));
         $this->assertSame(100000.0, (float) Payment::where('merchant_id', $merchant->id)->where('status', ApprovalStatus::PENDING)->sum('amount'));
         $this->assertSame(100000.0, (float) $merchant->fresh()->current_balance);
+    }
+
+    /** Revue 2026-12-25 : le solde prépayé était relu sans verrou, une recharge effaçait l'autre. */
+    public function test_two_recharges_of_one_merchant_add_up(): void
+    {
+        [$merchant, $user] = $this->walletMerchant();
+        $rows = [$this->walletRow($merchant, WalletStatus::PENDING), $this->walletRow($merchant, WalletStatus::PENDING)];
+
+        $results = $this->race('merchants', $merchant->id, array_map(
+            fn ($row) => $this->action('recharge', $user, $row->id), $rows));
+
+        $this->assertSame(2, count(array_filter($results, fn ($result) => $result['accepted'])));
+        $this->assertSame(12000.0, (float) $merchant->fresh()->wallet_balance);
+    }
+
+    public function test_two_deletions_of_one_recharge_take_it_back_once(): void
+    {
+        [$merchant, $user] = $this->walletMerchant();
+        $worker = $this->action('wallet-delete', $user, $this->walletRow($merchant, WalletStatus::APPROVED)->id);
+
+        $this->assertOneAccepted($this->race('wallets', $worker['id'], [$worker, $worker]));
+        $this->assertSame(9000.0, (float) $merchant->fresh()->wallet_balance);
+    }
+
+    public function test_two_payouts_of_one_hub_payment_pay_once(): void
+    {
+        $merchant = Merchant::firstOrFail();
+        $account = $this->compteDuTransporteur($merchant->company_id, 500000);
+        $payment = HubPayment::forceCreate([
+            'company_id' => $merchant->company_id, 'hub_id' => Hub::firstOrFail()->id,
+            'amount' => 30000, 'status' => ApprovalStatus::PENDING,
+        ]);
+        $worker = $this->action('hub-payout', $merchant->user_id, $payment->id, ['account' => $account->id]);
+
+        $this->assertOneAccepted($this->race('hub_payments', $payment->id, [$worker, $worker]));
+        $this->assertSame(470000.0, (float) $account->fresh()->balance);
+        $this->assertSame(1, BankTransaction::where('account_id', $account->id)->count());
+    }
+
+    /** La tâche de minuit et le bouton « Générer » au même instant. */
+    public function test_two_generations_issue_one_statement_for_the_same_parcels(): void
+    {
+        [$merchant, , $parcel] = $this->deliveryFixture();
+        $parcel->forceFill(['status' => ParcelStatus::DELIVERED])->save();
+        $worker = $this->action('invoice', $merchant->user_id, $merchant->id);
+
+        $this->race('merchants', $merchant->id, [$worker, $worker]);
+
+        $this->assertSame(1, Invoice::where('merchant_id', $merchant->id)->count());
+        $this->assertSame(1, InvoiceParcel::where('parcel_id', $parcel->id)->count());
+    }
+
+    private function walletMerchant(): array
+    {
+        $merchant = Merchant::firstOrFail();
+        $merchant->forceFill(['wallet_balance' => 10000])->save();
+
+        return [$merchant, $merchant->user_id];
+    }
+
+    private function walletRow(Merchant $merchant, int $status): Wallet
+    {
+        return Wallet::forceCreate([
+            'company_id' => $merchant->company_id, 'user_id' => $merchant->user_id, 'merchant_id' => $merchant->id,
+            'source' => Wallet::SOURCE_RECHARGE, 'amount' => 1000, 'type' => WalletType::INCOME,
+            'payment_method' => WalletPaymentMethod::OFFLINE, 'status' => $status,
+        ]);
     }
 
     private function deliveryFixture(): array

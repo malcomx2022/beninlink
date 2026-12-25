@@ -49,7 +49,7 @@ Route::prefix('v10')->group(function() {
     Route::middleware(['CheckApiKey'])->group(function () {
 
         // all apis goes here
-        Route::post('/register',                                        [AuthController::class, 'register']);
+        Route::post('/register',                                        [AuthController::class, 'register'])->middleware('throttle:public-api'); // revue 2026-12-25 : un SMS par inscription, borne du web (S131)
         // S96 — limités contre la force brute (`throttle:connexion`, RouteServiceProvider) : 5/min par identifiant+IP, 30/min par IP.
         Route::post('/signin',                                          [AuthController::class, 'signin'])->middleware('throttle:connexion');
         Route::post('/deliveryman/login',                               [AuthController::class, 'deliveryManLogin'])->middleware('throttle:connexion');

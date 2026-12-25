@@ -18,6 +18,7 @@ use App\Models\Backend\Merchant;
 use App\Models\Backend\MerchantStatement;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class IncomeRepository implements IncomeInterface {
     use \App\Traits\GuardsAccountingCounterparties;
@@ -61,11 +62,12 @@ class IncomeRepository implements IncomeInterface {
                 return false;
             }
 
+            DB::beginTransaction();
             // check account balance
             if($request->account_head_id     == 1):
 
                 //merchant statements
-                $merchant                           = Merchant::find($request->merchant_id);
+                $merchant                           = Merchant::lockForUpdate()->find($request->merchant_id);
                 $merchant_statment                  = new MerchantStatement();
                 $merchant_statment->company_id      = settings()->id;
                 $merchant_statment->merchant_id     = $request->merchant_id;
@@ -85,7 +87,7 @@ class IncomeRepository implements IncomeInterface {
             elseif($request->account_head_id == 2):
 
                 //deliveryman  statements
-                $deliveryman                           = DeliveryMan::find($request->delivery_man_id);
+                $deliveryman                           = DeliveryMan::lockForUpdate()->find($request->delivery_man_id);
                 $deliveryman_statment                  = new DeliverymanStatement();
                 $deliveryman_statment->company_id      = settings()->id;
                 $deliveryman_statment->delivery_man_id = $request->delivery_man_id;
@@ -103,7 +105,7 @@ class IncomeRepository implements IncomeInterface {
                 $deliveryman->save();
             elseif($request->account_head_id == 7):
                 //hub statements
-                $hub                           = Hub::find($request->hub_id);
+                $hub                           = Hub::lockForUpdate()->find($request->hub_id);
                 $hub_statment                  = new HubStatement();
                 $hub_statment->company_id      = settings()->id;
                 $hub_statment->hub_id          = $request->hub_id;
@@ -122,7 +124,7 @@ class IncomeRepository implements IncomeInterface {
 
             endif;
             //end balance check
-            $account                   = Account::find($request->account_id);
+            $account                   = Account::lockForUpdate()->find($request->account_id);
             $income                    = new Income();
             $income->company_id        = settings()->id;
             $income->account_head_id   = $request->account_head_id;
@@ -163,7 +165,7 @@ class IncomeRepository implements IncomeInterface {
 
             // From hub account balance increment
             if($request->account_head_id == 7){
-                $account          = Account::find($request->hub_user_accounts);
+                $account          = Account::lockForUpdate()->find($request->hub_user_accounts);
                 $account->balance = $account->balance - $request->amount;
                 $account->save();
             }
@@ -200,9 +202,11 @@ class IncomeRepository implements IncomeInterface {
                 $courierStatement->save();
             }
 
+            DB::commit();
             return true;
         }
-        catch (\Exception $e) {
+        catch (\Throwable $e) {
+            DB::rollBack();
             return false;
         }
     }
@@ -245,18 +249,20 @@ class IncomeRepository implements IncomeInterface {
                 return false;
             }
 
+            DB::beginTransaction();
             //update previus
             // S30 — lecture NUE avant des mouvements d'argent : cette methode touche
             // le compte bancaire ET le releve du marchand rattaches a la recette lue.
-            $inc                                      = Income::companywise()->find($id);
+            $inc                                      = Income::companywise()->lockForUpdate()->find($id);
 
             if (blank($inc)) {
+                DB::rollBack();
                 return false;
             }
 
             if($inc->account_head_id     == 1):
                 //merchant statements
-                $prevmerchant                         = Merchant::find($inc->merchant_id);
+                $prevmerchant                         = Merchant::lockForUpdate()->find($inc->merchant_id);
                 $merchantstatment                     = new MerchantStatement();
                 $merchantstatment->company_id         = settings()->id;
                 $merchantstatment->merchant_id        = $inc->merchant_id;
@@ -275,7 +281,7 @@ class IncomeRepository implements IncomeInterface {
 
             elseif($inc->account_head_id == 2):
 
-                $pdeliveryman                         = DeliveryMan::find($inc->delivery_man_id);
+                $pdeliveryman                         = DeliveryMan::lockForUpdate()->find($inc->delivery_man_id);
                 $deliverymanstatment                  = new DeliverymanStatement();
                 $deliverymanstatment->company_id      = settings()->id;
                 $deliverymanstatment->delivery_man_id = $inc->delivery_man_id;
@@ -294,7 +300,7 @@ class IncomeRepository implements IncomeInterface {
 
             elseif($inc->account_head_id == 7):
                 // Hub statement
-                $hub                           = Hub::find($inc->hub_id);
+                $hub                           = Hub::lockForUpdate()->find($inc->hub_id);
                 $hub_statment                  = new HubStatement();
                 $hub_statment->company_id      = settings()->id;
                 $hub_statment->hub_id          = $inc->hub_id;
@@ -315,7 +321,7 @@ class IncomeRepository implements IncomeInterface {
             //update account balance
             if($request->account_head_id     == 1):
                 //merchant statements
-                $merchant                           = Merchant::find($request->merchant_id);
+                $merchant                           = Merchant::lockForUpdate()->find($request->merchant_id);
                 $merchant_statment                  = new MerchantStatement();
                 $merchant_statment->company_id      = settings()->id;
                 $merchant_statment->merchant_id     = $request->merchant_id;
@@ -334,7 +340,7 @@ class IncomeRepository implements IncomeInterface {
 
             elseif($request->account_head_id == 2):
 
-                $deliveryman             = DeliveryMan::find($request->delivery_man_id);
+                $deliveryman             = DeliveryMan::lockForUpdate()->find($request->delivery_man_id);
                 //deliveryman  statements
                 $deliveryman_statment                  = new DeliverymanStatement();
                 $deliveryman_statment->company_id      = settings()->id;
@@ -355,7 +361,7 @@ class IncomeRepository implements IncomeInterface {
 
             elseif($request->account_head_id == 7):
 
-                $hub                           = Hub::find($request->hub_id);
+                $hub                           = Hub::lockForUpdate()->find($request->hub_id);
                 //hub  statements
                 $hub_statment                  = new HubStatement();
                 $hub_statment->company_id      = settings()->id;
@@ -376,11 +382,11 @@ class IncomeRepository implements IncomeInterface {
 
             endif;
             // check accont balance
-            $account                   =  Account::find($inc->account_id);
-            $income                    =  Income::find($id);
+            $account                   =  Account::lockForUpdate()->find($inc->account_id);
+            $income                    =  Income::lockForUpdate()->find($id);
             if($request->account_head_id == 7):
                 //hub user account
-                $hub_user_account          =  Account::find($income->hub_user_account_id);
+                $hub_user_account          =  Account::lockForUpdate()->find($income->hub_user_account_id);
                 $hub_user_account->balance = $hub_user_account->balance + $income->amount;
                 $hub_user_account->save();
                 $account->balance          = $account->balance - $income->amount;
@@ -432,12 +438,12 @@ class IncomeRepository implements IncomeInterface {
                 // add  balance in account
                 if($request->account_head_id == 7):
                     //hub user
-                    $hub_user_account          =  Account::find($income->hub_user_account_id);
+                    $hub_user_account          =  Account::lockForUpdate()->find($income->hub_user_account_id);
                     $hub_user_account->balance =  $hub_user_account->balance - $request->amount;
                     $hub_user_account->save();
                 endif;
 
-                $account                      = Account::find($request->account_id);
+                $account                      = Account::lockForUpdate()->find($request->account_id);
                 $account->balance          = $account->balance + $request->amount;
                 $account->save();
             endif;
@@ -472,10 +478,12 @@ class IncomeRepository implements IncomeInterface {
                 $courierStatement->save();
             }
 
+            DB::commit();
             return true;
         }
-        catch (\Exception $e) {
+        catch (\Throwable $e) {
 
+            DB::rollBack();
             return false;
         }
     }
@@ -483,11 +491,12 @@ class IncomeRepository implements IncomeInterface {
     // Delete single row in User Model with Delete single row in Upload model and delete image in public/upload/user folder..
     public function delete($id){
         try {
-            $income = Income::with('upload')->find($id);
+            DB::beginTransaction();
+            $income = Income::with('upload')->lockForUpdate()->find($id);
             if($income->company_id == settings()->id):
                 if($income->account_head_id     == 1):
                     //merchant statements
-                        $merchant                           = Merchant::find($income->merchant_id);
+                        $merchant                           = Merchant::lockForUpdate()->find($income->merchant_id);
                         $merchant_statment                  = new MerchantStatement();
                         $merchant_statment->company_id      = settings()->id;
                         $merchant_statment->merchant_id     = $income->merchant_id;
@@ -507,7 +516,7 @@ class IncomeRepository implements IncomeInterface {
                 elseif($income->account_head_id == 2):
 
                     //deliveryman  statements
-                        $deliveryman                           = DeliveryMan::find($income->delivery_man_id);
+                        $deliveryman                           = DeliveryMan::lockForUpdate()->find($income->delivery_man_id);
                         $deliveryman_statment                  = new DeliverymanStatement();
                         $deliveryman_statment->company_id      = settings()->id;
                         $deliveryman_statment->delivery_man_id = $income->delivery_man_id;
@@ -528,7 +537,7 @@ class IncomeRepository implements IncomeInterface {
                 elseif($income->account_head_id == 7):
 
                         //Hub  statements
-                        $hub                           = Hub::find($income->hub_id);
+                        $hub                           = Hub::lockForUpdate()->find($income->hub_id);
                         $hub_statment                  = new HubStatement();
                         $hub_statment->company_id      = settings()->id;
                         $hub_statment->hub_id          = $income->hub_id;
@@ -549,14 +558,14 @@ class IncomeRepository implements IncomeInterface {
                 endif;
                 //end balance check
 
-                $account = Account::find($income->account_id);
+                $account = Account::lockForUpdate()->find($income->account_id);
                 //account  balance minus from account
                 $account->balance          = ($account->balance - $income->amount);
                 $account->save();
 
                 if($income->hub_user_account_id):
                     // From hub account balance minus
-                    $account          = Account::find($income->hub_user_account_id);
+                    $account          = Account::lockForUpdate()->find($income->hub_user_account_id);
                     $account->balance = ($account->balance + $income->amount);
                     $account->save();
                 endif;
@@ -582,12 +591,15 @@ class IncomeRepository implements IncomeInterface {
                         unlink($income->upload->original);
                 }
                 $income->delete();
+                DB::commit();
                 return true;
             endif;
+            DB::rollBack();
             return false;
         }
-        catch (\Exception $e) {
+        catch (\Throwable $e) {
 
+            DB::rollBack();
             return false;
         }
     }

@@ -51,8 +51,9 @@ class ExpenseRepository implements ExpenseInterface{
 
             DB::beginTransaction();
             // check accont balance
-            $account = Account::find($request->account_id);
+            $account = Account::lockForUpdate()->find($request->account_id);
             if($account->balance < $request->amount){
+                DB::rollBack();
                 return 2;
             }
             // data insert expense table
@@ -112,7 +113,7 @@ class ExpenseRepository implements ExpenseInterface{
             $courierStatement->note                 = $note;
             $courierStatement->save();
             if($request->account_head == 4){
-                $merchant                          = Merchant::find($request->merchant_id);
+                $merchant                          = Merchant::lockForUpdate()->find($request->merchant_id);
                 $merchant->current_balance         = $merchant->current_balance - $request->amount;
                 $merchant->save();
                 //Merchant statment
@@ -127,7 +128,7 @@ class ExpenseRepository implements ExpenseInterface{
                 $m_statement->save();
             }
             else if($request->account_head == 5){
-                $d_man                             = DeliveryMan::find($request->delivery_man_id);
+                $d_man                             = DeliveryMan::lockForUpdate()->find($request->delivery_man_id);
                 $d_man->current_balance            = $d_man->current_balance - $request->amount;
                 $d_man->save();
                 // Delivery man statement
@@ -162,7 +163,7 @@ class ExpenseRepository implements ExpenseInterface{
             DB::beginTransaction();
             // S30 — la LECTURE etait `companywise()` (juste au-dessus), l'ECRITURE non :
             // cette methode REND LE SOLDE au compte bancaire rattache a la depense lue.
-            $expense                    = Expense::companywise()->find($id);
+            $expense                    = Expense::companywise()->lockForUpdate()->find($id);
 
             if (blank($expense)) {
                 DB::rollBack();
@@ -170,23 +171,24 @@ class ExpenseRepository implements ExpenseInterface{
             }
 
             // return balance
-            $account                    = Account::find($expense->account_id);
+            $account                    = Account::lockForUpdate()->find($expense->account_id);
             $account->balance           = $account->balance + $expense->amount;
             $account->save();
             if($expense->account_head_id == 4){
-                $merchant                   = Merchant::find($expense->merchant_id);
+                $merchant                   = Merchant::lockForUpdate()->find($expense->merchant_id);
                 $merchant->current_balance  = $merchant->current_balance + $expense->amount;
                 $merchant->save();
             }
             else if($expense->account_head_id == 5){
-                $d_man                      = DeliveryMan::find($expense->delivery_man_id);
+                $d_man                      = DeliveryMan::lockForUpdate()->find($expense->delivery_man_id);
                 $d_man->current_balance     = $d_man->current_balance + $expense->amount;
                 $d_man->save();
             }
             // end return balance
             // check accont balance
-            $account = Account::find($request->account_id);
+            $account = Account::lockForUpdate()->find($request->account_id);
             if($account->balance < $request->amount){
+                DB::rollBack();
                 return 2;
             }
 
@@ -245,7 +247,7 @@ class ExpenseRepository implements ExpenseInterface{
             $courierStatement->note                 = $note;
             $courierStatement->save();
             if($request->account_head == 4){
-                $merchant                          = Merchant::find($request->merchant_id);
+                $merchant                          = Merchant::lockForUpdate()->find($request->merchant_id);
                 $merchant->current_balance         = $merchant->current_balance - $request->amount;
                 $merchant->save();
                 //Merchant statment
@@ -267,7 +269,7 @@ class ExpenseRepository implements ExpenseInterface{
                 $m_statement->save();
             }
             else if($request->account_head == 5){
-                $d_man                             = DeliveryMan::find($request->delivery_man_id);
+                $d_man                             = DeliveryMan::lockForUpdate()->find($request->delivery_man_id);
                 $d_man->current_balance            = $d_man->current_balance - $request->amount;
                 $d_man->save();
                 // Delivery man statement
@@ -311,7 +313,7 @@ class ExpenseRepository implements ExpenseInterface{
     public function delete($id){
         try {
             DB::beginTransaction();
-            $expense = Expense::with('upload')->find($id);
+            $expense = Expense::with('upload')->lockForUpdate()->find($id);
 
             if($expense->company_id == settings()->id): 
                 if($expense->receipt != null){
@@ -321,7 +323,7 @@ class ExpenseRepository implements ExpenseInterface{
                 }
                 $expense->delete();
                 // balance return in from account
-                $account                    = Account::find($expense->account_id);
+                $account                    = Account::lockForUpdate()->find($expense->account_id);
                 $account->balance           = $account->balance + $expense->amount;
                 $account->save();
                 $account_head = AccountHead::find($expense->account_head_id);
@@ -348,7 +350,7 @@ class ExpenseRepository implements ExpenseInterface{
                 $courierStatement->save();
                 if($expense->account_head_id == 4){
                     // balance minus in merchant account
-                    $merchant                   = Merchant::find($expense->merchant_id);
+                    $merchant                   = Merchant::lockForUpdate()->find($expense->merchant_id);
                     $merchant->current_balance  = $merchant->current_balance + $expense->amount;
                     $merchant->save();
                     //Merchant statment
@@ -364,7 +366,7 @@ class ExpenseRepository implements ExpenseInterface{
                 }
                 else if($expense->account_head_id == 5){
                     // balance minus in delivery man account
-                    $d_man                      = DeliveryMan::find($expense->delivery_man_id);
+                    $d_man                      = DeliveryMan::lockForUpdate()->find($expense->delivery_man_id);
                     $d_man->current_balance     = $d_man->current_balance + $expense->amount;
                     $d_man->save();
                     // Delivery man statement
@@ -381,6 +383,7 @@ class ExpenseRepository implements ExpenseInterface{
                 DB::commit();
                 return true;
             endif;
+            DB::rollBack();
             return false;
         }
         catch (\Exception $e) {

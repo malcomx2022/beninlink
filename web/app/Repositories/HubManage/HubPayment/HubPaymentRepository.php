@@ -20,6 +20,20 @@ class HubPaymentRepository implements HubPaymentInterface{
     use \App\Traits\GuardsForeignIdentifiers;
 
 
+    /**
+     * Revue 2026-12-25 — le versement, relu SOUS VERROU, dans l'etat attendu.
+     *
+     * L'ecran n'offre « Decaisser », « Rejeter », « Modifier » et « Supprimer »
+     * que sur un versement en attente, mais le depot ne le verifiait pas : un
+     * double-clic, ou une page restee ouverte, decaissait deux fois. Meme garde
+     * que les retraits marchands (`PaymentRepository`). A appeler DANS une
+     * transaction ; `null` = refus, sans rien ecrire.
+     */
+    private function versementVerrouille($id, int $statut): ?HubPayment
+    {
+        return HubPayment::companywise()->whereKey($id)->where('status', $statut)->lockForUpdate()->first();
+    }
+
     public function all(){
         return HubPayment::companywise()->orderBy('id','desc')->paginate(10);
     }
@@ -78,7 +92,7 @@ class HubPaymentRepository implements HubPaymentInterface{
                 $bank_transaction->save();
                 if($bank_transaction):
                     //minus amount from courier account
-                    $courier_account                = Account::find($payment->from_account);
+                    $courier_account                = Account::companywise()->lockForUpdate()->findOrFail($payment->from_account);
                     $courier_account->balance       = $courier_account->balance - $payment->amount;
                     $courier_account->save();
                 endif;
@@ -97,11 +111,19 @@ class HubPaymentRepository implements HubPaymentInterface{
     }
 
     public function update($id,$request){
+        // Memes references que `store()` (S51), que la modification ne controlait pas.
+        if ($this->identifiantsHorsPerimetre($request, [
+            'hub_id'       => Hub::class,
+            'from_account' => Account::class,
+        ])) {
+            return false;
+        }
+
         try {
             DB::beginTransaction();
             // S29 — VOL DE LIGNE : recherche nue, puis `company_id` ecrase par la
             // societe connectee — la ligne d'une autre societe etait TRANSFEREE.
-            $payment                      = HubPayment::companywise()->where('id',$id)->first();
+            $payment                      = $this->versementVerrouille($id, ApprovalStatus::PENDING);
 
             if (blank($payment)) {
                 DB::rollBack();
@@ -137,7 +159,7 @@ class HubPaymentRepository implements HubPaymentInterface{
                 $bank_transaction->save();
                 if($bank_transaction):
                     //minus amount from courier account
-                    $courier_account                = Account::find($payment->from_account);
+                    $courier_account                = Account::companywise()->lockForUpdate()->findOrFail($payment->from_account);
                     $courier_account->balance       = $courier_account->balance - $payment->amount;
                     $courier_account->save();
                 endif;
@@ -154,11 +176,11 @@ class HubPaymentRepository implements HubPaymentInterface{
 
     public function delete($id){
 
-        $hubpayment = HubPayment::find($id);
-        if($hubpayment->company_id == settings()->id):
-            return HubPayment::destroy($id);
-       endif;
-       return false;
+        return DB::transaction(function () use ($id) {
+            $payment = $this->versementVerrouille($id, ApprovalStatus::PENDING);
+
+            return blank($payment) ? false : (bool) $payment->delete();
+        });
     }
 
     // Request image Store in Upload Model and image copy file attach in public/upload/user folder.
@@ -198,14 +220,15 @@ class HubPaymentRepository implements HubPaymentInterface{
 
         try {
             DB::beginTransaction();
-            $payment                   = HubPayment::where('id',$id)->first();
-            if($payment->company_id == settings()->id):
+            $payment                   = $this->versementVerrouille($id, ApprovalStatus::PENDING);
+            if(!blank($payment)):
                 $payment->status           = ApprovalStatus::REJECT;
                 $payment->save();
     
                 DB::commit();
                 return true;
             endif;
+            DB::rollBack();
             return false;
             
         } catch (\Throwable $th) {
@@ -217,13 +240,15 @@ class HubPaymentRepository implements HubPaymentInterface{
     public function cancelReject($id){
 
         try {
-
-            $payment                   = HubPayment::where('id',$id)->first();
-            if($payment->company_id == settings()->id):
+            DB::beginTransaction();
+            $payment                   = $this->versementVerrouille($id, ApprovalStatus::REJECT);
+            if(!blank($payment)):
                 $payment->status           = ApprovalStatus::PENDING;
                 $payment->save();
+                DB::commit();
                 return true;
             endif;
+            DB::rollBack();
             return false;
 
         } catch (\Throwable $th) {
@@ -240,7 +265,7 @@ class HubPaymentRepository implements HubPaymentInterface{
             // dans l'URL : `WebIsolationCoverageTest` ne pouvait pas le voir — sa
             // surface est celle des routes a parametre. Angle mort du filet, note
             // dans CARTOGRAPHIE.md.
-            $payment                           = HubPayment::companywise()->where('id',$request->id)->first();
+            $payment                           = $this->versementVerrouille($request->id, ApprovalStatus::PENDING);
 
             if (blank($payment)) {
                 DB::rollBack();
@@ -259,7 +284,7 @@ class HubPaymentRepository implements HubPaymentInterface{
 
             if($bank_transaction):
                 //minus amount from courier account
-                $courier_account                = Account::find($request->from_account);
+                $courier_account                = Account::companywise()->lockForUpdate()->findOrFail($request->from_account);
                 $courier_account->balance       = $courier_account->balance - $payment->amount;
                 $courier_account->save();
             endif;
@@ -291,7 +316,7 @@ class HubPaymentRepository implements HubPaymentInterface{
             // S29 — lecture NUE avant un mouvement d'argent : l'annulation d'un
             // decaissement CREDITE notre compte bancaire du montant lu. Sur le
             // versement d'une autre societe, on encaissait donc son montant.
-            $payment                            = HubPayment::companywise()->where('id',$id)->first();
+            $payment                            = $this->versementVerrouille($id, ApprovalStatus::PROCESSED);
 
             if (blank($payment)) {
                 DB::rollBack();
@@ -308,7 +333,7 @@ class HubPaymentRepository implements HubPaymentInterface{
             $bank_transaction->save();
             if($bank_transaction):
                 //plus amount from courier account
-                $courier_account                = Account::find($payment->from_account);
+                $courier_account                = Account::companywise()->lockForUpdate()->findOrFail($payment->from_account);
                 $courier_account->balance       = $courier_account->balance + $payment->amount;
                 $courier_account->save();
             endif;

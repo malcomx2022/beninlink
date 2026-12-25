@@ -25,12 +25,14 @@ APP_CONFIG_CACHE=/tmp/beninlink-concurrency-no-config.php \
 vendor/bin/phpunit --configuration phpunit.mysql.xml
 ```
 
-Les ouvriers neutralisent HTTP, courrier et jobs. Les huit parcours couvrent
+Les ouvriers neutralisent HTTP, courrier et jobs. Les douze parcours couvrent
 les livraisons complètes/partielles doublées, livraison contre retour, règlement
 doublé d'un retrait, demandes concurrentes au-delà du solde disponible,
 modifications concurrentes des demandes en attente, deux colis distincts
 partageant les soldes et le code d'inscription consommé
-une seule fois malgré deux validations simultanées.
+une seule fois malgré deux validations simultanées. Revue 2026-12-25 : deux
+recharges d'un même portefeuille, une recharge supprimée deux fois, un versement
+d'agence décaissé deux fois et deux générations simultanées d'un même relevé.
 Les fixtures sont fictives ; cette preuve ne valide pas une recette terrain.
 
 La CI utilise MariaDB 11.8 avec `innodb_snapshot_isolation=OFF` pour reproduire
