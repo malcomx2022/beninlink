@@ -68,4 +68,6 @@ ici (hôte Expo hors du réseau autorisé) : la CI le fait.
 6. **Données déjà écrites** : ces correctifs n'ajustent aucun solde passé. Rechercher en production les
    versements d'agence décaissés deux fois, les débits de portefeuille supprimés et les paiements
    FedaPay approuvés dont la recharge est restée en attente.
+   `php artisan beninlink:soldes-passes` les liste en lecture seule
+   (`docs/guides/comptabilite/soldes-passes.md`) ; à exécuter sur le serveur.
 7. **Réception humaine** inchangée : huit cas terrain, neuf contrôles, cinq PME, installation livreur.

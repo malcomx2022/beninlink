@@ -134,6 +134,10 @@ avant les apps.
   rapproche `merchants.current_balance` de son relevé (`merchant_statements`).
   Ne corrige que les écarts **entièrement expliqués** par les annulations de
   livraisons partielles ; les autres, il les montre. Décision **D9**.
+- `php artisan beninlink:soldes-passes [--societe=]` — **constate** ce que les défauts d'argent
+  corrigés le 2026-12-25 ont pu laisser : portefeuilles, FedaPay, versements d'agence, comptes,
+  remises d'espèces, colis sur deux relevés. Transaction `READ ONLY`, **aucune option
+  d'écriture** (un test l'interdit). Lecture du résultat : `docs/guides/comptabilite/soldes-passes.md`.
 - `php artisan beninlink:zones-tarifaires [--societe=] [--supplement=] [--installer] [--grille=]` —
   installe le modèle par **zones** (**D4**) : les quatre zones (Cotonou, Périphérie,
   Intérieur, CEDEAO), les trois délais avec le supplément « jour même » (300 F), et les
