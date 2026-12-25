@@ -103,3 +103,10 @@ main avec `les-deux` après disponibilité du quota ; conserver projets,
 identifiants natifs et clés de signature existants. Publier alors rapports
 et checksums, rejouer Maestro puis identifier les versions installées.
 Les comptes Maestro restent vérifiés ; aucun nouveau secret demandé dans le chat.
+
+## Mise à jour du 2026-12-25
+
+Le refus de quota n'est plus observé : le run EAS 47182206482 (2026-12-03, main) a été
+coupé par la limite de 50 minutes du job, les deux builds encore en attente chez Expo.
+Aucun APK ni rapport consigné. [Revue complète](REVUE_COMPLETE_2026_12_25.md) :
+correctifs d'argent, dépendances PHP et points ouverts. Réception humaine inchangée.

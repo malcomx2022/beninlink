@@ -10,6 +10,7 @@ use App\Models\Backend\FedaPayTransaction;
 use App\Models\Backend\Merchant;
 use App\Models\Backend\Superadmin\Plan;
 use App\Models\Backend\Wallet;
+use App\Models\User;
 use App\Repositories\Superadmin\Company\CompanyInterface;
 use App\Repositories\Wallet\WalletInterface;
 use App\Services\Payments\FedaPayGateway;
@@ -264,7 +265,8 @@ class FedaPayController extends Controller
      *
      * Renvoie 200 même sur un événement ignoré : un code d'erreur ferait
      * réessayer FedaPay indéfiniment pour un événement qui ne nous concerne pas.
-     * Seule une signature invalide donne 400.
+     * Une signature invalide donne 400 ; un paiement approuvé que nous n'avons pas
+     * su appliquer donne 500, pour être renvoyé (revue 2026-12-25).
      */
     public function webhook(Request $request)
     {
@@ -317,30 +319,52 @@ class FedaPayController extends Controller
     }
 
     /**
-     * Crédite le wallet ou active l'abonnement, **une seule fois**.
+     * Crédite le wallet ou active l'abonnement, **une seule fois** — et pour de bon.
      *
      * L'idempotence repose sur un verrou de ligne : `lockForUpdate()` sérialise
      * deux webhooks simultanés, et le statut déjà `approved` fait ressortir le
-     * second sans agir. La cartographie a établi que ni
-     * `WalletRepository::approved()` (bloc C) ni `switchPlan()` (bloc E) ne
-     * sont idempotents : le garde-fou doit donc être ici.
+     * second sans agir.
+     *
+     * Revue 2026-12-25 — le statut et le crédit vivent dans la MÊME transaction.
+     * Le statut était validé d'abord : un incident pendant le crédit laissait un
+     * paiement « approuvé » sans argent au portefeuille, et le renvoi de FedaPay
+     * ressortait en « already processed ». Désormais l'échec défait tout et
+     * répond 500 : FedaPay renvoie l'événement, qui crédite alors.
+     *
+     * Ce qu'aucun renvoi ne réparerait (demande rejetée ou supprimée à la main,
+     * abonnement sans plan ni compte) est acquitté et journalisé : c'est un
+     * rapprochement à faire, pas un incident à rejouer.
      */
     private function approve(FedaPayTransaction $record, array $entity)
     {
-        $credited = DB::transaction(function () use ($record) {
-            $fresh = FedaPayTransaction::whereKey($record->id)->lockForUpdate()->first();
+        try {
+            $credited = DB::transaction(function () use ($record) {
+                $fresh = FedaPayTransaction::whereKey($record->id)->lockForUpdate()->first();
 
-            if ($fresh->isApproved()) {
-                return false; // déjà traité : rejeu
-            }
+                if ($fresh->isApproved()) {
+                    return false; // déjà traité : rejeu
+                }
 
-            $fresh->update([
-                'status' => FedaPayTransaction::STATUS_APPROVED,
-                'approved_at' => now(),
+                $fresh->update([
+                    'status' => FedaPayTransaction::STATUS_APPROVED,
+                    'approved_at' => now(),
+                ]);
+
+                $fresh->purpose === FedaPayTransaction::PURPOSE_SUBSCRIPTION
+                    ? $this->activateSubscription($fresh)
+                    : $this->creditWallet($fresh);
+
+                return true;
+            });
+        } catch (\Throwable $th) {
+            Log::error('FedaPay : paiement approuvé non appliqué, renvoi attendu', [
+                'reference' => $record->reference,
+                'purpose' => $record->purpose,
+                'erreur' => $th->getMessage(),
             ]);
 
-            return true;
-        });
+            return response()->json(['message' => 'retry later'], 500);
+        }
 
         if (!$credited) {
             return response()->json(['message' => 'already processed'], 200);
@@ -357,59 +381,78 @@ class FedaPayController extends Controller
             ]);
         }
 
-        if ($record->purpose === FedaPayTransaction::PURPOSE_SUBSCRIPTION) {
-            // Activation par le point unique du socle : même chemin que Stripe,
-            // donc mêmes permissions, même ligne `subscriptions`, même
-            // `general_settings.plan_id`. `switchPlan()` lit `plan_id` et
-            // `user_id` sur une requête ; on lui en fabrique une.
-            $activated = $record->plan_id && $record->user_id
-                && $this->companyRepo->switchPlan(new Request([
-                    'plan_id' => $record->plan_id,
-                    'user_id' => $record->user_id,
-                ]));
+        return response()->json(['message' => 'approved'], 200);
+    }
 
-            if (!$activated) {
-                Log::error('FedaPay : activation de l\'abonnement en échec', [
-                    'reference' => $record->reference,
-                    'plan_id' => $record->plan_id,
-                    'user_id' => $record->user_id,
-                ]);
-            }
+    /**
+     * Activation par le point unique du socle : même chemin que Stripe, donc
+     * mêmes permissions, même ligne `subscriptions`, même `general_settings.plan_id`.
+     * `switchPlan()` lit `plan_id` et `user_id` sur une requête ; on en fabrique une.
+     */
+    private function activateSubscription(FedaPayTransaction $record): void
+    {
+        if (!Plan::whereKey($record->plan_id)->exists() || !User::whereKey($record->user_id)->exists()) {
+            Log::error('FedaPay : abonnement payé sans plan ou sans compte, à rapprocher', [
+                'reference' => $record->reference,
+                'plan_id' => $record->plan_id,
+                'user_id' => $record->user_id,
+            ]);
 
-            return response()->json(['message' => 'approved'], 200);
+            return;
         }
 
-        // Crédit par le service existant du socle : ne pas dupliquer l'incrément
-        // du solde (`merchants.wallet_balance`) ni l'envoi du SMS.
-        if ($record->wallet_id && !$this->walletRepo->approved($record->wallet_id)) {
-            Log::error('FedaPay : crédit du wallet en échec', [
+        if (!$this->companyRepo->switchPlan(new Request([
+            'plan_id' => $record->plan_id,
+            'user_id' => $record->user_id,
+        ]))) {
+            throw new \RuntimeException('activation de l\'abonnement en échec');
+        }
+    }
+
+    /**
+     * Crédit par le service existant du socle : ne pas dupliquer l'incrément du
+     * solde (`merchants.wallet_balance`) ni l'envoi du SMS.
+     */
+    private function creditWallet(FedaPayTransaction $record): void
+    {
+        $pending = Wallet::whereKey($record->wallet_id)->where('status', WalletStatus::PENDING)
+            ->lockForUpdate()->exists();
+
+        if (!$pending) {
+            Log::error('FedaPay : payé, mais la demande n\'est plus en attente, à rapprocher', [
                 'reference' => $record->reference,
                 'wallet_id' => $record->wallet_id,
             ]);
+
+            return;
         }
 
-        return response()->json(['message' => 'approved'], 200);
+        if (!$this->walletRepo->approved($record->wallet_id)) {
+            throw new \RuntimeException('crédit du wallet en échec');
+        }
     }
 
     private function close(FedaPayTransaction $record, string $status)
     {
-        if ($record->isApproved()) {
-            // Un refus après approbation ne défait pas un crédit : cela relève
-            // d'un remboursement, décidé à la main.
-            return response()->json(['message' => 'already approved'], 200);
-        }
+        return DB::transaction(function () use ($record, $status) {
+            // Relu sous verrou : une approbation simultanée ne se fait pas défaire.
+            $fresh = FedaPayTransaction::whereKey($record->id)->lockForUpdate()->first();
 
-        $record->update(['status' => $status]);
-
-        if ($record->wallet_id) {
-            $wallet = Wallet::find($record->wallet_id);
-            if ($wallet && $wallet->status == WalletStatus::PENDING) {
-                $wallet->status = WalletStatus::REJECTED;
-                $wallet->save();
+            if ($fresh->isApproved()) {
+                // Un refus après approbation ne défait pas un crédit : cela relève
+                // d'un remboursement, décidé à la main.
+                return response()->json(['message' => 'already approved'], 200);
             }
-        }
 
-        return response()->json(['message' => $status], 200);
+            $fresh->update(['status' => $status]);
+
+            if ($fresh->wallet_id) {
+                // Rejette la demande si, et seulement si, elle est en attente.
+                $this->walletRepo->rejected($fresh->wallet_id);
+            }
+
+            return response()->json(['message' => $status], 200);
+        });
     }
 
     /**

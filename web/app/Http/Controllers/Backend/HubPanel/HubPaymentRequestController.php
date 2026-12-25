@@ -40,7 +40,12 @@ class HubPaymentRequestController extends Controller
 
     public function edit($id){
         $singlePayment      =   $this->repo->get($id);
-        return view('backend.merchant_panel.payment_request.edit',compact('singlePayment'));
+        // La demande de SON agence seulement, comme la liste.
+        abort_if(blank($singlePayment) || (int) $singlePayment->hub_id !== (int) auth()->user()->hub_id, 404);
+
+        // Revue 2026-12-25 — l'ecran du panneau MARCHAND etait rendu ici : il lit
+        // `$merchantaccounts`, absent, et le bouton « Modifier » rendait 500.
+        return view('backend.hub_panel.hub_payment_request.edit',compact('singlePayment'));
     }
 
     public function update(StoreRequest $request,$id){

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Backend\Payroll\SalaryGenerate;
 use App\Repositories\Salary\SalaryInterface;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class SalaryRepository  implements SalaryInterface
 {
@@ -149,6 +150,7 @@ class SalaryRepository  implements SalaryInterface
                 return false;
             }
 
+            DB::beginTransaction();
             $salary  = new Salary();
             $salary->company_id      = settings()->id;
             $salary->user_id      = $request->user_id;
@@ -158,7 +160,7 @@ class SalaryRepository  implements SalaryInterface
             $salary->amount       = $request->amount;
             $salary->note         = $request->note;
             $salary->save();
-            $account            = Account::find($request->account_id);
+            $account            = Account::lockForUpdate()->find($request->account_id);
             $account->balance   = ($account->balance - $request->amount);
             $account->save();
             $transaction                       = new BankTransaction();
@@ -169,8 +171,10 @@ class SalaryRepository  implements SalaryInterface
             $transaction->date                 = $request->date;
             $transaction->note                 = __('salary.user_salary_expense');
             $transaction->save();
+            DB::commit();
             return $salary;
         } catch (\Throwable $th) {
+           DB::rollBack();
            return false;
         }
     }
@@ -185,13 +189,15 @@ class SalaryRepository  implements SalaryInterface
                 return false;
             }
 
+            DB::beginTransaction();
             // S29 — lecture NUE avant des mouvements d'argent. Sur le bulletin d'une
             // AUTRE societe, cette methode CREDITAIT son compte bancaire du montant
             // lu, reecrivait sa ligne de paie (beneficiaire, compte, montant), puis
             // debitait le notre. Un desordre comptable a cheval sur deux societes.
-            $salary  = Salary::companywise()->find($id);
+            $salary  = Salary::companywise()->lockForUpdate()->find($id);
 
             if (blank($salary)) {
+                DB::rollBack();
                 return false;
             }
             //income
@@ -203,7 +209,7 @@ class SalaryRepository  implements SalaryInterface
             $transaction->date                 = $salary->date;
             $transaction->note                 = __('salary.user_salary_expense');
             $transaction->save();
-            $account            = Account::find($salary->account_id);
+            $account            = Account::lockForUpdate()->find($salary->account_id);
             $account->balance   = ($account->balance + $salary->amount);
             $account->save();
             //income
@@ -215,7 +221,7 @@ class SalaryRepository  implements SalaryInterface
             $salary->note         = $request->note;
             $salary->save();
 
-            $account            = Account::find($request->account_id);
+            $account            = Account::lockForUpdate()->find($request->account_id);
             $account->balance   = ($account->balance - $request->amount);
             $account->save();
 
@@ -227,21 +233,25 @@ class SalaryRepository  implements SalaryInterface
             $transaction->date                 = $request->date;
             $transaction->note                 = __('salary.user_salary_expense');
             $transaction->save();
+            DB::commit();
             return true;
         } catch (\Throwable $th) {
+            DB::rollBack();
             return false;
         }
     }
     public function delete($id){
         try {
+            DB::beginTransaction();
             // S29 — meme lecture nue : la suppression CREDITAIT le compte bancaire
             // de l'autre societe avant d'effacer sa ligne de paie.
-            $salary             =  Salary::companywise()->find($id);
+            $salary             =  Salary::companywise()->lockForUpdate()->find($id);
 
             if (blank($salary)) {
+                DB::rollBack();
                 return false;
             }
-            $account            = Account::find($salary->account_id);
+            $account            = Account::lockForUpdate()->find($salary->account_id);
             $account->balance   = ($account->balance + $salary->amount);
             $account->save();
             $transaction                       = new BankTransaction();
@@ -253,9 +263,11 @@ class SalaryRepository  implements SalaryInterface
             $transaction->note                 = __('salary.user_salary_income');
             $transaction->save();
             $salary->delete();
+            DB::commit();
             return true;
 
         } catch (\Throwable $th) {
+            DB::rollBack();
             return false;
         }
 

@@ -312,6 +312,25 @@ describe('réseau', () => {
     });
   });
 
+  it('applique le délai à la lecture du corps aussi (réseau figé après les en-têtes)', async () => {
+    jest.useFakeTimers();
+    fetchMock.mockImplementationOnce(async (_url: string, init: RequestInit) => ({
+      ok: true,
+      status: 200,
+      text: () =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        }),
+    }));
+
+    const verdict = expect(request('password/email', { method: 'POST', body: {}, authenticated: false })).rejects.toMatchObject({
+      status: 0,
+      message: 'La requête a expiré. Vérifiez votre connexion.',
+    });
+    await jest.advanceTimersByTimeAsync(20_000);
+    await verdict;
+  });
+
   it('abandonne la requête au-delà du délai et le dit en français', async () => {
     jest.useFakeTimers();
     fetchMock.mockImplementationOnce(

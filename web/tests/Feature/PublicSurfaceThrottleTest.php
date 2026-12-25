@@ -25,7 +25,7 @@ class PublicSurfaceThrottleTest extends TestCase
 
     private const WEB = ['tracking.index', 'subscribe.store', 'contact.message.send', 'merchant.sign-up-store'];
 
-    private const API = ['GET api/v10/parcel/tracking/{tracking_id}', 'POST api/v10/contact-us', 'POST api/v10/subscribe'];
+    private const API = ['GET api/v10/parcel/tracking/{tracking_id}', 'POST api/v10/contact-us', 'POST api/v10/subscribe', 'POST api/v10/register'];
 
     protected function setUp(): void
     {

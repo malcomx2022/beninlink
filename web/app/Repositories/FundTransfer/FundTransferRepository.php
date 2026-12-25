@@ -56,17 +56,19 @@ class FundTransferRepository implements FundTransferInterface
 
             DB::beginTransaction();
             // check balance in from account and minus balance
-            $from_account = Account::companywise()->find($request->from_account);
+            $from_account = Account::companywise()->lockForUpdate()->find($request->from_account);
             if($from_account->balance < $request->amount){
+                DB::rollBack();
                 return 2;
             }
             elseif($request->amount <= 0){
+                DB::rollBack();
                 return 3;
             }
             $from_account->balance              = $from_account->balance - $request->amount;
             $from_account->save();
             // add balance in to account
-            $to_account                         = Account::companywise()->find($request->to_account);
+            $to_account                         = Account::companywise()->lockForUpdate()->find($request->to_account);
             $to_account->balance                = $to_account->balance + $request->amount;
             $to_account->save();
             // add row fund transter
@@ -139,7 +141,7 @@ class FundTransferRepository implements FundTransferInterface
             // S30 — lecture NUE avant un VIREMENT : cette methode deplace un montant
             // d'un compte a un autre. Sur le virement d'une autre societe, elle
             // rejouait le mouvement sur SES comptes.
-            $fund_transfer = FundTransfer::companywise()->find($id);
+            $fund_transfer = FundTransfer::companywise()->lockForUpdate()->find($id);
 
             if (blank($fund_transfer)) {
                 DB::rollBack();
@@ -147,28 +149,30 @@ class FundTransferRepository implements FundTransferInterface
             }
 
             // return balance from account
-            $from_account = Account::find($fund_transfer->from_account);
+            $from_account = Account::lockForUpdate()->find($fund_transfer->from_account);
             $from_account->balance = $from_account->balance + $fund_transfer->amount;
             $from_account->save();
             // minus balance to account
-            $to_account = Account::find($fund_transfer->to_account);
+            $to_account = Account::lockForUpdate()->find($fund_transfer->to_account);
             $to_account->balance = $to_account->balance - $fund_transfer->amount;
             $to_account->save();
             // delete transaction rows
             $transactions           = BankTransaction::where('fund_transfer_id', $fund_transfer->id)->pluck('id')->all();
             BankTransaction::whereIn('id', $transactions)->delete();
             // from account check balance and minus balance
-            $from_account = Account::companywise()->find($request->from_account);
+            $from_account = Account::companywise()->lockForUpdate()->find($request->from_account);
             if($from_account->balance < $request->amount){
+                DB::rollBack();
                 return 2;
             }
             elseif($request->amount <= 0){
+                DB::rollBack();
                 return 3;
             }
             $from_account->balance              = $from_account->balance - $request->amount;
             $from_account->save();
             // To account add balance
-            $to_account = Account::companywise()->find($request->to_account);
+            $to_account = Account::companywise()->lockForUpdate()->find($request->to_account);
             $to_account->balance                = $to_account->balance + $request->amount;
             $to_account->save();
             // fund transfer row update
@@ -211,14 +215,14 @@ class FundTransferRepository implements FundTransferInterface
         try {
             DB::beginTransaction();
             // select fund transfer row
-            $fund_transfer         = FundTransfer::find($id);
+            $fund_transfer         = FundTransfer::lockForUpdate()->find($id);
             if($fund_transfer->company_id == settings()->id):
                 // return balance in from account
-                $from_account          = Account::find($fund_transfer->from_account);
+                $from_account          = Account::lockForUpdate()->find($fund_transfer->from_account);
                 $from_account->balance = $from_account->balance + $fund_transfer->amount;
                 $from_account->save();
                 // minus balance in to account
-                $to_account            = Account::find($fund_transfer->to_account);
+                $to_account            = Account::lockForUpdate()->find($fund_transfer->to_account);
                 $to_account->balance   = $to_account->balance - $fund_transfer->amount;
                 $to_account->save();
                 // delete transactions row
@@ -229,6 +233,7 @@ class FundTransferRepository implements FundTransferInterface
                 DB::commit();
                 return true;
             endif;
+            DB::rollBack();
             return false;
         }
         catch (\Exception $e) {

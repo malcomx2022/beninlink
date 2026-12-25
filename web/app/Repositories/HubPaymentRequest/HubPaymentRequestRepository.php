@@ -1,6 +1,7 @@
 <?php
 namespace App\Repositories\HubPaymentRequest;
 
+use App\Enums\ApprovalStatus;
 use App\Enums\UserType;
 use App\Models\Backend\HubPayment;
 use App\Models\Backend\Hub;
@@ -9,6 +10,20 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class HubPaymentRequestRepository implements HubPaymentRequestInterface {
+
+    /**
+     * Revue 2026-12-25 — la demande de SON agence, encore en attente, sous verrou.
+     * Le perimetre s'arretait a la societe : une agence reecrivait la demande
+     * d'une autre, et la rattachait a elle. Le statut n'etait lu que dans le
+     * controleur, avant le verrou.
+     */
+    private function demandeVerrouillee($id): ?HubPayment
+    {
+        return HubPayment::companywise()
+            ->where('hub_id', auth()->user()->hub_id)
+            ->where('status', ApprovalStatus::PENDING)
+            ->lockForUpdate()->find($id);
+    }
 
     public function all(){
         //
@@ -40,10 +55,10 @@ class HubPaymentRequestRepository implements HubPaymentRequestInterface {
 
     public function update($id,$request){
         try {
-
+            return DB::transaction(function () use ($id, $request) {
             // S30 — lecture nue : la demande d'une autre societe se reecrivait, et la
             // ligne suivante la RATTACHAIT a l'entrepot de l'agent connecte.
-            $payment                   = HubPayment::companywise()->find($id);
+            $payment                   = $this->demandeVerrouillee($id);
 
             if (blank($payment)) {
                 return false;
@@ -55,6 +70,7 @@ class HubPaymentRequestRepository implements HubPaymentRequestInterface {
             $payment->created_by       = UserType::INCHARGE;
             $payment->save(); 
             return true;
+            });
 
         } catch (\Throwable $th) {
             return false;
@@ -62,11 +78,11 @@ class HubPaymentRequestRepository implements HubPaymentRequestInterface {
     }
 
     public function delete($id){
-        $hubpayment = HubPayment::find($id);
-        if($hubpayment->company_id == settings()->id):
-            return HubPayment::destroy($id);
-        endif;
-        return false;
+        return DB::transaction(function () use ($id) {
+            $payment = $this->demandeVerrouillee($id);
+
+            return blank($payment) ? false : (bool) $payment->delete();
+        });
     }
 
 }

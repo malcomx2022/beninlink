@@ -135,6 +135,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   };
 
   let response: Response;
+  let raw: string;
   try {
     response = await fetch(buildUrl(path, query), {
       method,
@@ -142,21 +143,24 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       signal: controller.signal,
     });
+
+    // S147 : le jeton est refusé quel que soit le corps — un 401 en page HTML (proxy,
+    // pare-feu) doit ramener à la connexion comme un 401 JSON (S144).
+    if (response.status === 401) await clearToken();
+
+    // Le délai couvre aussi la lecture du corps : des en-têtes reçus puis un réseau
+    // qui se fige laissaient l'écran en chargement sans fin (revue 2026-12-25).
+    raw = await response.text();
   } catch {
-    liberer();
     if (signal?.aborted) throw requeteAnnulee();
     if (controller.signal.aborted) {
       throw new ApiError('La requête a expiré. Vérifiez votre connexion.', 0);
     }
     throw new ApiError('Connexion au serveur impossible.', 0);
+  } finally {
+    liberer();
   }
-  liberer();
 
-  // S147 : le jeton est refusé quel que soit le corps — un 401 en page HTML (proxy,
-  // pare-feu) doit ramener à la connexion comme un 401 JSON (S144).
-  if (response.status === 401) await clearToken();
-
-  const raw = await response.text();
   let payload: unknown = null;
   if (raw.trim() !== '') {
     try {
