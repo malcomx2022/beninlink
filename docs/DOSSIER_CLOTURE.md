@@ -10,15 +10,17 @@ les résultats terrain manquants restent à obtenir.
 
 | Élément | Référence vérifiable |
 |---|---|
-| Marchand disponible avant clôture | Build 24a31c53-618c-4de8-b97f-08d185cadd2c, source 334fd3c ; `recette/revue-2026-10-13/marchand-build.json` contient URL et SHA-256 ; Maestro et installation à confirmer |
+| **Marchand courant** | Build ba48bce4-32e2-42d4-bf27-d0a3fb9aa0eb, source 4b8444e (2026-12-26) ; `recette/revue-2026-12-25/marchand-build.json` contient URL et SHA-256 ; Maestro 7/7 (`marchand-maestro.json`) ; installation à constater |
+| **Livreur courant** | Build f14150cd-6981-471c-aa8f-721294b22c74, source 4b8444e (2026-12-26) ; `recette/revue-2026-12-25/livreur-build.json` ; Maestro 4/4 (`livreur-maestro.json`) ; installation à constater |
+| Marchand historique avant clôture | Build 24a31c53-618c-4de8-b97f-08d185cadd2c, source 334fd3c ; `recette/revue-2026-10-13/marchand-build.json` contient URL et SHA-256 ; Maestro et installation à confirmer |
 | Marchand Android historique | 7/7 sur l’APK 4bd04f43 avec trois boutons ; `recette/lot-16/profil-marchand-maestro.json` |
 | Confirmation physique marchand historique | Sur 4bd04f43, installation et accès au Profil confirmés par le porteur ; `recette/lot-16/profil-telephone.json` — accès Profil uniquement |
-| Livreur disponible avant clôture | Build b97b5fce-71c9-471b-b879-942c68ef4460, source 334fd3c ; `recette/revue-2026-10-13/livreur-build.json` ; Maestro et installation à confirmer |
+| Livreur historique avant clôture | Build b97b5fce-71c9-471b-b879-942c68ef4460, source 334fd3c ; `recette/revue-2026-10-13/livreur-build.json` ; Maestro et installation à confirmer |
 | Livreur Android historique | 4/4 sur da6298ae ; historique et résultats dans `recette/lot-16/maestro-resultats.json` ; installation physique à confirmer |
 | Contrôles de code intégrés | CI main `38594876361` verte : 1 543 tests Laravel / 54 492 assertions, 252 / 247 Jest, Doctor 21/21 par app, 8 essais concurrents / 140 assertions ; `recette/cloture-technique/ci-main.json` |
 | Serveurs | Déploiements VPS et recette réussis dans le même run, source `bd3805d` |
 | CI de livraison | PR #259, run `38603217900` vert : mêmes 1 543 tests / 54 492 assertions, Jest 252 / 247, Doctor 21/21 et 8 essais concurrents / 140 assertions après patches Expo ; `recette/cloture-technique/ci-livraison.json` |
-| Nouveaux APK de clôture | Run `38604867641` depuis c6b6611 : **EAS_QUOTA pour les deux apps** après contrôles verts ; aucun APK produit, Maestro non exécuté. `recette/cloture-technique/eas-quota.json` |
+| Tentative du 2026-10-14 (historique) | Run `38604867641` depuis c6b6611 : **EAS_QUOTA pour les deux apps** après contrôles verts ; aucun APK produit, Maestro non exécuté. `recette/cloture-technique/eas-quota.json` |
 | Comptabilité technique | 89 tests / 450 assertions ; PDF/CSV fictifs concordants ; `recette/lot-17/README.md` et `controles.json` |
 | DAT | `BeninLink_Documentation_maitre_DAT.docx`, version documentaire actualisée au 2026-10-14 ; décisions et état du pilote resynchronisés |
 | Exploitation | Guides `guides/infra/` : déploiement, file, supervision, sauvegarde et reprise ; infrastructure déclarée opérationnelle dans Claude S109/S110 |
@@ -110,3 +112,11 @@ Le refus de quota n'est plus observé : le run EAS 47182206482 (2026-12-03, main
 coupé par la limite de 50 minutes du job, les deux builds encore en attente chez Expo.
 Aucun APK ni rapport consigné. [Revue complète](REVUE_COMPLETE_2026_12_25.md) :
 correctifs d'argent, dépendances PHP et points ouverts. Réception humaine inchangée.
+
+## Mise à jour du 2026-12-26 — APK de clôture produits
+
+Run EAS 51904600362 depuis main 4b8444e : marchand ba48bce4 et livreur f14150cd, FINISHED.
+Maestro sans écriture ni capture : marchand 7/7 (51983840185), livreur 4/4 (51998817051).
+Le blocage de livraison décrit plus haut est levé. Preuves : `recette/revue-2026-12-25/`.
+Ces passages sur émulateur ne valent ni installation sur téléphone, ni recette terrain :
+huit cas terrain, neuf contrôles humains et cinq PME restent ouverts, réception non prononcée.

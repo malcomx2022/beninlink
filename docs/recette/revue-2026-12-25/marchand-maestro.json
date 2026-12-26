@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-12-26",
+  "phase": "closure_merchant_apk",
+  "runId": 51983840185,
+  "runAttempt": 1,
+  "workflowSha": "4b8444e8298a51d0fd14296ef13c3f8c7ac40598",
+  "apkSourceSha": "4b8444e8298a51d0fd14296ef13c3f8c7ac40598",
+  "buildReport": "marchand-build.json",
+  "artifactId": 17925234177,
+  "artifactDigest": "sha256:9a015e5436cd505f011c5855074661969a9ca72268970d56d06ecf39c23d519b",
+  "ecriture": false,
+  "captures": false,
+  "navigationMode": "three-button",
+  "navigationModeConfirmedByRuntimeLog": true,
+  "conclusion": "success",
+  "passed": 7,
+  "total": 7,
+  "flows": [
+    {
+      "flow": "01-connexion-refusee",
+      "status": "passed"
+    },
+    {
+      "flow": "04-portefeuille",
+      "status": "passed"
+    },
+    {
+      "flow": "07-inscription-incomplete",
+      "status": "passed"
+    },
+    {
+      "flow": "02-tableau-de-bord",
+      "status": "passed"
+    },
+    {
+      "flow": "06-deconnexion",
+      "status": "passed"
+    },
+    {
+      "flow": "03-colis",
+      "status": "passed"
+    },
+    {
+      "flow": "05-releves",
+      "status": "passed"
+    }
+  ],
+  "physicalPhoneValidation": "not_observed"
+}
