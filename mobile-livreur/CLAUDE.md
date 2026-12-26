@@ -95,7 +95,8 @@ Icônes Ionicons ; visuels d'app générés depuis `assets/source/generate.py`.
   `reportOutcome()` l'envoie en multipart sous `signatureImage`, le JSON du socle sinon.
 
 ## Commandes
-- APK courant après la revue backend ↔ apps (2026-10-13) : **b97b5fce** depuis `main` 334fd3c, FINISHED (run 38433296094), rapport `../docs/recette/revue-2026-10-13/livreur-build.json` ; embarque `Accept-Language: fr` et l'issue de course limitée aux statuts 7/8. Maestro et terrain à rejouer dessus ; la ligne suivante décrit la version précédente.
+- **APK courant (2026-12-26)** : **f14150cd** depuis `main` 4b8444e, FINISHED (run 51904600362), rapport `../docs/recette/revue-2026-12-25/livreur-build.json` ; clôture technique et délai réseau inclus. Maestro 51998817051 : en cours, navigation à trois boutons, sans écriture ; preuve `livreur-maestro.json` au même endroit. Installation et terrain à constater.
+- APK historique après la revue backend ↔ apps (2026-10-13) : **b97b5fce** depuis `main` 334fd3c, FINISHED (run 38433296094), rapport `../docs/recette/revue-2026-10-13/livreur-build.json` ; embarque `Accept-Language: fr` et l'issue de course limitée aux statuts 7/8. Maestro et terrain à rejouer dessus ; la ligne suivante décrit la version précédente.
 - Lot 16 (PR #243) : correctifs Expo/Location alignés, React/RN/moteurs conservés, doctor 21/21. Build da6298ae depuis 541d2a4 FINISHED et Maestro 38294346471 4/4 dès le premier passage. Preuves `../docs/recette/lot-16/` ; démarrage sur téléphone et terrain restent au plan du lot 16.
 - Lot 15 : deux comptes READY ; Maestro livreur c1b34ff 4/4, 38231141645 tentative 2. Tentative 1 : 0/4 avant formulaire, NO_LOGIN_ERROR_VISIBLE, cause non établie. Contrôler le démarrage sur téléphone au lot 16 ; preuves `../docs/recette/lot-15/`, plan `../docs/LOT_16_RECETTE_TERRAIN.md`.
 - Lot 15, reprise Actions : cinq correctifs SDK 57 demandés par doctor (expo, constants, linking, notifications, router) ; locks actualisés ensemble. Aucun contrôle doctor exclu. Résultats et builds dans `../docs/LOT_15_BUILDS_RECETTE.md`.
@@ -152,7 +153,8 @@ b97b5fce précède ces corrections. Terrain et avis humains restent ouverts.
 CI main bd3805d / #256 réussie : 247 tests Jest, typage / lint, Doctor 21/21.
 Première tentative EAS38599497717 échouée. Reprise38604867641 depuis c6b6611 :
 EAS_QUOTA confirmé ; quota Expo à rétablir. Aucun nouveau
-APK / Maestro validé ; b97b5fce reste une version antérieure à remplacer.
+APK / Maestro validé ; b97b5fce reste une version antérieure.
+Remplacée le 2026-12-26 par f14150cd (Maestro en cours).
 
 Patches Expo requis après CI38601714136 : six dépendances directes et six
 transitives SDK alignées dans les deux lockfiles ; React / RN et autres

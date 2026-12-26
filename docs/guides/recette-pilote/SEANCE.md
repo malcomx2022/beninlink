@@ -1,6 +1,6 @@
 # Fiche de séance — recette finale des trois applications
 
-Actualisée le 2026-10-14 après Claude S150 et clôture #256. Date de séance : **à convenir**.
+Actualisée le 2026-12-26 avec les APK de clôture. Date de séance : **à convenir**.
 Disponibilités : **encore à organiser**, selon le porteur. Cette fiche organise
 les essais des lots 16–18 ; elle ne constitue pas leur résultat.
 
@@ -11,24 +11,21 @@ les avis comptables et visuels aux responsables du suivi lot 17. Prévoir deux
 Android différents en réseau mobile. Garder les coordonnées et identifiants
 réels dans l'espace de recette autorisé ; utiliser PME-01 à PME-05 dans le dépôt.
 
-Versions disponibles **avant clôture technique** :
+Versions à installer pour la séance (compilées le 2026-12-26 depuis main 4b8444e) ;
+désinstaller d'abord une version antérieure si l'installation est refusée :
 
-Les deux APK ci-dessous précèdent #256 : ils ne servent pas à valider les
-correctifs de clôture. Nouveaux builds puis Maestro à établir avant séance ;
-consulter [le dossier de clôture](../../DOSSIER_CLOTURE.md) pour leur identification.
-
-- [APK marchand 24a31c53](https://expo.dev/artifacts/eas/hSMsM6mPFo9EdXH36dJLUkZHHZTzHqcOS2YPU7b7eQg.apk), source 334fd3c.
-  Version antérieure : installation et parcours non confirmés. La confirmation
+- [APK marchand ba48bce4](https://expo.dev/artifacts/eas/tCEWQMW4TGWzCHpmZXZiz-woSgIzjNrMUiSHtjJhUP0.apk).
+  Maestro 7/7 sur émulateur ; installation à constater. La confirmation
   Profil sur l’ancien APK 4bd04f43 reste historique.
-- [APK livreur b97b5fce](https://expo.dev/artifacts/eas/Om0vQAUe3e2V9pSdrYQt6vsEg-nCeLhXs37OvB-dhxs.apk), source 334fd3c.
-  Installation physique à confirmer avant ses parcours.
+- [APK livreur f14150cd](https://expo.dev/artifacts/eas/dM5mNxDW6TJ9o89TWY0g8R95FRfcoOyH4lCtvYfyeKQ.apk).
+  Maestro en cours sur émulateur ; installation à constater avant ses parcours.
 - Web : https://recette.beninlink.app ; API : https://recette.beninlink.app/api/v10.
-  La CI38594876361 a déployé bd3805d sur recette ; le transporteur relève aussi
+  Le run 51725372706 a déployé 4b8444e sur recette ; le transporteur relève aussi
   le SHA réellement servi au moment de la séance, par le processus existant.
   Un HTTP 200 ne suffit pas à identifier cette version.
 
-Rapports complets et checksums : [marchand](../../recette/revue-2026-10-13/marchand-build.json)
-et [livreur](../../recette/revue-2026-10-13/livreur-build.json).
+Rapports complets et checksums : [marchand](../../recette/revue-2026-12-25/marchand-build.json)
+et [livreur](../../recette/revue-2026-12-25/livreur-build.json).
 Les comptes Maestro ont été vérifiés ; leurs identifiants sont users.unique_id.
 Ne pas recopier leurs secrets dans cette fiche. Identifier les comptes réellement
 utilisés pour chaque parcours ; les comptes d'amorçage fictifs du guide ne sont
@@ -79,8 +76,7 @@ ouverte et la prochaine action est attribuée, sans inventer une clôture.
 
 ## Dépendance actuelle de la séance
 
-PR #259 livrée sur c6b6611 avec contrôles verts. Les deux nouveaux builds
-EAS38604867641 sont refusés par **EAS_QUOTA** : aucun nouvel APK ni Maestro.
-Le propriétaire rétablit le quota ou attend son renouvellement avant reprise.
-Identifier les prochains builds dans le dossier avant installation / essais ;
-les versions historiques ci-dessus ne valident pas la clôture #256.
+Le refus **EAS_QUOTA** du 2026-10-14 est levé : les APK ci-dessus existent depuis
+le 2026-12-26. Restent la date, les disponibilités et l'installation constatée
+sur deux Android. Les versions 24a31c53 / b97b5fce et antérieures ne servent plus
+aux essais.

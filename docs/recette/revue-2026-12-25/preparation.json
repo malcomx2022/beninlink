@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "sourceSha": "4b8444e8298a51d0fd14296ef13c3f8c7ac40598",
+  "configSha": "361572a5c19be2a651c26de0a2a0195178787308",
+  "apps": {
+    "mobile": {
+      "owner": "ulrichseglas-team",
+      "projectId": "dec3eeea-1ea8-4e8d-8eb0-09d2a8603d5c",
+      "slug": "beninlink-marchand",
+      "appIdentifier": "app.beninlink.marchand",
+      "files": {
+        "app.json": "7a5b9878fea10c5a2cd45b2bf779cbbd3785ed69d77216f7f37f0a11376cd470",
+        "eas.json": "25dc2fb853677878e4e00b2eb91f5fab144e008b50da87b3c8a1011d334390d3",
+        "package.json": "141fdf5976ac314ac7e22eff7fcf737d8435da08997d753d6c724b1aac533093",
+        "package-lock.json": "713f57a56067e10422cedee4f800931c9ae0cf56209ad791f1588eeec3f525da"
+      }
+    },
+    "mobile-livreur": {
+      "owner": "ulrichseglas-team",
+      "projectId": "62234009-eec4-4bdd-9a83-b3e4c30b5d98",
+      "slug": "beninlink-livreur",
+      "appIdentifier": "app.beninlink.livreur",
+      "files": {
+        "app.json": "7fe3fddcd1f6c297205ef695c59a559de1b23b80b3176d63ef7c396ccada94bf",
+        "eas.json": "25dc2fb853677878e4e00b2eb91f5fab144e008b50da87b3c8a1011d334390d3",
+        "package.json": "624649672bd96c04d287c59d08544ce9cab9c36a25e493fd131dae5b1af6921e",
+        "package-lock.json": "c0789eb76eb76ce8bfaa3cf66acf790bc8986fee3479795231ef693e198ca39a"
+      }
+    }
+  }
+}

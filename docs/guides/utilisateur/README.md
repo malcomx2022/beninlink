@@ -20,7 +20,8 @@ leurs détails peuvent différer des écrans, notamment les anciens libellés du
 
 Les APK 24a31c53 et b97b5fce, compilés depuis main 334fd3c le 13 octobre 2026, sont
 des versions historiques antérieures aux corrections de clôture #256. La validation
-de ces corrections nécessite de nouveaux builds identifiés et des passages Maestro.
+de ces corrections passe par les APK du 26 décembre 2026, ba48bce4 (marchand) et
+f14150cd (livreur), identifiés dans `docs/recette/revue-2026-12-25/`.
 Leur installation sur les téléphones et la réception terrain restent à constater.
 
 ## Régénérer les guides
