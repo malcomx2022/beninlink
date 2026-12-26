@@ -18,7 +18,7 @@ désinstaller d'abord une version antérieure si l'installation est refusée :
   Maestro 7/7 sur émulateur ; installation à constater. La confirmation
   Profil sur l’ancien APK 4bd04f43 reste historique.
 - [APK livreur f14150cd](https://expo.dev/artifacts/eas/dM5mNxDW6TJ9o89TWY0g8R95FRfcoOyH4lCtvYfyeKQ.apk).
-  Maestro en cours sur émulateur ; installation à constater avant ses parcours.
+  Maestro 4/4 sur émulateur ; installation à constater avant ses parcours.
 - Web : https://recette.beninlink.app ; API : https://recette.beninlink.app/api/v10.
   Le run 51725372706 a déployé 4b8444e sur recette ; le transporteur relève aussi
   le SHA réellement servi au moment de la séance, par le processus existant.

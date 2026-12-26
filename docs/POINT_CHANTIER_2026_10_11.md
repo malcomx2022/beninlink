@@ -176,5 +176,5 @@ D17 confirmée, guides S150 et DAT synchronisés. Terrain et réception ouverts.
 ## 2026-12-26 — APK de clôture disponibles
 
 Run EAS 51904600362 depuis main 4b8444e : marchand ba48bce4 (Maestro 7/7) et livreur
-f14150cd (Maestro en cours). Preuves `recette/revue-2026-12-25/`. Le quota Expo n'est plus
+f14150cd (Maestro 4/4). Preuves `recette/revue-2026-12-25/`. Le quota Expo n'est plus
 un blocage. Restent l'installation sur deux Android, le terrain et la réception.

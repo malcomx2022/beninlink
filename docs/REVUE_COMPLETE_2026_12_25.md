@@ -49,7 +49,7 @@ ici (hôte Expo hors du réseau autorisé) : la CI le fait.
 
 ## Reste ouvert
 
-1. **APK — fait le 2026-12-26** : ba48bce4 (marchand, Maestro 7/7) et f14150cd (livreur, Maestro en cours),
+1. **APK — fait le 2026-12-26** : ba48bce4 (marchand, Maestro 7/7) et f14150cd (livreur, Maestro 4/4),
    run 51904600362 depuis 4b8444e, preuves `recette/revue-2026-12-25/` ; installation et terrain restent à
    constater. Constat d'origine : les versions 24a31c53 / b97b5fce sont antérieures à la clôture technique et à cette
    revue. Le dernier essai (run 47182206482, 2026-12-03) ne montre plus `EAS_QUOTA` : il a été

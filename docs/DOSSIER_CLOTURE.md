@@ -11,7 +11,7 @@ les résultats terrain manquants restent à obtenir.
 | Élément | Référence vérifiable |
 |---|---|
 | **Marchand courant** | Build ba48bce4-32e2-42d4-bf27-d0a3fb9aa0eb, source 4b8444e (2026-12-26) ; `recette/revue-2026-12-25/marchand-build.json` contient URL et SHA-256 ; Maestro 7/7 (`marchand-maestro.json`) ; installation à constater |
-| **Livreur courant** | Build f14150cd-6981-471c-aa8f-721294b22c74, source 4b8444e (2026-12-26) ; `recette/revue-2026-12-25/livreur-build.json` ; Maestro en cours (`livreur-maestro.json`) ; installation à constater |
+| **Livreur courant** | Build f14150cd-6981-471c-aa8f-721294b22c74, source 4b8444e (2026-12-26) ; `recette/revue-2026-12-25/livreur-build.json` ; Maestro 4/4 (`livreur-maestro.json`) ; installation à constater |
 | Marchand historique avant clôture | Build 24a31c53-618c-4de8-b97f-08d185cadd2c, source 334fd3c ; `recette/revue-2026-10-13/marchand-build.json` contient URL et SHA-256 ; Maestro et installation à confirmer |
 | Marchand Android historique | 7/7 sur l’APK 4bd04f43 avec trois boutons ; `recette/lot-16/profil-marchand-maestro.json` |
 | Confirmation physique marchand historique | Sur 4bd04f43, installation et accès au Profil confirmés par le porteur ; `recette/lot-16/profil-telephone.json` — accès Profil uniquement |
@@ -116,7 +116,7 @@ correctifs d'argent, dépendances PHP et points ouverts. Réception humaine inch
 ## Mise à jour du 2026-12-26 — APK de clôture produits
 
 Run EAS 51904600362 depuis main 4b8444e : marchand ba48bce4 et livreur f14150cd, FINISHED.
-Maestro sans écriture ni capture : marchand 7/7 (51983840185), livreur en cours (51998817051).
+Maestro sans écriture ni capture : marchand 7/7 (51983840185), livreur 4/4 (51998817051).
 Le blocage de livraison décrit plus haut est levé. Preuves : `recette/revue-2026-12-25/`.
 Ces passages sur émulateur ne valent ni installation sur téléphone, ni recette terrain :
 huit cas terrain, neuf contrôles humains et cinq PME restent ouverts, réception non prononcée.

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-12-26",
+  "phase": "closure_courier_apk",
+  "runId": 51998817051,
+  "runAttempt": 1,
+  "workflowSha": "4b8444e8298a51d0fd14296ef13c3f8c7ac40598",
+  "apkSourceSha": "4b8444e8298a51d0fd14296ef13c3f8c7ac40598",
+  "buildReport": "livreur-build.json",
+  "artifactId": 17931848278,
+  "artifactDigest": "sha256:d2e2b7e3dad3d3659227c34374cba58643e022f9093f4bdadccc9a5ba714c139",
+  "ecriture": false,
+  "captures": false,
+  "navigationMode": "emulator_default",
+  "navigationModeConfirmedByRuntimeLog": false,
+  "conclusion": "success",
+  "passed": 4,
+  "total": 4,
+  "flows": [
+    {
+      "flow": "01-connexion-refusee",
+      "status": "passed"
+    },
+    {
+      "flow": "04-profil-deconnexion",
+      "status": "passed"
+    },
+    {
+      "flow": "02-courses",
+      "status": "passed"
+    },
+    {
+      "flow": "03-gains",
+      "status": "passed"
+    }
+  ],
+  "physicalPhoneValidation": "not_observed"
+}
